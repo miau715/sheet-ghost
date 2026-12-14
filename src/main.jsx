@@ -5,6 +5,7 @@ import './styles/appearance/accent.css';
 import './styles/appearance/contrast.css';
 import './styles/appearance/shape.css';
 import './styles/appearance/font.css';
+import './styles/appearance/size.css';
 import './styles/base.css';
 import './styles/rich-text.css';
 import './styles/rows.css';

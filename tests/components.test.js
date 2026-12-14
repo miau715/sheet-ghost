@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { insertAtCaret } from '../src/lib/compose-utils.js';
-import { groupEmojis } from '../src/components/EmojiPicker.jsx';
+import { groupEmojis, frequentCodes } from '../src/components/EmojiPicker.jsx';
 
 describe('emoji insertion', () => {
   it('pads with spaces so the shortcode is recognised', () => {
@@ -12,7 +12,7 @@ describe('emoji insertion', () => {
 });
 
 describe('emoji picker groups', () => {
-  it('puts recent first, uncategorised next, then categories by name, hiding unlisted ones', () => {
+  it('puts the most used first, uncategorised next, then categories by name, hiding unlisted ones', () => {
     const emojis = [
       { shortcode: 'b', category: 'Zoo' },
       { shortcode: 'a' },
@@ -23,6 +23,11 @@ describe('emoji picker groups', () => {
     expect(groups.map((g) => [g.name, g.list.map((e) => e.shortcode)])).toEqual([
       [null, ['c']], ['Custom', ['a']], ['Animals', ['c']], ['Zoo', ['b']],
     ]);
+  });
+
+  it('orders the most used by count, then by the latest use', () => {
+    expect(frequentCodes({ a: { count: 1, last: 5 }, b: { count: 3, last: 1 }, c: { count: 1, last: 9 } })).toEqual(['b', 'c', 'a']);
+    expect(frequentCodes({ a: { count: 1, last: 1 }, b: { count: 2, last: 1 } }, 1)).toEqual(['b']);
   });
 });
 

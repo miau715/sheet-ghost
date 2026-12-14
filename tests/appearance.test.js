@@ -32,6 +32,14 @@ describe('appearance options', () => {
     expect(sanitizeAppearance({ v: 4, shape: 'rounded', avatar: 'square' }).avatar).toBe('square');
   });
 
+  it('keeps the emoji size when a preset is applied', async () => {
+    const { appearanceStore, applyPreset, setAppearance } = await import('../src/store/appearance.js');
+    setAppearance('emojiSize', 'large');
+    applyPreset('m5');
+    expect(appearanceStore.get()).toMatchObject({ emojiSize: 'large', palette: 'neutral' });
+    expect(matchingPreset(appearanceStore.get())).toBe('m5');
+  });
+
   it('recognises a preset only while every option matches it', () => {
     expect(matchingPreset(PRESETS.m5)).toBe('m5');
     expect(matchingPreset({ ...PRESETS.m5, accent: 'lime' })).toBe(null);

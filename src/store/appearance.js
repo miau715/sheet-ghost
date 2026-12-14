@@ -1,5 +1,6 @@
 // Appearance: independent options, saved in the browser. "Mastodon 4" and "Mastodon 5" are
-// only presets that fill in every option at once; each option can then be changed on its own.
+// only presets that fill in the options at once (except personal ones such as emoji size);
+// each option can then be changed on its own.
 //
 // Visual options are applied as data-* attributes on <html>; the token files in
 // src/styles/appearance/ give the design variables different values for them.
@@ -26,7 +27,11 @@ export const APPEARANCE_OPTIONS = {
   card: ['classic', 'indented'], // post layout
   columnHeader: ['start', 'center'],
   wording: ['m4', 'm5'],
+  emojiSize: ['small', 'medium', 'large'], // emoji in the emoji picker
 };
+
+/** Personal options the presets leave as they are. */
+const NOT_IN_PRESETS = ['emojiSize'];
 
 export const PRESETS = {
   m4: {
@@ -39,7 +44,7 @@ export const PRESETS = {
   },
 };
 
-export const DEFAULT_APPEARANCE = PRESETS.m4;
+export const DEFAULT_APPEARANCE = { ...PRESETS.m4, emojiSize: 'small' };
 
 const VERSION = 5;
 function upgrade(raw) {
@@ -73,7 +78,7 @@ export function sanitizeAppearance(input) {
 
 /** Name of the preset the options match exactly, or null when they have been changed. */
 export function matchingPreset(a) {
-  return Object.keys(PRESETS).find((name) => Object.keys(APPEARANCE_OPTIONS).every((k) => PRESETS[name][k] === a[k])) || null;
+  return Object.keys(PRESETS).find((name) => Object.keys(PRESETS[name]).every((k) => PRESETS[name][k] === a[k])) || null;
 }
 
 function load() {
@@ -92,7 +97,10 @@ appearanceStore.subscribe((s) => {
 export const setAppearance = (key, value) => appearanceStore.set((s) => sanitizeAppearance({ ...s, [key]: value }));
 /** Fill every option from a preset, and the side panels with that preset's contents. */
 export function applyPreset(name) {
-  appearanceStore.set(sanitizeAppearance(PRESETS[name]));
+  appearanceStore.set((s) => sanitizeAppearance({
+    ...PRESETS[name],
+    ...Object.fromEntries(NOT_IN_PRESETS.map((k) => [k, s[k]])),
+  }));
   applyPanelPreset(name);
 }
 
@@ -112,6 +120,7 @@ export function applyToDocument(a, root = document.documentElement) {
   d.font = a.font;
   d.shape = a.shape;
   d.avatar = a.avatar;
+  d.emojiSize = a.emojiSize;
 }
 
 export function startAppearance() {

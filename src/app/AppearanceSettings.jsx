@@ -9,7 +9,7 @@ import './AppearanceSettings.css';
 
 // Options shown as drop-downs, in this order. (accent has its own colour picker; deck, which
 // only the multi-column layout uses, is shown with the layout mode.)
-const SELECTS = ['scheme', 'palette', 'contrast', 'font', 'icons', 'shape', 'avatar', 'navStyle', 'card', 'columnHeader', 'wording'];
+const SELECTS = ['scheme', 'palette', 'contrast', 'font', 'icons', 'shape', 'avatar', 'navStyle', 'card', 'columnHeader', 'wording', 'emojiSize'];
 
 /** One appearance option as a labelled drop-down. */
 export function AppearanceSelect({ option }) {

@@ -1,0 +1,10 @@
+/* Emoji size in the emoji picker (appearance option "emojiSize"). "small" is the default in
+ * tokens.css. The picker keeps nine columns, so it widens with the emoji. */
+:root[data-emoji-size='medium'] {
+  --size-emoji-picker-item: 40px;
+  --size-emoji-picker-height: 340px;
+}
+:root[data-emoji-size='large'] {
+  --size-emoji-picker-item: 48px;
+  --size-emoji-picker-height: 400px;
+}
