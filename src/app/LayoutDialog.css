@@ -1,1 +1,4 @@
 .layout-dialog__add { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+
+/* A setting under the layout mode choice; narrow, like the appearance drop-downs */
+.layout-dialog__mode-setting { max-width: var(--size-menu-min-width); }

@@ -145,6 +145,11 @@ export const COLUMN_WIDTH_MAX = 800;
 export const clampColumnWidth = (w) => Math.round(Math.min(COLUMN_WIDTH_MAX, Math.max(COLUMN_WIDTH_MIN, w)));
 
 /** legacyNav: the old "navigation" appearance option, used only when raw has no panels yet. */
+/** Limits for the post area width typed in for the single-column layout, in px. */
+export const SINGLE_WIDTH_MIN = 400;
+export const SINGLE_WIDTH_MAX = 1200;
+export const clampSingleWidth = (w) => Math.round(Math.min(SINGLE_WIDTH_MAX, Math.max(SINGLE_WIDTH_MIN, w)));
+
 export function sanitizeLayout(raw, legacyNav) {
   if (!raw || typeof raw !== 'object') return structuredClone(DEFAULT_LAYOUT);
   const mode = raw.mode === 'advanced' ? 'advanced' : 'single';
@@ -160,7 +165,10 @@ export function sanitizeLayout(raw, legacyNav) {
     : structuredClone(DEFAULT_LAYOUT.columns);
   const compose = raw.compose === 'panel' ? 'panel' : 'modal';
   const version = Number.isFinite(raw.version) ? raw.version : 1;
-  return { version: 3, mode, compose, columns, panels: sanitizePanels(raw.panels, legacyNav, version) };
+  const out = { version: 3, mode, compose, columns, panels: sanitizePanels(raw.panels, legacyNav, version) };
+  // singleWidth: px typed in by the user; absent = the default width.
+  if (Number.isFinite(raw.singleWidth)) out.singleWidth = clampSingleWidth(raw.singleWidth);
+  return out;
 }
 
 function legacyNavOption() {
@@ -189,6 +197,14 @@ export const sameColumn = (a, b) => a.type === b.type && identity(a) === identit
 
 export function setMode(mode) {
   layoutStore.set((s) => ({ ...s, mode }));
+}
+
+/** Width of the single-column layout's post area in px, or null for the default. */
+export function setSingleWidth(width) {
+  layoutStore.set((s) => {
+    const { singleWidth: _old, ...rest } = s;
+    return width == null ? rest : { ...rest, singleWidth: clampSingleWidth(width) };
+  });
 }
 
 export function setComposeMode(compose) {

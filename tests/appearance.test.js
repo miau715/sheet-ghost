@@ -77,6 +77,19 @@ describe('column widths', () => {
   });
 });
 
+describe('single-column width', () => {
+  it('keeps a typed width within the limits and can go back to the default', async () => {
+    const { sanitizeLayout, layoutStore, setSingleWidth, SINGLE_WIDTH_MIN, SINGLE_WIDTH_MAX } = await import('../src/store/layout.js');
+    expect(sanitizeLayout({ columns: [], singleWidth: 50 }).singleWidth).toBe(SINGLE_WIDTH_MIN);
+    expect(sanitizeLayout({ columns: [], singleWidth: 9999 }).singleWidth).toBe(SINGLE_WIDTH_MAX);
+    expect('singleWidth' in sanitizeLayout({ columns: [], singleWidth: 'wide' })).toBe(false);
+    setSingleWidth(720.4);
+    expect(layoutStore.get().singleWidth).toBe(720);
+    setSingleWidth(null);
+    expect('singleWidth' in layoutStore.get()).toBe(false);
+  });
+});
+
 describe('side panels', () => {
   const blocks = (...types) => types.map((type, i) => ({ id: String(i), type }));
 

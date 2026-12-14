@@ -7,8 +7,24 @@ import { t } from '../lib/i18n.js';
 import { appearanceStore, APPEARANCE_OPTIONS, applyPreset, matchingPreset, setAppearance } from '../store/appearance.js';
 import './AppearanceSettings.css';
 
-// Options shown as drop-downs, in this order. (accent has its own colour picker.)
-const SELECTS = ['scheme', 'palette', 'contrast', 'font', 'icons', 'shape', 'avatar', 'navStyle', 'deck', 'card', 'columnHeader', 'wording'];
+// Options shown as drop-downs, in this order. (accent has its own colour picker; deck, which
+// only the multi-column layout uses, is shown with the layout mode.)
+const SELECTS = ['scheme', 'palette', 'contrast', 'font', 'icons', 'shape', 'avatar', 'navStyle', 'card', 'columnHeader', 'wording'];
+
+/** One appearance option as a labelled drop-down. */
+export function AppearanceSelect({ option }) {
+  const value = useStore(appearanceStore, (a) => a[option]);
+  return (
+    <Field id={`appearance-${option}`} label={t(`appearance.${option}`)}>
+      <Select
+        id={`appearance-${option}`}
+        value={value}
+        onChange={(v) => setAppearance(option, v)}
+        options={APPEARANCE_OPTIONS[option].map((v) => ({ value: v, label: t(`appearance.${option}.${v}`) }))}
+      />
+    </Field>
+  );
+}
 
 export function AppearanceSettings() {
   const a = useStore(appearanceStore);
@@ -37,16 +53,7 @@ export function AppearanceSettings() {
       </Field>
 
       <div class="appearance-settings__grid">
-        {SELECTS.map((key) => (
-          <Field key={key} id={`appearance-${key}`} label={t(`appearance.${key}`)}>
-            <Select
-              id={`appearance-${key}`}
-              value={a[key]}
-              onChange={(v) => setAppearance(key, v)}
-              options={APPEARANCE_OPTIONS[key].map((v) => ({ value: v, label: t(`appearance.${key}.${v}`) }))}
-            />
-          </Field>
-        ))}
+        {SELECTS.map((key) => <AppearanceSelect key={key} option={key} />)}
       </div>
     </fieldset>
   );

@@ -164,6 +164,8 @@ export const messages = {
   'panel.block.bottomArea': '置底區',
   'list.dragHandle': '移動「{name}」',
   'list.dragHint': '拖拉以排列，或用上下方向鍵移動',
+  'layout.singleWidth': '嘟文區寬度（px）',
+  'layout.singleWidthHint': '留空為預設寬度 {def}px，可設定 {min} 到 {max}。',
   'layout.columns': '釘選的欄位',
   'layout.columnsHint': '在進階網頁介面中依序顯示。',
   'layout.pinHint': '主題標籤和列表可以在該欄位的「顯示設定」裡釘選。',

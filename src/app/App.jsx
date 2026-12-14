@@ -88,6 +88,7 @@ function ComposeFab() {
 
 function SingleLayout({ path, viewport }) {
   const panels = useStore(layoutStore, (l) => l.panels);
+  const width = useStore(layoutStore, (l) => l.singleWidth);
   const navStyle = useStore(appearanceStore, (a) => a.navStyle);
   const column = routeToColumn(path);
   const def = COLUMN_TYPES[column.type];
@@ -101,7 +102,8 @@ function SingleLayout({ path, viewport }) {
   if (left) cls.push('layout-single--has-start');
   if (right) cls.push('layout-single--has-end');
   return (
-    <div class={cls.join(' ')}>
+    // A post area width the user typed in is only known at run time.
+    <div class={cls.join(' ')} style={width ? { '--size-single-column-max': `${width}px` } : undefined}>
       {left && (
         <aside class="layout-single__side layout-single__side--start">
           <SidePanel blocks={left} path={path} />

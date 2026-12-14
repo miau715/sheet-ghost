@@ -1,5 +1,5 @@
 // Viewport size class, from the breakpoint design tokens (tokens.css: --bp-*).
-function cssPx(name) {
+export function cssPx(name) {
   return parseInt(getComputedStyle(document.documentElement).getPropertyValue(name), 10);
 }
 

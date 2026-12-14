@@ -4,16 +4,17 @@
 // dialog), and which columns are pinned (multi-column mode only).
 import { Dialog, openModal } from '../components/Dialog.jsx';
 import { Button } from '../components/Button.jsx';
-import { Check, Select } from '../components/Form.jsx';
+import { Check, Field, Select, TextInput } from '../components/Form.jsx';
 import { ReorderableList } from '../components/ReorderableList.jsx';
 import { useStore } from '../lib/store.js';
 import { t } from '../lib/i18n.js';
 import {
   layoutStore, setMode, setComposeMode, addColumn, removeColumn, moveColumnTo, sameColumn, DEFAULT_LAYOUT,
-  PANEL_BLOCK_TYPES, BOTTOM_AREA, addPanelBlock, removePanelBlock, movePanelBlockTo, setPanelBottom,
+  PANEL_BLOCK_TYPES, BOTTOM_AREA, SINGLE_WIDTH_MIN, SINGLE_WIDTH_MAX, setSingleWidth, addPanelBlock, removePanelBlock, movePanelBlockTo, setPanelBottom,
 } from '../store/layout.js';
 import { COLUMN_TYPES } from './columns.js';
-import { AppearanceSettings } from './AppearanceSettings.jsx';
+import { AppearanceSettings, AppearanceSelect } from './AppearanceSettings.jsx';
+import { cssPx } from '../lib/viewport.js';
 import { PANEL_BLOCK_INFO } from './SidePanel.jsx';
 import './dialogs.css';
 import './LayoutDialog.css';
@@ -64,6 +65,37 @@ function PanelDialog({ panel, onClose }) {
   );
 }
 
+/** Post area width for the single-column layout, typed in. Empty = the default width. */
+function SingleWidthField() {
+  const width = useStore(layoutStore, (l) => l.singleWidth);
+  const commit = (e) => {
+    const text = e.currentTarget.value.trim();
+    const n = Number(text);
+    if (text === '' || !Number.isFinite(n)) setSingleWidth(null);
+    else setSingleWidth(n);
+    e.currentTarget.value = layoutStore.get().singleWidth ?? ''; // show the value after clamping
+  };
+  return (
+    <Field
+      id="layout-single-width"
+      label={t('layout.singleWidth')}
+      hint={t('layout.singleWidthHint', { def: cssPx('--size-single-column-max'), min: SINGLE_WIDTH_MIN, max: SINGLE_WIDTH_MAX })}
+    >
+      <TextInput
+        id="layout-single-width"
+        type="number"
+        inputMode="numeric"
+        min={SINGLE_WIDTH_MIN}
+        max={SINGLE_WIDTH_MAX}
+        step="10"
+        value={width ?? ''}
+        placeholder={String(cssPx('--size-single-column-max'))}
+        onChange={commit}
+      />
+    </Field>
+  );
+}
+
 /** Button that opens one side panel's dialog. */
 function PanelButton({ panel }) {
   return (
@@ -84,6 +116,10 @@ export function LayoutDialog({ onClose }) {
           <legend class="dialog-form__legend">{t('layout.mode')}</legend>
           <Check type="radio" name="layout-mode" checked={layout.mode === 'single'} onChange={() => setMode('single')} label={t('layout.single')} hint={t('layout.singleHint')} />
           <Check type="radio" name="layout-mode" checked={layout.mode === 'advanced'} onChange={() => setMode('advanced')} label={t('layout.advanced')} hint={t('layout.advancedHint')} />
+          {/* Settings only the chosen mode uses */}
+          <div class="layout-dialog__mode-setting">
+            {layout.mode === 'single' ? <SingleWidthField /> : <AppearanceSelect option="deck" />}
+          </div>
         </fieldset>
 
         <fieldset class="dialog-form__group">
