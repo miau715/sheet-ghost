@@ -12,7 +12,7 @@ describe('appearance options', () => {
   it('moves settings saved before version 2 to the Mastodon 4.7 palette and font', () => {
     const a = sanitizeAppearance({ palette: 'bluegray', font: 'system', accent: 'pink' });
     expect(a).toMatchObject({ palette: 'tinted', font: 'roboto', accent: 'pink', v: 5 });
-    expect(sanitizeAppearance({ v: 2, palette: 'bluegray', font: 'system' })).toMatchObject({ palette: 'bluegray', font: 'system' });
+    expect(sanitizeAppearance({ v: 2, palette: 'neutral', font: 'system' })).toMatchObject({ palette: 'neutral', font: 'system' });
   });
 
   it('turns the old left sidebar navigation into compact links and flush columns', () => {
@@ -23,6 +23,7 @@ describe('appearance options', () => {
 
   it('renames the graphite palette', () => {
     expect(sanitizeAppearance({ v: 4, palette: 'graphite' }).palette).toBe('tinted');
+    expect(sanitizeAppearance({ v: 4, palette: 'bluegray' }).palette).toBe('tinted'); // no longer offered
   });
 
   it('gives older settings an avatar shape that matches their corner radius', () => {

@@ -36,7 +36,7 @@
   position: absolute;
   left: var(--space-2);
   bottom: var(--space-2);
-  padding: 0 var(--space-2);
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-control);
   background: var(--color-bg-media-overlay);
   color: var(--color-text-on-media);

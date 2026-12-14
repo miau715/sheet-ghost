@@ -2,7 +2,7 @@
  * Base colours (appearance option "palette") for each tone (dark / light).
  * The tinted dark palette is the default in tokens.css. Tinted (dark) was measured from a
  * Mastodon 4.7 screenshot and neutral from Mastodon 5 screenshots, not copied from their CSS.
- * Blue-grey is the look of the early Mastodon 4 releases; the light tinted values are our own.
+ * The light tinted values are our own.
  *
  * Tinted is grey with a little of the accent's hue: Mastodon 4.7's grey has the hue of its
  * purple. The fixed values are that look; where the browser can take the hue from a colour
@@ -75,50 +75,6 @@
     --color-text-on-menu: oklch(from var(--accent) 0.9406 0.0096 h);
     --color-text-on-menu-muted: oklch(from var(--accent) 0.7399 0.0329 h);
   }
-}
-
-/* ---- Blue-grey, dark (early Mastodon 4) ---- */
-:root[data-palette='bluegray'][data-tone='dark'] {
-  --color-bg-page: #191b22;
-  --color-bg-column: #282c37;
-  --color-bg-column-header: #313543;
-  --color-bg-raised: #313543;
-  --color-bg-input: #191b22;
-  --color-bg-hover: #2f3341;
-  --color-bg-bar-track: #393f4f;
-  --color-bg-bar-fill-muted: #606984;
-  --color-bg-cw: #393f4f;
-  --color-border: #393f4f;
-  --color-border-strong: #606984;
-  --color-border-column: transparent;
-  --color-text: #ffffff;
-  --color-text-secondary: #9baec8;
-  --color-text-muted: #606984;
-}
-
-/* ---- Blue-grey, light ---- */
-:root[data-palette='bluegray'][data-tone='light'] {
-  --color-border-column: transparent;
-  --color-bg-page: #eff3f5;
-  --color-bg-column: #ffffff;
-  --color-bg-column-header: #ffffff;
-  --color-bg-raised: #f2f5f7;
-  --color-bg-input: #ffffff;
-  --color-bg-hover: #e6ebf0;
-  --color-bg-menu: #282c37;
-  --color-bg-overlay: rgba(0, 0, 0, 0.5);
-  --color-bg-bar-track: #d9e1e8;
-  --color-bg-bar-fill-muted: #9baec8;
-  --color-bg-cw: #e6ebf0;
-  --color-border: #d9e1e8;
-  --color-border-strong: #b0c0cf;
-  --color-text: #000000;
-  --color-text-secondary: #444b5d;
-  --color-text-muted: #6a7790;
-  --color-text-on-menu: #ffffff;
-  --color-text-on-menu-muted: #9baec8;
-  --shadow-menu: 0 4px 16px rgba(0, 0, 0, 0.15);
-  --shadow-dialog: 0 8px 40px rgba(0, 0, 0, 0.25);
 }
 
 /* ---- Neutral, dark ---- */

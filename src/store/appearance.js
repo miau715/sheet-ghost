@@ -14,7 +14,7 @@ const KEY = 'sg.appearance';
 /** Every option and its allowed values, in the order the settings list them. */
 export const APPEARANCE_OPTIONS = {
   scheme: ['dark', 'light', 'auto'], // auto = follow the system setting
-  palette: ['tinted', 'bluegray', 'neutral'], // base colours of the surfaces; tinted = grey in the accent's hue
+  palette: ['tinted', 'neutral'], // base colours of the surfaces; tinted = grey in the accent's hue
   contrast: ['normal', 'high'],
   accent: ['mastodon', 'indigo', 'orange', 'lime', 'pink', 'cyan'],
   font: ['system', 'roboto', 'inter'],
@@ -53,8 +53,9 @@ function upgrade(raw) {
   // Version 2 had one "navigation" option; its sidebar value became these two (the panel
   // contents themselves are migrated by the layout store).
   if (next.nav === 'sidebar') Object.assign(next, { navStyle: 'compact', deck: 'flush' });
-  // Before version 5 the tinted palette was a fixed grey called graphite.
-  if (next.palette === 'graphite') next.palette = 'tinted';
+  // Before version 5 the tinted palette was a fixed grey called graphite, and there was
+  // also the blue-grey of early Mastodon 4 releases.
+  if (next.palette === 'graphite' || next.palette === 'bluegray') next.palette = 'tinted';
   // Before version 4 avatars followed the corner radius: round with large corners.
   if (!(next.v >= 4) && next.avatar === undefined) next.avatar = next.shape === 'rounded' ? 'circle' : 'rounded';
   return next;
