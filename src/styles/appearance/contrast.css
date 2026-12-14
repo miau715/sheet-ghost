@@ -1,0 +1,14 @@
+/* High contrast (appearance option "contrast"): stronger text and lines. */
+:root[data-contrast='high'][data-tone='dark'] {
+  --color-text-secondary: #e4e4ea;
+  --color-text-muted: #c7c7cf;
+  --color-border: #8a8798;
+  --color-border-strong: #b5b2c2;
+}
+:root[data-contrast='high'][data-tone='light'] {
+  --color-text: #000000;
+  --color-text-secondary: #1f1f26;
+  --color-text-muted: #34343c;
+  --color-border: #77738c;
+  --color-border-strong: #4d4a5e;
+}

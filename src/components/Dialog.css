@@ -3,7 +3,7 @@
   max-height: calc(100vh - var(--space-9) * 2);
   padding: 0;
   border: 0;
-  border-radius: var(--radius-surface);
+  border-radius: var(--radius-panel);
   background: var(--color-bg-column);
   color: var(--color-text);
   box-shadow: var(--shadow-dialog);

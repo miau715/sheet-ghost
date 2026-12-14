@@ -1,0 +1,51 @@
+/*
+ * Accent colours (appearance option "accent").
+ * "mastodon" is the default set in tokens.css. The other five follow the Mastodon 5 theme
+ * colours: soft tints on dark, deeper shades on light. Indigo was measured from screenshots;
+ * orange, lime, pink and cyan are our own picks in the same spirit.
+ * --swatch-* are also what the colour picker in the appearance settings shows.
+ */
+
+:root {
+  --swatch-mastodon: #6364ff;
+  --swatch-indigo: #ccc0fc;
+  --swatch-orange: #ffbf99;
+  --swatch-lime: #c5e88e;
+  --swatch-pink: #ffb3d7;
+  --swatch-cyan: #93e2f0;
+  --accent-on: #15151b; /* text on the soft dark-tone tints */
+}
+:root[data-tone='light'] {
+  --swatch-indigo: #6753cb;
+  --swatch-orange: #c2410c;
+  --swatch-lime: #4d7c0f;
+  --swatch-pink: #be185d;
+  --swatch-cyan: #0e7490;
+  --accent-on: #ffffff;
+}
+
+:root[data-accent='mastodon'][data-tone='light'] {
+  --color-link: #563acc;
+  --color-border-focus: #563acc;
+  --color-boost: #563acc;
+}
+
+:root[data-accent='indigo'] { --accent: var(--swatch-indigo); }
+:root[data-accent='orange'] { --accent: var(--swatch-orange); }
+:root[data-accent='lime'] { --accent: var(--swatch-lime); }
+:root[data-accent='pink'] { --accent: var(--swatch-pink); }
+:root[data-accent='cyan'] { --accent: var(--swatch-cyan); }
+
+/* Map the chosen accent onto every accent-coloured role. */
+:root[data-accent]:not([data-accent='mastodon']) {
+  --color-accent: var(--accent);
+  --color-accent-hover: color-mix(in srgb, var(--accent) 88%, black);
+  --color-accent-soft: color-mix(in srgb, var(--accent) 15%, transparent);
+  --color-text-on-accent: var(--accent-on);
+  --color-link: var(--accent);
+  --color-border-focus: var(--accent);
+  --color-boost: var(--accent);
+  --color-bg-bar-fill: var(--accent);
+  --color-bg-unread: color-mix(in srgb, var(--accent) 8%, transparent);
+  --color-unread-dot: var(--accent);
+}

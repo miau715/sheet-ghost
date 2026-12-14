@@ -1,11 +1,15 @@
 /*
  * Design tokens. Every colour, font size, font weight, spacing, radius,
  * shadow and breakpoint used by components comes from here (breakpoints: media.css).
- * Values are tuned to look like the Mastodon 4 dark web interface; they are
- * written from scratch, not copied from Mastodon's stylesheets.
+ * Values here are the defaults (the Mastodon 4 look: blue-grey dark palette, Mastodon
+ * accent, small corners). The appearance options override them from the files in
+ * ./appearance/, keyed on data-* attributes on <html> (see src/store/appearance.js).
+ * All values are written from scratch, not copied from Mastodon's stylesheets.
  */
 
 :root {
+  color-scheme: dark;
+
   /* Breakpoint values, mirrored for JavaScript (matchMedia). Keep in sync. */
   --bp-tablet-min: 890px;
   --bp-desktop-min: 1175px;
@@ -18,7 +22,7 @@
   --color-bg-input: #191b22;
   --color-bg-hover: #2f3341;
   --color-bg-menu: #d9e1e8;
-  --color-bg-menu-hover: #6364ff;
+  --color-bg-menu-hover: var(--color-accent);
   --color-bg-overlay: rgba(0, 0, 0, 0.75);
   --color-bg-media-overlay: rgba(0, 0, 0, 0.5);
   --color-bg-bar-track: #393f4f;
@@ -26,11 +30,13 @@
   --color-bg-bar-fill-muted: #606984;
   --color-bg-unread: rgba(99, 100, 255, 0.08);
   --color-bg-cw: #393f4f;
+  --color-bg-nav-active: transparent; /* behind the current page's link in the navigation */
 
   /* ---- Colours: lines ---- */
   --color-border: #393f4f;
   --color-border-strong: #606984;
   --color-border-focus: #8c8dff;
+  --color-border-column: transparent; /* outline around a column */
 
   /* ---- Colours: text ---- */
   --color-text: #ffffff;
@@ -39,6 +45,7 @@
   --color-text-on-accent: #ffffff;
   --color-text-on-menu: #121a24;
   --color-text-on-menu-muted: #364861;
+  --color-text-on-menu-hover: var(--color-text-on-accent);
   --color-link: #8c8dff;
 
   /* ---- Colours: semantic ---- */
@@ -116,11 +123,17 @@
   /* Scale */
   --radius-sm: 4px;
   --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 20px;
   --radius-pill: 9999px;
   /* Roles: components use these, never the scale directly. */
   --radius-control: var(--radius-sm);  /* buttons, inputs, checkboxes, small chips and labels */
   --radius-surface: var(--radius-md);  /* boxes: cards, media, menus, dialogs, toasts, columns */
   --radius-avatar: var(--radius-sm);
+  --radius-button: var(--radius-control);       /* text buttons */
+  --radius-icon-button: var(--radius-control);  /* icon-only buttons */
+  --radius-panel: var(--radius-surface);        /* columns and dialogs */
+  --radius-column-top: 0;                       /* top corners of the single-column layout's column */
 
   /* ---- Borders ---- */
   --border-width-thick: 2px;

@@ -1,4 +1,5 @@
-// Layout settings: single / advanced (multi-column) mode, and which column blocks are pinned.
+// Appearance and layout settings: appearance options, single / advanced (multi-column) mode,
+// compose mode, and which column blocks are pinned.
 import { Dialog } from '../components/Dialog.jsx';
 import { Button, IconButton } from '../components/Button.jsx';
 import { Check } from '../components/Form.jsx';
@@ -7,6 +8,7 @@ import { useStore } from '../lib/store.js';
 import { t } from '../lib/i18n.js';
 import { layoutStore, setMode, setComposeMode, addColumn, removeColumn, moveColumn, sameColumn, DEFAULT_LAYOUT } from '../store/layout.js';
 import { COLUMN_TYPES } from './columns.js';
+import { AppearanceSettings } from './AppearanceSettings.jsx';
 import './dialogs.css';
 import './LayoutDialog.css';
 
@@ -17,6 +19,8 @@ export function LayoutDialog({ onClose }) {
   return (
     <Dialog title={t('layout.title')} size="wide" onClose={onClose}>
       <div class="dialog-form">
+        <AppearanceSettings />
+
         <fieldset class="dialog-form__group">
           <legend class="dialog-form__legend">{t('layout.mode')}</legend>
           <Check type="radio" name="layout-mode" checked={layout.mode === 'single'} onChange={() => setMode('single')} label={t('layout.single')} hint={t('layout.singleHint')} />

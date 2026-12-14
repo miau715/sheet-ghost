@@ -1,0 +1,9 @@
+/* Typeface (appearance option "font"). Inter (SIL OFL 1.1) is bundled; the browser only
+ * downloads it when it is used. Chinese and Japanese text falls back to system fonts. */
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-700.css';
+
+:root[data-font='inter'] {
+  --font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+}

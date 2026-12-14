@@ -31,7 +31,7 @@
   cursor: pointer;
 }
 .nav-panel__link:hover { background: var(--color-bg-hover); color: var(--color-text); text-decoration: none; }
-.nav-panel__link.is-active { color: var(--color-link); }
+.nav-panel__link.is-active { background: var(--color-bg-nav-active); color: var(--color-link); }
 
 .nav-panel__icon { position: relative; display: inline-flex; }
 .nav-panel__badge {

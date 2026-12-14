@@ -1,0 +1,10 @@
+/* Corner radius (appearance option "shape"). "compact" is the default in tokens.css. */
+:root[data-shape='rounded'] {
+  --radius-control: var(--radius-md);
+  --radius-surface: var(--radius-lg);
+  --radius-panel: var(--radius-xl);
+  --radius-column-top: var(--radius-xl);
+  --radius-avatar: var(--radius-pill);
+  --radius-button: var(--radius-pill);
+  --radius-icon-button: var(--radius-pill);
+}

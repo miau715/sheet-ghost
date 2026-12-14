@@ -1,0 +1,13 @@
+.color-swatch-picker { display: flex; flex-wrap: wrap; gap: var(--space-5); }
+.color-swatch-picker__item { position: relative; display: inline-flex; cursor: pointer; }
+.color-swatch-picker__control { position: absolute; opacity: 0; pointer-events: none; }
+.color-swatch-picker__swatch {
+  width: var(--size-icon-button);
+  height: var(--size-icon-button);
+  border: var(--border-width-thick) solid var(--color-bg-column);
+  border-radius: var(--radius-pill);
+  background: var(--swatch-color);
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+.color-swatch-picker__control:checked + .color-swatch-picker__swatch { box-shadow: 0 0 0 var(--border-width-thick) var(--color-text); }
+.color-swatch-picker__control:focus-visible + .color-swatch-picker__swatch { outline: var(--border-width-thick) solid var(--color-border-focus); outline-offset: var(--border-width-thick); }

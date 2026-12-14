@@ -32,7 +32,7 @@
 .dropdown-menu__item:focus-visible {
   outline: none;
   background: var(--color-bg-menu-hover);
-  color: var(--color-text-on-accent);
+  color: var(--color-text-on-menu-hover);
   text-decoration: none;
 }
 .dropdown-menu__item--danger { color: var(--color-danger); }

@@ -1,0 +1,87 @@
+/*
+ * Base colours (appearance option "palette") for each tone (dark / light).
+ * The blue-grey dark palette is the default in tokens.css.
+ * Neutral values were measured from screenshots of a Mastodon 5 server, not copied from its CSS.
+ */
+
+:root[data-tone='light'] { color-scheme: light; }
+
+/* ---- Blue-grey, light ---- */
+:root[data-palette='bluegray'][data-tone='light'] {
+  --color-bg-page: #eff3f5;
+  --color-bg-column: #ffffff;
+  --color-bg-column-header: #ffffff;
+  --color-bg-raised: #f2f5f7;
+  --color-bg-input: #ffffff;
+  --color-bg-hover: #e6ebf0;
+  --color-bg-menu: #282c37;
+  --color-bg-overlay: rgba(0, 0, 0, 0.5);
+  --color-bg-bar-track: #d9e1e8;
+  --color-bg-bar-fill-muted: #9baec8;
+  --color-bg-cw: #e6ebf0;
+  --color-border: #d9e1e8;
+  --color-border-strong: #b0c0cf;
+  --color-text: #000000;
+  --color-text-secondary: #444b5d;
+  --color-text-muted: #6a7790;
+  --color-text-on-menu: #ffffff;
+  --color-text-on-menu-muted: #9baec8;
+  --shadow-menu: 0 4px 16px rgba(0, 0, 0, 0.15);
+  --shadow-dialog: 0 8px 40px rgba(0, 0, 0, 0.25);
+}
+
+/* ---- Neutral, dark ---- */
+:root[data-palette='neutral'][data-tone='dark'] {
+  --color-bg-page: #0b0a10;
+  --color-bg-column: #15151b;
+  --color-bg-column-header: #15151b;
+  --color-bg-raised: #1e1e24;
+  --color-bg-input: #15151b;
+  --color-bg-hover: #1e1d27;
+  --color-bg-nav-active: #1e1d27;
+  --color-bg-menu: #1e1e24;
+  --color-bg-menu-hover: #2a2933;
+  --color-bg-overlay: rgba(0, 0, 0, 0.6);
+  --color-bg-bar-track: #2a2933;
+  --color-bg-bar-fill-muted: #55545c;
+  --color-bg-cw: #1e1e24;
+  --color-border: #3a3748;
+  --color-border-strong: #55525f;
+  --color-border-column: #24232d;
+  --color-text: #eceaf1;
+  --color-text-secondary: #c1c0c6;
+  --color-text-muted: #9d9ca3;
+  --color-text-on-menu: #eceaf1;
+  --color-text-on-menu-muted: #abaab1;
+  --color-text-on-menu-hover: #eceaf1;
+  --color-favourite: #ff8c59;
+}
+
+/* ---- Neutral, light ---- */
+:root[data-palette='neutral'][data-tone='light'] {
+  --color-bg-page: #f8f6fb;
+  --color-bg-column: #ffffff;
+  --color-bg-column-header: #ffffff;
+  --color-bg-raised: #f3f1f8;
+  --color-bg-input: #ffffff;
+  --color-bg-hover: #efedf3;
+  --color-bg-nav-active: #ece9f7;
+  --color-bg-menu: #ffffff;
+  --color-bg-menu-hover: #efedf3;
+  --color-bg-overlay: rgba(0, 0, 0, 0.4);
+  --color-bg-bar-track: #e8e5f7;
+  --color-bg-bar-fill-muted: #b3b1bd;
+  --color-bg-cw: #f3f1f8;
+  --color-border: #e1ddf5;
+  --color-border-strong: #c9c4e0;
+  --color-border-column: #e8e5f7;
+  --color-text: #1e1e27;
+  --color-text-secondary: #4b4b52;
+  --color-text-muted: #626268;
+  --color-text-on-menu: #1e1e27;
+  --color-text-on-menu-muted: #4b4b52;
+  --color-text-on-menu-hover: #1e1e27;
+  --color-favourite: #e8642a;
+  --shadow-menu: 0 4px 16px rgba(30, 30, 39, 0.15);
+  --shadow-dialog: 0 8px 40px rgba(30, 30, 39, 0.2);
+}

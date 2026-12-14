@@ -4,6 +4,8 @@
   min-width: 0;
   min-height: 0;
   height: 100%;
+  border: 1px solid var(--color-border-column);
+  border-bottom: 0;
   background: var(--color-bg-column);
   overflow: hidden;
 }
@@ -71,8 +73,8 @@
 }
 
 /* Single-column layout: the page scrolls, the header sticks to the top of the window. */
-.column--page-scroll { flex: 1; height: auto; overflow: visible; }
-.column--page-scroll .column__header { position: sticky; top: 0; z-index: var(--z-header); }
+.column--page-scroll { flex: 1; height: auto; overflow: visible; border-radius: var(--radius-column-top) var(--radius-column-top) 0 0; }
+.column--page-scroll .column__header { position: sticky; top: 0; z-index: var(--z-header); border-radius: inherit; }
 .column--page-scroll .column__body { overflow: visible; }
 
 .column__empty {
