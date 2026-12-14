@@ -64,18 +64,12 @@ function PanelDialog({ panel, onClose }) {
   );
 }
 
-/** One line in the layout dialog: the panel's name, what it holds, and a button to edit it. */
-function PanelSummary({ panel }) {
-  const blocks = useStore(layoutStore, (l) => l.panels[panel]);
-  const names = blocks.filter((b) => b.type !== 'separator' && b.type !== BOTTOM_AREA).map((b) => blockLabel(b.type));
+/** Button that opens one side panel's dialog. */
+function PanelButton({ panel }) {
   return (
-    <div class="layout-dialog__panel">
-      <span class="layout-dialog__panel-name">{t(`layout.panel.${panel}`)}</span>
-      <span class="layout-dialog__panel-contents">{names.length ? names.join('、') : t('layout.panel.emptyShort')}</span>
-      <Button size="sm" variant="secondary" icon="edit" onClick={() => openModal((close) => <PanelDialog panel={panel} onClose={close} />)}>
-        {t(`layout.panel.edit.${panel}`)}
-      </Button>
-    </div>
+    <Button size="sm" variant="secondary" icon="edit" onClick={() => openModal((close) => <PanelDialog panel={panel} onClose={close} />)}>
+      {t(`layout.panel.edit.${panel}`)}
+    </Button>
   );
 }
 
@@ -100,15 +94,17 @@ export function LayoutDialog({ onClose }) {
 
         <fieldset class="dialog-form__group">
           <legend class="dialog-form__legend">{t('layout.panels')}</legend>
-          {layout.mode === 'single' ? (
-            <>
-              <PanelSummary panel="left" />
-              <PanelSummary panel="right" />
-              <p class="dialog-form__hint">{t('layout.panelsHint')}</p>
-            </>
-          ) : (
-            <PanelSummary panel="drawer" />
-          )}
+          <div class="layout-dialog__add">
+            {layout.mode === 'single' ? (
+              <>
+                <PanelButton panel="left" />
+                <PanelButton panel="right" />
+              </>
+            ) : (
+              <PanelButton panel="drawer" />
+            )}
+          </div>
+          {layout.mode === 'single' && <p class="dialog-form__hint">{t('layout.panelsHint')}</p>}
         </fieldset>
 
         {/* Pinned columns are only used by the multi-column layout. */}

@@ -1,6 +1,1 @@
 .layout-dialog__add { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
-
-/* One side panel: name, what it holds (one line, cut off), edit button */
-.layout-dialog__panel { display: flex; align-items: center; gap: var(--space-6); min-width: 0; }
-.layout-dialog__panel-name { flex: none; color: var(--color-text); font-weight: var(--font-weight-medium); }
-.layout-dialog__panel-contents { flex: 1; min-width: 0; overflow: hidden; color: var(--color-text-secondary); text-overflow: ellipsis; white-space: nowrap; }
