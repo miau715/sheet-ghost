@@ -27,7 +27,7 @@ src/
                  base and shared text styles
   components/    shared UI components, each with its own CSS file
   columns/       column blocks (timelines, notifications, profile, thread, explore, search, lists…)
-  app/           app shell: layouts, navigation panel, compose form, login, dialogs
+  app/           app shell: layouts, side panels, compose form, login, dialogs
   api/           REST client, OAuth PKCE, streaming WebSocket
   store/         session, entity caches, compose state, saved layout and appearance
   lib/           router, i18n (zh-TW strings), HTML sanitising, formatting
@@ -41,24 +41,31 @@ Every screen is a *column block* registered in `src/app/columns.js` (`COLUMN_TYP
 `{ id, type, params }`; column settings (show boosts, only media, notification filter…)
 are stored in `params`. Two modes:
 
-- **Single column** – compose panel, one routed column, navigation panel.
-- **Advanced** – compose drawer plus the pinned columns side by side; the current route opens
+- **Single column** – left panel, one routed column, right panel.
+- **Advanced** – drawer plus the pinned columns side by side; the current route opens
   as an extra column at the end. Columns can be pinned, moved and removed from each column's
   settings panel or from *外觀與排版*.
+
+The side panels (left / right in single-column mode, the drawer in advanced mode) are lists of
+blocks the user picks in *外觀與排版* (`panels` in `sg.layout`): links, search, the account,
+compose, lists, followed hashtags, footer links, separators… The same block may appear more
+than once. `src/app/SidePanel.jsx` draws them. Where only one panel fits (tablet width), the one
+with the compose block is shown. If no panel on screen leads to *外觀與排版*, a link to it is
+added. The mobile menu page is a fixed list.
 
 ### Appearance
 
 *外觀與排版* has independent appearance options, saved under `sg.appearance`
 (`src/store/appearance.js`): colour scheme, base palette, contrast, accent colour, font,
-icon set, corner radius, single-column navigation, post layout, column header and wording.
-"Mastodon 4" and "Mastodon 5" are only presets that fill in every option; each option can
-then be changed on its own.
+icon set, corner radius, navigation link style, multi-column frame, post layout, column header
+and wording. "Mastodon 4" and "Mastodon 5" are only presets that fill in every option and the
+side panels; each can then be changed on its own.
 
 - Visual options become `data-*` attributes on `<html>`; the files in
   `src/styles/appearance/` give the tokens other values for them. Components only read tokens.
-- Structural options (navigation, post layout, column header) are modifier classes or props
-  on the same shared components (`StatusCard`, `ActionBar`, `Column`, `NavigationPanel` /
-  `NavigationSidebar`).
+- Structural options (navigation link style, multi-column frame, post layout, column header)
+  are modifier classes or props on the same shared components (`StatusCard`, `ActionBar`,
+  `Column`, `SidePanel`).
 - Icon sets live in `src/components/icons/` under the same names; only the chosen set is
   downloaded. Mastodon 5 wording overrides only the renamed terms
   (`src/lib/messages.zh-TW.m5.js`).

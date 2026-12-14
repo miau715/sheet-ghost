@@ -10,14 +10,12 @@ import { viewportKind } from '../lib/viewport.js';
 import { t, setWording } from '../lib/i18n.js';
 import { sessionStore, startSession } from '../store/session.js';
 import { appearanceStore } from '../store/appearance.js';
-import { layoutStore, addColumn, removeColumn, moveColumn, sameColumn, setColumnWidth, COLUMN_WIDTH_MIN, COLUMN_WIDTH_MAX } from '../store/layout.js';
+import { layoutStore, addColumn, removeColumn, moveColumn, sameColumn, setColumnWidth, COLUMN_WIDTH_MIN, COLUMN_WIDTH_MAX, chooseSinglePanel, panelHasCompose, panelIsEmpty } from '../store/layout.js';
 import { ColumnResizeHandle } from '../components/ColumnResizeHandle.jsx';
 import { notificationsUnread, watchNotifications } from '../store/notifications.js';
 import { completeLoginIfCallback, loadSession } from '../api/auth.js';
 import { COLUMN_TYPES, ROUTES } from './columns.js';
-import { NavigationPanel } from './NavigationPanel.jsx';
-import { NavigationSidebar } from './NavigationSidebar.jsx';
-import { ComposePanel } from './ComposePanel.jsx';
+import { SidePanel, opensLayoutDialog } from './SidePanel.jsx';
 import { openComposeDialog } from './ComposeDialog.jsx';
 import { setComposeDialogOpener, openComposer } from '../store/compose.js';
 import { Login } from './Login.jsx';
@@ -50,41 +48,70 @@ function RenderColumn({ column, frame }) {
   return <Component column={column} frame={frame} />;
 }
 
+const LAYOUT_LINK = [{ id: 'auto-sep', type: 'separator' }, { id: 'auto-layout', type: 'layout' }];
+
+/**
+ * Which side panels to draw and with what. Desktop: every panel that has something in it.
+ * Tablet: only one fits (see chooseSinglePanel). Mobile: none (the menu is a page there).
+ * If none of the panels drawn leads to the appearance & layout dialog, a link to it is added,
+ * so the settings can never be lost by emptying the panels.
+ */
+function placePanels({ left, right }, viewport) {
+  let show = { left: false, right: false };
+  if (viewport === 'desktop') show = { left: !panelIsEmpty(left), right: !panelIsEmpty(right) };
+  else if (viewport === 'tablet') {
+    const one = chooseSinglePanel({ left, right });
+    show = { left: one === 'left', right: one === 'right' };
+  }
+  const out = { left: show.left ? left : null, right: show.right ? right : null };
+  if (viewport !== 'mobile' && !opensLayoutDialog([...(out.left || []), ...(out.right || [])])) {
+    if (out.right) out.right = [...out.right, ...LAYOUT_LINK];
+    else if (out.left) out.left = [...out.left, ...LAYOUT_LINK];
+    else out.right = LAYOUT_LINK;
+  }
+  return out;
+}
+
+/** Floating "new post" button, for when no panel on screen has the compose block. */
+function ComposeFab() {
+  return (
+    <button type="button" class="layout-fab" onClick={openComposer} aria-label={t('compose.newPost')} title={t('compose.newPost')}>
+      <Icon name="compose" className="icon--lg" />
+    </button>
+  );
+}
+
 function SingleLayout({ path, viewport }) {
-  const nav = useStore(appearanceStore, (a) => a.nav); // split | sidebar
+  const panels = useStore(layoutStore, (l) => l.panels);
+  const navStyle = useStore(appearanceStore, (a) => a.navStyle);
   const column = routeToColumn(path);
   const def = COLUMN_TYPES[column.type];
   const frame = { onBack: def?.back ? goBack : undefined, pageScroll: true };
   const key = `${column.type}:${JSON.stringify(column.params)}`;
   // The page scrolls (like Mastodon 4), so a new page starts at the top.
   useLayoutEffect(() => { window.scrollTo(0, 0); }, [key]);
-  const sidebar = nav === 'sidebar' && viewport !== 'mobile';
+  const { left, right } = placePanels(panels, viewport);
+  const composeShown = panelHasCompose([...(left || []), ...(right || [])]);
+  const cls = ['layout-single', `layout-single--${viewport}`, `layout-single--nav-${navStyle}`];
+  if (left) cls.push('layout-single--has-start');
+  if (right) cls.push('layout-single--has-end');
   return (
-    <div class={`layout-single layout-single--${viewport}${sidebar ? ' layout-single--sidebar' : ''}`}>
-      {sidebar && (
+    <div class={cls.join(' ')}>
+      {left && (
         <aside class="layout-single__side layout-single__side--start">
-          <NavigationSidebar path={path} />
-        </aside>
-      )}
-      {!sidebar && viewport === 'desktop' && (
-        <aside class="layout-single__side layout-single__side--start">
-          <ComposePanel />
+          <SidePanel blocks={left} path={path} />
         </aside>
       )}
       <main class="layout-single__main">
         <RenderColumn key={key} column={{ id: null, ...column }} frame={frame} />
       </main>
-      {!sidebar && viewport !== 'mobile' && (
+      {right && (
         <aside class="layout-single__side layout-single__side--end">
-          <NavigationPanel path={path} />
+          <SidePanel blocks={right} path={path} />
         </aside>
       )}
       {viewport === 'mobile' && <TabBar path={path} />}
-      {!sidebar && viewport !== 'desktop' && column.type !== 'publish' && (
-        <button type="button" class="layout-single__fab" onClick={openComposer} aria-label={t('compose.newPost')} title={t('compose.newPost')}>
-          <Icon name="compose" className="icon--lg" />
-        </button>
-      )}
+      {!composeShown && column.type !== 'publish' && <ComposeFab />}
     </div>
   );
 }
@@ -111,7 +138,8 @@ function TabBar({ path }) {
 
 function AdvancedLayout({ path }) {
   const layout = useStore(layoutStore);
-  const nav = useStore(appearanceStore, (a) => a.nav);
+  const deck = useStore(appearanceStore, (a) => a.deck);
+  const drawer = opensLayoutDialog(layout.panels.drawer) ? layout.panels.drawer : [...layout.panels.drawer, ...LAYOUT_LINK];
   const routed = routeToColumn(path);
   const pinnedMatch = layout.columns.find((c) => sameColumn(c, routed));
   const showRouted = !pinnedMatch && routed.type !== 'home' && routed.type !== 'start';
@@ -128,15 +156,9 @@ function AdvancedLayout({ path }) {
 
   const def = COLUMN_TYPES[routed.type];
   return (
-    <div class={`layout-advanced${nav === 'sidebar' ? ' layout-advanced--sidebar' : ''}`} ref={containerRef}>
+    <div class={`layout-advanced layout-advanced--${deck}`} ref={containerRef}>
       <div class="layout-advanced__drawer">
-        {nav === 'sidebar' ? (
-          <NavigationSidebar path={path} />
-        ) : (
-          <ComposePanel>
-            <NavigationPanel path={path} />
-          </ComposePanel>
-        )}
+        <SidePanel blocks={drawer} path={path} />
       </div>
       {layout.columns.map((c, i) => {
         const width = preview?.id === c.id ? preview.width : c.width;
@@ -185,6 +207,7 @@ function AdvancedLayout({ path }) {
           />
         </div>
       )}
+      {!panelHasCompose(drawer) && <ComposeFab />}
     </div>
   );
 }

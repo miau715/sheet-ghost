@@ -8,7 +8,7 @@ import { appearanceStore, APPEARANCE_OPTIONS, applyPreset, matchingPreset, setAp
 import './AppearanceSettings.css';
 
 // Options shown as drop-downs, in this order. (accent has its own colour picker.)
-const SELECTS = ['scheme', 'palette', 'contrast', 'font', 'icons', 'shape', 'nav', 'card', 'columnHeader', 'wording'];
+const SELECTS = ['scheme', 'palette', 'contrast', 'font', 'icons', 'shape', 'navStyle', 'deck', 'card', 'columnHeader', 'wording'];
 
 export function AppearanceSettings() {
   const a = useStore(appearanceStore);

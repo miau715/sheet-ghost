@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { Column } from '../components/Column.jsx';
 import { Tabs } from '../components/Tabs.jsx';
 import { useStore } from '../lib/store.js';
-import { appearanceStore } from '../store/appearance.js';
+import { layoutStore } from '../store/layout.js';
 import { Toggle, TextInput, Select } from '../components/Form.jsx';
 import { Button } from '../components/Button.jsx';
 import { confirmDialog } from '../components/Dialog.jsx';
@@ -69,9 +69,10 @@ export function HomeColumn({ column, frame }) {
 
 export function PublicColumn({ column, frame, local }) {
   const params = column.params;
-  // The left sidebar has a single "public feeds" link, so the opened (unpinned) column
+  // When the side panels have the single "public feeds" link, the opened (unpinned) column
   // switches between local and federated with tabs instead.
-  const tabbed = useStore(appearanceStore, (a) => a.nav === 'sidebar') && !column.id;
+  const tabbed = useStore(layoutStore, (l) => (l.mode === 'advanced' ? [l.panels.drawer] : [l.panels.left, l.panels.right])
+    .some((blocks) => blocks.some((b) => b.type === 'publicFeeds'))) && !column.id;
   const [onlyMedia, setOnlyMedia] = useColumnSetting(column.id, params, 'onlyMedia', false);
   const [onlyRemote, setOnlyRemote] = useColumnSetting(column.id, params, 'onlyRemote', false);
   const remote = !local && onlyRemote;

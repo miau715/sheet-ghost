@@ -4,48 +4,45 @@
 
 /* ---- Single-column layout ----
  * The whole page scrolls (scroll anywhere, like Mastodon 4). The side panels stay put
- * and scroll on their own only when they are taller than the window. */
+ * and scroll on their own only when they are taller than the window.
+ * Three tracks: the column sits in the middle of the window; the outer tracks share the
+ * leftover space equally and never get narrower than the panel they hold, so on narrow
+ * windows an empty side gives way first. */
 .layout-single {
-  display: flex;
-  justify-content: center;
-  column-gap: var(--space-3); /* with the panels' own padding: about 16px to the column */
+  --layout-start-min: 0px;
+  --layout-end-min: 0px;
+  display: grid;
+  grid-template-columns: minmax(var(--layout-start-min), 1fr) minmax(0, var(--size-single-column-max)) minmax(var(--layout-end-min), 1fr);
   min-height: 100%;
 }
+.layout-single--has-start { --layout-start-min: var(--size-side-panel); }
+.layout-single--has-end { --layout-end-min: var(--size-side-panel); }
+.layout-single--nav-large { column-gap: var(--space-3); } /* with the panels' own padding: about 16px to the column, like Mastodon 4 */
 .layout-single__main {
   display: flex;
-  flex: 1;
   flex-direction: column;
+  grid-column: 2;
   min-width: 0;
-  max-width: var(--size-single-column-max);
   padding-top: var(--space-4); /* gap above the column */
 }
+.layout-single--nav-compact .layout-single__main { padding-top: var(--space-2); } /* smaller gap, like Mastodon 5 */
 .layout-single__side {
   position: sticky;
   top: 0;
-  flex: none;
-  align-self: flex-start;
+  align-self: start;
   width: var(--size-side-panel);
   height: 100vh;
   overflow-y: auto;
 }
-.layout-single__side--end { padding: 0 var(--space-5); }
-
-/* Left sidebar (Mastodon 5): the column sits in the middle of the window and the sidebar
- * next to it on the left. The two outer tracks share the leftover space equally; the left
- * one never gets narrower than the sidebar, so on narrow windows the right one gives way. */
-.layout-single--sidebar {
-  display: grid;
-  column-gap: 0;
-  grid-template-columns: minmax(var(--size-side-panel), 1fr) minmax(0, var(--size-single-column-max)) minmax(0, 1fr);
-}
-.layout-single--sidebar .layout-single__side--start { justify-self: end; }
-.layout-single--sidebar .layout-single__main { padding-top: var(--space-2); } /* small gap above the column, like Mastodon 5 */
+.layout-single__side--start { grid-column: 1; justify-self: end; }
+.layout-single__side--end { grid-column: 3; justify-self: start; }
 
 @media (--bp-mobile) {
-  .layout-single__main { max-width: none; padding-top: 0; padding-bottom: var(--size-tab-bar-height); }
+  .layout-single { grid-template-columns: minmax(0, 1fr); }
+  .layout-single__main { grid-column: 1; padding-top: 0; padding-bottom: var(--size-tab-bar-height); }
 }
 
-.layout-single__fab {
+.layout-fab {
   position: fixed;
   right: var(--space-9);
   bottom: var(--space-9);
@@ -62,8 +59,8 @@
   color: var(--color-text-on-accent);
   box-shadow: var(--shadow-fab);
 }
-.layout-single__fab:hover { background: var(--color-accent-hover); text-decoration: none; }
-.layout-single--mobile .layout-single__fab { bottom: calc(var(--size-tab-bar-height) + var(--space-7)); }
+.layout-fab:hover { background: var(--color-accent-hover); text-decoration: none; }
+.layout-single--mobile .layout-fab { bottom: calc(var(--size-tab-bar-height) + var(--space-7)); }
 
 /* ---- Bottom tab bar (mobile) ---- */
 .tab-bar {
@@ -129,11 +126,11 @@
   width: var(--layout-gap);
 }
 
-/* With the left sidebar (Mastodon 5): wider columns that run from the top of the window to
- * the bottom, rounded only at the top, with narrower gaps. */
-.layout-advanced--sidebar { --layout-gap: var(--space-4); padding: var(--space-2) var(--space-4) 0 0; }
-.layout-advanced--sidebar .layout-advanced__drawer { width: var(--size-side-panel); margin-top: calc(var(--space-2) * -1); } /* the sidebar itself starts at the top */
-.layout-advanced--sidebar .layout-advanced__column {
+/* Flush (Mastodon 5): wider columns that run from the top of the window to the bottom,
+ * rounded only at the top, with narrower gaps and a narrower drawer. */
+.layout-advanced--flush { --layout-gap: var(--space-4); padding: var(--space-2) var(--space-4) 0 0; }
+.layout-advanced--flush .layout-advanced__drawer { width: var(--size-side-panel); margin-top: calc(var(--space-2) * -1); } /* the drawer itself starts at the top */
+.layout-advanced--flush .layout-advanced__column {
   width: var(--size-column-width-wide);
   border-radius: var(--radius-column-top) var(--radius-column-top) 0 0;
 }

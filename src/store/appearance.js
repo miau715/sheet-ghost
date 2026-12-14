@@ -3,9 +3,11 @@
 //
 // Visual options are applied as data-* attributes on <html>; the token files in
 // src/styles/appearance/ give the design variables different values for them.
-// Structural options (navigation, post layout, column header, wording, icons) are read by
-// the components themselves through useStore(appearanceStore).
+// Structural options (navigation link style, multi-column frame, post layout, column header,
+// wording, icons) are read by the components themselves through useStore(appearanceStore).
+// What the side panels contain is part of the layout (src/store/layout.js); a preset fills those too.
 import { createStore } from '../lib/store.js';
+import { applyPanelPreset } from './layout.js';
 
 const KEY = 'sg.appearance';
 
@@ -18,7 +20,8 @@ export const APPEARANCE_OPTIONS = {
   font: ['system', 'roboto', 'inter'],
   icons: ['material', 'phosphor'],
   shape: ['compact', 'rounded'], // corner radius
-  nav: ['split', 'sidebar'], // single-column layout: two side panels | one sidebar on the left
+  navStyle: ['large', 'compact'], // side panel links: large (Mastodon 4) | compact (Mastodon 5)
+  deck: ['spaced', 'flush'], // multi-column frame: gaps all round | wider columns down to the bottom edge
   card: ['classic', 'indented'], // post layout
   columnHeader: ['start', 'center'],
   wording: ['m4', 'm5'],
@@ -27,23 +30,28 @@ export const APPEARANCE_OPTIONS = {
 export const PRESETS = {
   m4: {
     scheme: 'dark', palette: 'graphite', contrast: 'normal', accent: 'mastodon', font: 'roboto',
-    icons: 'material', shape: 'compact', nav: 'split', card: 'classic', columnHeader: 'start', wording: 'm4',
+    icons: 'material', shape: 'compact', navStyle: 'large', deck: 'spaced', card: 'classic', columnHeader: 'start', wording: 'm4',
   },
   m5: {
     scheme: 'dark', palette: 'neutral', contrast: 'normal', accent: 'indigo', font: 'inter',
-    icons: 'phosphor', shape: 'rounded', nav: 'sidebar', card: 'indented', columnHeader: 'center', wording: 'm5',
+    icons: 'phosphor', shape: 'rounded', navStyle: 'compact', deck: 'flush', card: 'indented', columnHeader: 'center', wording: 'm5',
   },
 };
 
 export const DEFAULT_APPEARANCE = PRESETS.m4;
 
-/** Saved settings without a version are from before the Mastodon 4 preset matched 4.7. */
-const VERSION = 2;
+const VERSION = 3;
 function upgrade(raw) {
   if (!raw || typeof raw !== 'object' || raw.v >= VERSION) return raw;
   const next = { ...raw };
-  if (next.palette === 'bluegray') next.palette = 'graphite';
-  if (next.font === 'system') next.font = 'roboto';
+  // No version: from before the Mastodon 4 preset matched 4.7.
+  if (!(next.v >= 2)) {
+    if (next.palette === 'bluegray') next.palette = 'graphite';
+    if (next.font === 'system') next.font = 'roboto';
+  }
+  // Version 2 had one "navigation" option; its sidebar value became these two (the panel
+  // contents themselves are migrated by the layout store).
+  if (next.nav === 'sidebar') Object.assign(next, { navStyle: 'compact', deck: 'flush' });
   return next;
 }
 
@@ -76,7 +84,11 @@ appearanceStore.subscribe((s) => {
 });
 
 export const setAppearance = (key, value) => appearanceStore.set((s) => sanitizeAppearance({ ...s, [key]: value }));
-export const applyPreset = (name) => appearanceStore.set(sanitizeAppearance(PRESETS[name]));
+/** Fill every option from a preset, and the side panels with that preset's contents. */
+export function applyPreset(name) {
+  appearanceStore.set(sanitizeAppearance(PRESETS[name]));
+  applyPanelPreset(name);
+}
 
 // ---- Applying the visual options to <html> ----
 
