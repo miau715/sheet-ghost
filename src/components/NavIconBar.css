@@ -1,0 +1,27 @@
+.nav-icon-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-width: 0; }
+.nav-icon-bar__item,
+.nav-icon-bar__trailing {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--size-input-height);
+  height: var(--size-input-height);
+}
+.nav-icon-bar__item {
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  text-decoration: none;
+}
+.nav-icon-bar__item:hover { background: var(--color-bg-hover); text-decoration: none; }
+.nav-icon-bar__item.is-active { background: var(--color-bg-nav-active); color: var(--color-text); }
+.nav-icon-bar__badge {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  width: var(--size-badge);
+  height: var(--size-badge);
+  border-radius: var(--radius-pill);
+  background: var(--color-unread-dot);
+}

@@ -102,4 +102,4 @@
   min-height: 0;
 }
 .layout-advanced__column { border-radius: var(--radius-panel); overflow: hidden; }
-.layout-advanced__drawer { overflow: hidden; }
+.layout-advanced__drawer { overflow-y: auto; }

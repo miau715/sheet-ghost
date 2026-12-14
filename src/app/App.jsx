@@ -15,6 +15,7 @@ import { notificationsUnread, watchNotifications } from '../store/notifications.
 import { completeLoginIfCallback, loadSession } from '../api/auth.js';
 import { COLUMN_TYPES, ROUTES } from './columns.js';
 import { NavigationPanel } from './NavigationPanel.jsx';
+import { NavigationSidebar } from './NavigationSidebar.jsx';
 import { ComposePanel } from './ComposePanel.jsx';
 import { openComposeDialog } from './ComposeDialog.jsx';
 import { setComposeDialogOpener, openComposer } from '../store/compose.js';
@@ -49,15 +50,22 @@ function RenderColumn({ column, frame }) {
 }
 
 function SingleLayout({ path, viewport }) {
+  const nav = useStore(appearanceStore, (a) => a.nav); // split | sidebar
   const column = routeToColumn(path);
   const def = COLUMN_TYPES[column.type];
   const frame = { onBack: def?.back ? goBack : undefined, pageScroll: true };
   const key = `${column.type}:${JSON.stringify(column.params)}`;
   // The page scrolls (like Mastodon 4), so a new page starts at the top.
   useLayoutEffect(() => { window.scrollTo(0, 0); }, [key]);
+  const sidebar = nav === 'sidebar' && viewport !== 'mobile';
   return (
     <div class={`layout-single layout-single--${viewport}`}>
-      {viewport === 'desktop' && (
+      {sidebar && (
+        <aside class="layout-single__side layout-single__side--start">
+          <NavigationSidebar path={path} />
+        </aside>
+      )}
+      {!sidebar && viewport === 'desktop' && (
         <aside class="layout-single__side layout-single__side--start">
           <ComposePanel />
         </aside>
@@ -65,13 +73,13 @@ function SingleLayout({ path, viewport }) {
       <main class="layout-single__main">
         <RenderColumn key={key} column={{ id: null, ...column }} frame={frame} />
       </main>
-      {viewport !== 'mobile' && (
+      {!sidebar && viewport !== 'mobile' && (
         <aside class="layout-single__side layout-single__side--end">
           <NavigationPanel path={path} />
         </aside>
       )}
       {viewport === 'mobile' && <TabBar path={path} />}
-      {viewport !== 'desktop' && column.type !== 'publish' && (
+      {!sidebar && viewport !== 'desktop' && column.type !== 'publish' && (
         <button type="button" class="layout-single__fab" onClick={openComposer} aria-label={t('compose.newPost')} title={t('compose.newPost')}>
           <Icon name="compose" className="icon--lg" />
         </button>
@@ -102,6 +110,7 @@ function TabBar({ path }) {
 
 function AdvancedLayout({ path }) {
   const layout = useStore(layoutStore);
+  const nav = useStore(appearanceStore, (a) => a.nav);
   const routed = routeToColumn(path);
   const pinnedMatch = layout.columns.find((c) => sameColumn(c, routed));
   const showRouted = !pinnedMatch && routed.type !== 'home' && routed.type !== 'start';
@@ -119,9 +128,13 @@ function AdvancedLayout({ path }) {
   return (
     <div class="layout-advanced" ref={containerRef}>
       <div class="layout-advanced__drawer">
-        <ComposePanel>
-          <NavigationPanel path={path} />
-        </ComposePanel>
+        {nav === 'sidebar' ? (
+          <NavigationSidebar path={path} />
+        ) : (
+          <ComposePanel>
+            <NavigationPanel path={path} />
+          </ComposePanel>
+        )}
       </div>
       {layout.columns.map((c, i) => (
         <div key={c.id} class="layout-advanced__column" data-column-id={c.id}>

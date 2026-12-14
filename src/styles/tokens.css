@@ -43,6 +43,7 @@
   --color-text-secondary: #9baec8;
   --color-text-muted: #606984;
   --color-text-on-accent: #ffffff;
+  --color-text-on-media: #ffffff; /* on the dark overlays over images, in every colour scheme */
   --color-text-on-menu: #121a24;
   --color-text-on-menu-muted: #364861;
   --color-text-on-menu-hover: var(--color-text-on-accent);

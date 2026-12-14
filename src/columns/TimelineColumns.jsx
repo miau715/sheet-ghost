@@ -1,6 +1,9 @@
 // Home, local, federated, hashtag, list, bookmarks, favourites and direct-message columns.
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { Column } from '../components/Column.jsx';
+import { Tabs } from '../components/Tabs.jsx';
+import { useStore } from '../lib/store.js';
+import { appearanceStore } from '../store/appearance.js';
 import { Toggle, TextInput, Select } from '../components/Form.jsx';
 import { Button } from '../components/Button.jsx';
 import { confirmDialog } from '../components/Dialog.jsx';
@@ -66,6 +69,9 @@ export function HomeColumn({ column, frame }) {
 
 export function PublicColumn({ column, frame, local }) {
   const params = column.params;
+  // The left sidebar has a single "public feeds" link, so the opened (unpinned) column
+  // switches between local and federated with tabs instead.
+  const tabbed = useStore(appearanceStore, (a) => a.nav === 'sidebar') && !column.id;
   const [onlyMedia, setOnlyMedia] = useColumnSetting(column.id, params, 'onlyMedia', false);
   const [onlyRemote, setOnlyRemote] = useColumnSetting(column.id, params, 'onlyRemote', false);
   const remote = !local && onlyRemote;
@@ -80,7 +86,7 @@ export function PublicColumn({ column, frame, local }) {
     <Column
       {...frame}
       icon={local ? 'local' : 'federated'}
-      title={local ? t('column.local') : t('column.federated')}
+      title={tabbed ? t('nav.publicFeeds') : local ? t('column.local') : t('column.federated')}
       settings={
         <>
           <Toggle checked={onlyMedia} onChange={setOnlyMedia} label={t('settings.onlyMedia')} />
@@ -88,6 +94,16 @@ export function PublicColumn({ column, frame, local }) {
         </>
       }
     >
+      {tabbed && (
+        <Tabs
+          label={t('nav.publicFeeds')}
+          value={local ? 'local' : 'federated'}
+          tabs={[
+            { value: 'local', label: t('public.tab.local'), href: '#/public/local' },
+            { value: 'federated', label: t('public.tab.federated'), href: '#/public' },
+          ]}
+        />
+      )}
       <StatusList list={list} context="public" />
     </Column>
   );

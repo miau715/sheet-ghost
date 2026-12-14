@@ -57,5 +57,5 @@
 .icon-button--favourite.is-active { color: var(--color-favourite); }
 .icon-button--bookmark.is-active { color: var(--color-bookmark); }
 .icon-button__counter { font-weight: var(--font-weight-medium); }
-.icon-button--overlay { background: var(--color-bg-media-overlay); color: var(--color-text); }
-.icon-button--overlay:not(:disabled):hover { background: var(--color-bg-overlay); color: var(--color-text); }
+.icon-button--overlay { background: var(--color-bg-media-overlay); color: var(--color-text-on-media); }
+.icon-button--overlay:not(:disabled):hover { background: var(--color-bg-overlay); color: var(--color-text-on-media); }

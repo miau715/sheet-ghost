@@ -1,4 +1,5 @@
 // Main navigation links (right side in single-column mode, menu page on mobile).
+// NavLink and NavSection are shared with the left sidebar (NavigationSidebar.jsx).
 import { useEffect, useState } from 'preact/hooks';
 import { Icon } from '../components/Icon.jsx';
 import { openModal, confirmDialog } from '../components/Dialog.jsx';
@@ -12,14 +13,16 @@ import { followedTags, loadFollowedTags } from '../store/followedTags.js';
 import { canModerate, canAdminister } from '../lib/permissions.js';
 import './NavigationPanel.css';
 
-function NavLink({ href, icon, label, active, badge, external, onClick }) {
+export function NavLink({ href, icon, label, active, badge, external, onClick }) {
   const cls = `nav-panel__link${active ? ' is-active' : ''}`;
   const content = (
     <>
-      <span class="nav-panel__icon">
-        <Icon name={icon} filled={active} className="icon--lg" />
-        {badge > 0 && <span class="nav-panel__badge" aria-label={t('nav.unread', { count: badge })}>{badge > 99 ? '99+' : badge}</span>}
-      </span>
+      {icon && (
+        <span class="nav-panel__icon">
+          <Icon name={icon} filled={active} className="icon--lg" />
+          {badge > 0 && <span class="nav-panel__badge" aria-label={t('nav.unread', { count: badge })}>{badge > 99 ? '99+' : badge}</span>}
+        </span>
+      )}
       <span class="nav-panel__label">{label}</span>
       {external && <Icon name="external" className="icon--sm nav-panel__external" />}
     </>
@@ -37,8 +40,12 @@ const readCollapsed = () => {
   try { return JSON.parse(localStorage.getItem(COLLAPSED_KEY)) || {}; } catch { return {}; }
 };
 
-/** A nav link with a chevron that shows / hides the items under it. Open state is remembered. */
-function NavSection({ id, href, icon, label, active, children, count }) {
+/**
+ * A nav link with a chevron that shows / hides the items under it. Open state is remembered.
+ * Without href the head is a plain heading; with alwaysToggle the chevron shows even when empty.
+ */
+export function NavSection({ id, href, icon, label, active, children, count, alwaysToggle = false }) {
+  const toggleable = alwaysToggle || count > 0;
   const [open, setOpen] = useState(() => !readCollapsed()[id]);
   const toggle = () => {
     const next = !open;
@@ -48,22 +55,23 @@ function NavSection({ id, href, icon, label, active, children, count }) {
   return (
     <div class="nav-panel__section">
       <div class="nav-panel__section-head">
-        <NavLink href={href} icon={icon} label={label} active={active} />
-        {count > 0 && (
+        {href ? <NavLink href={href} icon={icon} label={label} active={active} /> : <span class="nav-panel__heading">{label}</span>}
+        {toggleable && (
           <button type="button" class="nav-panel__toggle" aria-expanded={open} aria-label={open ? t('nav.collapse', { name: label }) : t('nav.expand', { name: label })} onClick={toggle}>
             <Icon name={open ? 'collapse' : 'expand'} />
           </button>
         )}
       </div>
-      {open && count > 0 && <div class="nav-panel__section-items">{children}</div>}
+      {open && toggleable && <div class={`nav-panel__section-items${href ? '' : ' nav-panel__section-items--flat'}`}>{children}</div>}
     </div>
   );
 }
 
 /** How many followed hashtags the sidebar lists before "view all". */
-const MAX_SIDEBAR_TAGS = 8;
+export const MAX_SIDEBAR_TAGS = 8;
 
-export function NavigationPanel({ path }) {
+/** Data and actions both navigation layouts need. */
+export function useNavData(path) {
   const me = useStore(sessionStore, (s) => s.me);
   const origin = useStore(sessionStore, (s) => s.client?.origin);
   const instance = useStore(sessionStore, (s) => s.instance);
@@ -82,6 +90,12 @@ export function NavigationPanel({ path }) {
   const logout = async () => {
     if (await confirmDialog({ title: t('nav.logout'), message: t('nav.logoutConfirm'), confirmLabel: t('nav.logout') })) signOut();
   };
+  const openLayout = () => openModal((close) => <LayoutDialog onClose={close} />);
+  return { me, origin, instance, unread, requests, lists, tags, is, logout, openLayout };
+}
+
+export function NavigationPanel({ path }) {
+  const { me, origin, instance, unread, requests, lists, tags, is, logout, openLayout } = useNavData(path);
 
   return (
     <nav class="nav-panel" aria-label={t('nav.label')}>
@@ -115,7 +129,7 @@ export function NavigationPanel({ path }) {
       <hr class="nav-panel__separator" />
       {canModerate(me) && <NavLink href={`${origin}/admin/reports`} icon="gavel" label={t('nav.moderation')} external />}
       {canAdminister(me) && <NavLink href={`${origin}/admin/dashboard`} icon="admin" label={t('nav.administration')} external />}
-      <NavLink icon="layout" label={t('nav.layout')} onClick={() => openModal((close) => <LayoutDialog onClose={close} />)} />
+      <NavLink icon="layout" label={t('nav.layout')} onClick={openLayout} />
       <NavLink href={`${origin}/settings/preferences`} icon="settings" label={t('nav.preferences')} external />
       <NavLink icon="logout" label={t('nav.logout')} onClick={logout} />
     </nav>

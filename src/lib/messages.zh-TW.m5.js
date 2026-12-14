@@ -38,4 +38,7 @@ export const messages = {
   'compose.newPost': '新增嘟文',
   'compose.publish': '嘟出去',
   'account.addToList': '加入自訂時間軸',
+  'footer.privacy': '隱私權',
+  'footer.getApps': '應用程式',
+  'footer.source': '原始碼',
 };

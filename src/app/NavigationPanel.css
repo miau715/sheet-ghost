@@ -71,4 +71,13 @@
 }
 .nav-panel__toggle:hover { background: var(--color-bg-hover); color: var(--color-text); }
 .nav-panel__section-items { display: flex; flex-direction: column; gap: var(--space-1); padding-left: var(--space-7); }
+.nav-panel__section-items--flat { padding-left: 0; }
+.nav-panel__heading { flex: 1; min-width: 0; padding: var(--space-5) var(--space-4); color: var(--color-text-secondary); font-size: var(--font-size-md); }
 .nav-panel__more { padding: var(--space-3) var(--space-7); color: var(--color-text-secondary); font-size: var(--font-size-md); }
+
+/* Compact: smaller text and icons (the left sidebar). */
+.nav-panel--compact { padding: 0; }
+.nav-panel--compact .nav-panel__link { gap: var(--space-5); padding: var(--space-4); font-size: var(--font-size-md); color: var(--color-text); }
+.nav-panel--compact .nav-panel__link.is-active { color: var(--color-text); }
+.nav-panel--compact .nav-panel__icon .icon { width: var(--size-icon-md); height: var(--size-icon-md); }
+.nav-panel--compact .nav-panel__separator { width: 100%; margin: var(--space-4) 0; }

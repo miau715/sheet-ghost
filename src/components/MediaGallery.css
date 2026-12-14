@@ -39,7 +39,7 @@
   padding: 0 var(--space-2);
   border-radius: var(--radius-control);
   background: var(--color-bg-media-overlay);
-  color: var(--color-text);
+  color: var(--color-text-on-media);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
 }
@@ -93,7 +93,7 @@
 .media-viewer__caption {
   max-width: var(--size-dialog-width-wide);
   margin: 0;
-  color: var(--color-text);
+  color: var(--color-text-on-media);
   font-size: var(--font-size-md);
   text-align: center;
 }

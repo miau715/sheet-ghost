@@ -58,7 +58,7 @@
   border: 0;
   border-radius: var(--radius-control);
   background: var(--color-bg-media-overlay);
-  color: var(--color-text-on-accent);
+  color: var(--color-text-on-media);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
   cursor: pointer;

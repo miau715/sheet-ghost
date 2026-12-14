@@ -15,7 +15,8 @@ import { useStore } from '../lib/store.js';
 import { t } from '../lib/i18n.js';
 import './ComposePanel.css';
 
-function InlineCompose() {
+/** The always-visible compose form (compose mode "panel"). */
+export function InlineCompose() {
   useEffect(() => {
     composeVisible.set((n) => n + 1);
     return () => composeVisible.set((n) => n - 1);
