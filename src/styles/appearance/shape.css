@@ -1,3 +1,5 @@
+@import '../media.css';
+
 /* Corner radius (appearance option "shape"). "compact" is the default in tokens.css. */
 :root[data-shape='rounded'] {
   --radius-control: var(--radius-md);
@@ -7,4 +9,9 @@
   --radius-avatar: var(--radius-pill);
   --radius-button: var(--radius-pill);
   --radius-icon-button: var(--radius-pill);
+}
+
+/* On phones the column fills the screen edge to edge, so its top corners stay square. */
+@media (--bp-mobile) {
+  :root[data-shape='rounded'] { --radius-column-top: 0; }
 }

@@ -23,12 +23,13 @@ current page URL as the OAuth redirect URI. `dist/` can be served from any stati
 
 ```
 src/
-  styles/        design tokens (tokens.css), breakpoints (media.css), base and shared text styles
+  styles/        design tokens (tokens.css), appearance overrides (appearance/), breakpoints (media.css),
+                 base and shared text styles
   components/    shared UI components, each with its own CSS file
   columns/       column blocks (timelines, notifications, profile, thread, explore, search, lists…)
   app/           app shell: layouts, navigation panel, compose form, login, dialogs
   api/           REST client, OAuth PKCE, streaming WebSocket
-  store/         session, entity caches, compose state, saved layout
+  store/         session, entity caches, compose state, saved layout and appearance
   lib/           router, i18n (zh-TW strings), HTML sanitising, formatting
 tests/           unit tests
 ```
@@ -43,10 +44,29 @@ are stored in `params`. Two modes:
 - **Single column** – compose panel, one routed column, navigation panel.
 - **Advanced** – compose drawer plus the pinned columns side by side; the current route opens
   as an extra column at the end. Columns can be pinned, moved and removed from each column's
-  settings panel or from *排版設定*.
+  settings panel or from *外觀與排版*.
+
+### Appearance
+
+*外觀與排版* has independent appearance options, saved under `sg.appearance`
+(`src/store/appearance.js`): colour scheme, base palette, contrast, accent colour, font,
+icon set, corner radius, single-column navigation, post layout, column header and wording.
+"Mastodon 4" and "Mastodon 5" are only presets that fill in every option; each option can
+then be changed on its own.
+
+- Visual options become `data-*` attributes on `<html>`; the files in
+  `src/styles/appearance/` give the tokens other values for them. Components only read tokens.
+- Structural options (navigation, post layout, column header) are modifier classes or props
+  on the same shared components (`StatusCard`, `ActionBar`, `Column`, `NavigationPanel` /
+  `NavigationSidebar`).
+- Icon sets live in `src/components/icons/` under the same names; only the chosen set is
+  downloaded. Mastodon 5 wording overrides only the renamed terms
+  (`src/lib/messages.zh-TW.m5.js`).
 
 ### Styling rules
 
 Colours, sizes, spacing, radii, shadows and breakpoints come from `src/styles/tokens.css`
-and `src/styles/media.css`. Components define their own appearance; pages only place them.
-No CSS or source is copied from Mastodon (AGPL). Icons are Material Symbols (Apache-2.0).
+(plus the appearance overrides) and `src/styles/media.css`. Components define their own
+appearance; pages only place them. No CSS or source is copied from Mastodon (AGPL); the
+Mastodon 5 colours were measured from screenshots. Third-party assets: Material Symbols
+(Apache-2.0), Phosphor icons (MIT), Inter font (SIL OFL 1.1).
