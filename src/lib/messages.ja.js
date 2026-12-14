@@ -67,7 +67,7 @@ export const messages = {
   'column.followRequests': 'フォローリクエスト',
   'column.blocks': 'ブロックしたユーザー',
   'column.mutes': 'ミュートしたユーザー',
-  'column.followedTags': 'フォロー中のハッシュタグ',
+  'column.followedTags': 'フォロー中のタグ',
   'column.resize': '「{name}」カラムの幅を調整（左右の矢印キーで調整、Enter で初期値に戻す）',
   'column.back': '戻る',
   'column.settings': '表示設定',
