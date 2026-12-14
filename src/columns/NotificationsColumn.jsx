@@ -4,6 +4,7 @@ import { Tabs } from '../components/Tabs.jsx';
 import { Button } from '../components/Button.jsx';
 import { confirmDialog } from '../components/Dialog.jsx';
 import { NotificationList } from './Lists.jsx';
+import { DesktopNotificationSettings } from './DesktopNotificationSettings.jsx';
 import { usePagedList } from './usePagedList.js';
 import { api, sessionStore } from '../store/session.js';
 import { extractV2, groupFromV2, normalizeV1, mergeOlder, mergeNewer } from '../store/notificationGroups.js';
@@ -75,7 +76,14 @@ export function NotificationsColumn({ column, frame }) {
       {...frame}
       icon="notifications"
       title={t('column.notifications')}
-      settings={<Button size="sm" variant="danger" icon="delete" onClick={clearAll}>{t('notifications.clear')}</Button>}
+      settings={
+        <>
+          <DesktopNotificationSettings />
+          <div>
+            <Button size="sm" variant="danger" icon="delete" onClick={clearAll}>{t('notifications.clear')}</Button>
+          </div>
+        </>
+      }
     >
       <Tabs
         label={t('notifications.filter')}
