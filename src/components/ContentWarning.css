@@ -27,4 +27,4 @@
   cursor: pointer;
 }
 .content-warning__toggle:hover { color: var(--color-text); }
-.content-warning__content { min-width: 0; }
+.content-warning__content { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }

@@ -78,7 +78,12 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
   // Clicking on empty space in a post opens it; links, buttons and media keep their own behaviour.
   const onClick = (e) => {
     if (isDetail || e.defaultPrevented) return;
-    if (e.target.closest('a, button, video, audio, input, label, .poll')) return;
+    // composedPath() is fixed when the event starts; e.target may already be detached
+    // if a button handler re-rendered its icon before the event bubbled here.
+    const path = e.composedPath();
+    const inside = path.slice(0, path.indexOf(e.currentTarget));
+    const interactive = inside.some((el) => el.matches?.('a, button, video, audio, input, label, .poll'));
+    if (interactive) return;
     if (window.getSelection()?.toString()) return;
     navigate(statusPath(status));
   };
@@ -107,6 +112,11 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
         </div>
       )}
       {status.poll && <Poll poll={status.poll} statusId={status.id} isOwn={status.account.id === sessionStore.get().me?.id} />}
+      {status.media_attachments?.length > 0 && (
+        // Opening a content warning also reveals its media, like Mastodon.
+        <MediaGallery media={status.media_attachments} sensitive={status.sensitive} defaultVisible={mediaPref !== 'hide_all' && (mediaVisible || !!status.spoiler_text)} />
+      )}
+      {!status.media_attachments?.length && !status.poll && status.card && <PreviewCard card={status.card} large={isDetail} />}
     </>
   );
 
@@ -155,12 +165,6 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
         </ContentWarning>
       ) : body}
 
-      {status.media_attachments?.length > 0 && (
-        <MediaGallery media={status.media_attachments} sensitive={status.sensitive} defaultVisible={mediaVisible || (status.spoiler_text && expanded)} />
-      )}
-      {!status.media_attachments?.length && !status.poll && status.card && (!status.spoiler_text || expanded) && (
-        <PreviewCard card={status.card} large={isDetail} />
-      )}
 
       {isDetail && (
         <div class="status__detail-meta">
