@@ -47,7 +47,11 @@ npm run preview    # 在 http://localhost:4173 預覽 dist/
 
 使用 [Vite](https://vite.dev) 和 [Preact](https://preactjs.com) 開發。程式架構和樣式規則寫在 [docs/development.md](docs/development.md)（英文）。
 
-## 致謝與授權
+## 授權
+
+原始碼以 [MIT 授權](LICENSE)釋出：可以自由使用、修改，並發布你自己的版本。「Sheet Ghost」這個名稱和圖示不在授權範圍內，你發布的版本需要使用自己的名稱和圖示。詳見 [TRADEMARKS.md](TRADEMARKS.md)。
+
+## 致謝
 
 Sheet Ghost 跟 Mastodon gGmbH 沒有關係。專案沒有使用 Mastodon 的原始碼或樣式，只透過 Mastodon 公開的 API 運作。
 

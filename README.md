@@ -69,6 +69,12 @@ npm run preview    # serve dist/ at http://localhost:4173
 Built with [Vite](https://vite.dev) and [Preact](https://preactjs.com). How the code is
 organised and the styling rules are in [docs/development.md](docs/development.md).
 
+## License
+
+The source code is under the [MIT License](LICENSE): you can use it, change it and publish
+your own version. The name "Sheet Ghost" and its logo are not covered by the license, so a
+version you publish needs its own name and icons. See [TRADEMARKS.md](TRADEMARKS.md).
+
 ## Credits
 
 Sheet Ghost is not affiliated with Mastodon gGmbH. No Mastodon source code or styles are
