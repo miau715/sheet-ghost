@@ -68,5 +68,5 @@ then be changed on its own.
 Colours, sizes, spacing, radii, shadows and breakpoints come from `src/styles/tokens.css`
 (plus the appearance overrides) and `src/styles/media.css`. Components define their own
 appearance; pages only place them. No CSS or source is copied from Mastodon (AGPL); the
-Mastodon 5 colours were measured from screenshots. Third-party assets: Material Symbols
-(Apache-2.0), Phosphor icons (MIT), Inter font (SIL OFL 1.1).
+Mastodon 4.7 and Mastodon 5 colours were measured from screenshots. Third-party assets: Material Symbols
+(Apache-2.0), Phosphor icons (MIT), Roboto and Inter fonts (SIL OFL 1.1).

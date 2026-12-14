@@ -1,13 +1,62 @@
 /*
  * Base colours (appearance option "palette") for each tone (dark / light).
- * The blue-grey dark palette is the default in tokens.css.
- * Neutral values were measured from screenshots of a Mastodon 5 server, not copied from its CSS.
+ * The graphite dark palette is the default in tokens.css. Graphite (dark) was measured from a
+ * Mastodon 4.7 screenshot and neutral from Mastodon 5 screenshots, not copied from their CSS.
+ * Blue-grey is the look of the early Mastodon 4 releases; the light graphite values are our own.
  */
 
 :root[data-tone='light'] { color-scheme: light; }
 
+/* ---- Graphite, light ---- */
+:root[data-palette='graphite'][data-tone='light'] {
+  --color-bg-page: #f2f2f6;
+  --color-bg-column: #ffffff;
+  --color-bg-column-header: #ffffff;
+  --color-bg-raised: #f2f2f6;
+  --color-bg-input: #ffffff;
+  --color-bg-hover: #ececf2;
+  --color-bg-menu: #282832;
+  --color-bg-overlay: rgba(0, 0, 0, 0.5);
+  --color-bg-bar-track: #e2e1ea;
+  --color-bg-bar-fill: var(--color-accent);
+  --color-bg-bar-fill-muted: #a9a8bf;
+  --color-bg-cw: #ececf2;
+  --color-border: #e2e1ea;
+  --color-border-strong: #c3c2d1;
+  --color-border-column: #e2e1ea;
+  --color-text: #17171d;
+  --color-text-secondary: #3d3c4d;
+  --color-text-muted: #5f5e75;
+  --color-text-on-menu: #eceaf1;
+  --color-text-on-menu-muted: #a9a8bf;
+  --color-bg-unread: rgba(78, 50, 192, 0.05);
+  --color-unread-dot: var(--color-accent);
+  --shadow-menu: 0 4px 16px rgba(0, 0, 0, 0.15);
+  --shadow-dialog: 0 8px 40px rgba(0, 0, 0, 0.25);
+}
+
+/* ---- Blue-grey, dark (early Mastodon 4) ---- */
+:root[data-palette='bluegray'][data-tone='dark'] {
+  --color-bg-page: #191b22;
+  --color-bg-column: #282c37;
+  --color-bg-column-header: #313543;
+  --color-bg-raised: #313543;
+  --color-bg-input: #191b22;
+  --color-bg-hover: #2f3341;
+  --color-bg-bar-track: #393f4f;
+  --color-bg-bar-fill-muted: #606984;
+  --color-bg-cw: #393f4f;
+  --color-border: #393f4f;
+  --color-border-strong: #606984;
+  --color-border-column: transparent;
+  --color-text: #ffffff;
+  --color-text-secondary: #9baec8;
+  --color-text-muted: #606984;
+}
+
 /* ---- Blue-grey, light ---- */
 :root[data-palette='bluegray'][data-tone='light'] {
+  --color-border-column: transparent;
   --color-bg-page: #eff3f5;
   --color-bg-column: #ffffff;
   --color-bg-column-header: #ffffff;

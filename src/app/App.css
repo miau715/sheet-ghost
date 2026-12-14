@@ -8,6 +8,7 @@
 .layout-single {
   display: flex;
   justify-content: center;
+  column-gap: var(--space-3); /* with the panels' own padding: about 16px to the column */
   min-height: 100%;
 }
 .layout-single__main {
@@ -16,6 +17,7 @@
   flex-direction: column;
   min-width: 0;
   max-width: var(--size-single-column-max);
+  padding-top: var(--space-4); /* gap above the column */
 }
 .layout-single__side {
   position: sticky;
@@ -33,13 +35,14 @@
  * one never gets narrower than the sidebar, so on narrow windows the right one gives way. */
 .layout-single--sidebar {
   display: grid;
+  column-gap: 0;
   grid-template-columns: minmax(var(--size-side-panel), 1fr) minmax(0, var(--size-single-column-max)) minmax(0, 1fr);
 }
 .layout-single--sidebar .layout-single__side--start { justify-self: end; }
 .layout-single--sidebar .layout-single__main { padding-top: var(--space-2); } /* small gap above the column, like Mastodon 5 */
 
 @media (--bp-mobile) {
-  .layout-single__main { max-width: none; padding-bottom: var(--size-tab-bar-height); }
+  .layout-single__main { max-width: none; padding-top: 0; padding-bottom: var(--size-tab-bar-height); }
 }
 
 .layout-single__fab {

@@ -13,5 +13,5 @@
 
 /* On phones the column fills the screen edge to edge, so its top corners stay square. */
 @media (--bp-mobile) {
-  :root[data-shape='rounded'] { --radius-column-top: 0; }
+  :root:root { --radius-column-top: 0; }
 }

@@ -4,6 +4,6 @@
   gap: var(--space-7);
   min-width: 0;
   height: 100%;
-  padding: var(--space-7) var(--space-5);
+  padding: var(--space-4) var(--space-5) var(--space-7);
   overflow-y: auto;
 }

@@ -1,7 +1,7 @@
 /*
  * Design tokens. Every colour, font size, font weight, spacing, radius,
  * shadow and breakpoint used by components comes from here (breakpoints: media.css).
- * Values here are the defaults (the Mastodon 4 look: blue-grey dark palette, Mastodon
+ * Values here are the defaults (the Mastodon 4 look: graphite dark palette, Mastodon
  * accent, small corners). The appearance options override them from the files in
  * ./appearance/, keyed on data-* attributes on <html> (see src/store/appearance.js).
  * All values are written from scratch, not copied from Mastodon's stylesheets.
@@ -15,55 +15,56 @@
   --bp-desktop-min: 1175px;
 
   /* ---- Colours: surfaces ---- */
-  --color-bg-page: #191b22;
-  --color-bg-column: #282c37;
-  --color-bg-column-header: #313543;
-  --color-bg-raised: #313543;
-  --color-bg-input: #191b22;
-  --color-bg-hover: #2f3341;
+  /* Default palette: "graphite", measured from a Mastodon 4.7 server (dark). */
+  --color-bg-page: #17171d;
+  --color-bg-column: #17171d;
+  --color-bg-column-header: #17171d;
+  --color-bg-raised: #1e1e27;
+  --color-bg-input: #1e1e27;
+  --color-bg-hover: #1e1e27;
   --color-bg-menu: #d9e1e8;
   --color-bg-menu-hover: var(--color-accent);
   --color-bg-overlay: rgba(0, 0, 0, 0.75);
   --color-bg-media-overlay: rgba(0, 0, 0, 0.5);
-  --color-bg-bar-track: #393f4f;
-  --color-bg-bar-fill: #6364ff;
-  --color-bg-bar-fill-muted: #606984;
-  --color-bg-unread: rgba(99, 100, 255, 0.08);
-  --color-bg-cw: #393f4f;
+  --color-bg-bar-track: #333345;
+  --color-bg-bar-fill: #9aa1f8;
+  --color-bg-bar-fill-muted: #60606e;
+  --color-bg-unread: rgba(154, 161, 248, 0.06);
+  --color-bg-cw: #1e1e27;
   --color-bg-nav-active: transparent; /* behind the current page's link in the navigation */
 
   /* ---- Colours: lines ---- */
-  --color-border: #393f4f;
-  --color-border-strong: #606984;
-  --color-border-focus: #8c8dff;
-  --color-border-column: transparent; /* outline around a column */
+  --color-border: #333345;
+  --color-border-strong: #4a4a5e;
+  --color-border-focus: #9aa1f8;
+  --color-border-column: #333345; /* outline around a column */
 
   /* ---- Colours: text ---- */
-  --color-text: #ffffff;
-  --color-text-secondary: #9baec8;
-  --color-text-muted: #606984;
+  --color-text: #eceaf1;
+  --color-text-secondary: #c9c8d8;
+  --color-text-muted: #a9a8bf;
   --color-text-on-accent: #ffffff;
   --color-text-on-media: #ffffff; /* on the dark overlays over images, in every colour scheme */
   --color-text-on-menu: #121a24;
   --color-text-on-menu-muted: #364861;
   --color-text-on-menu-hover: var(--color-text-on-accent);
-  --color-link: #8c8dff;
+  --color-link: #9aa1f8;
 
   /* ---- Colours: semantic ---- */
-  --color-accent: #6364ff;
-  --color-accent-hover: #563acc;
-  --color-accent-soft: rgba(99, 100, 255, 0.15);
+  --color-accent: #4e32c0;
+  --color-accent-hover: #5b3fd4;
+  --color-accent-soft: rgba(154, 161, 248, 0.15);
   --color-danger: #df405a;
   --color-danger-hover: #c22e48;
   --color-success: #79bd9a;
   --color-warning: #ca8f04;
   --color-favourite: #ca8f04;
-  --color-boost: #8c8dff;
+  --color-boost: #9aa1f8;
   --color-bookmark: #ff5050;
-  --color-unread-dot: #6364ff;
+  --color-unread-dot: #9aa1f8;
 
   /* ---- Typography ---- */
-  --font-family: 'Roboto', system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  --font-family: system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
   --font-family-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   --font-size-xs: 12px;
   --font-size-sm: 13px;
@@ -135,7 +136,7 @@
   --radius-button: var(--radius-control);       /* text buttons */
   --radius-icon-button: var(--radius-control);  /* icon-only buttons */
   --radius-panel: var(--radius-surface);        /* columns and dialogs */
-  --radius-column-top: 0;                       /* top corners of the single-column layout's column */
+  --radius-column-top: var(--radius-sm);        /* top corners of the single-column layout's column */
 
   /* ---- Borders ---- */
   --border-width-thick: 2px;

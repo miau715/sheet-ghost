@@ -103,7 +103,8 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
 
   const time = (
     <a class="status__time" href={`#${statusPath(status)}`} title={fullDate(status.created_at)}>
-      {status.visibility !== 'public' && <Icon name={VIS_ICON[status.visibility]} className="icon--sm" label={t(`visibility.${status.visibility}`)} />}
+      {/* Classic layout shows the visibility icon on every post, like Mastodon 4; the indented one only when it is not public. */}
+      {(!indented || status.visibility !== 'public') && <Icon name={VIS_ICON[status.visibility]} className="icon--sm" label={t(`visibility.${status.visibility}`)} />}
       <time datetime={status.created_at}>{relativeTime(status.created_at)}</time>
       {status.edited_at && <span class="status__edited">*</span>}
     </a>

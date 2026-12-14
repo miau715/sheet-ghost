@@ -12,10 +12,10 @@ const KEY = 'sg.appearance';
 /** Every option and its allowed values; the first value is the fallback. */
 export const APPEARANCE_OPTIONS = {
   scheme: ['dark', 'light', 'auto'], // auto = follow the system setting
-  palette: ['bluegray', 'neutral'], // base colours of the surfaces
+  palette: ['graphite', 'bluegray', 'neutral'], // base colours of the surfaces
   contrast: ['normal', 'high'],
   accent: ['mastodon', 'indigo', 'orange', 'lime', 'pink', 'cyan'],
-  font: ['system', 'inter'],
+  font: ['system', 'roboto', 'inter'],
   icons: ['material', 'phosphor'],
   shape: ['compact', 'rounded'], // corner radius
   nav: ['split', 'sidebar'], // single-column layout: two side panels | one sidebar on the left
@@ -26,7 +26,7 @@ export const APPEARANCE_OPTIONS = {
 
 export const PRESETS = {
   m4: {
-    scheme: 'dark', palette: 'bluegray', contrast: 'normal', accent: 'mastodon', font: 'system',
+    scheme: 'dark', palette: 'graphite', contrast: 'normal', accent: 'mastodon', font: 'roboto',
     icons: 'material', shape: 'compact', nav: 'split', card: 'classic', columnHeader: 'start', wording: 'm4',
   },
   m5: {
@@ -37,8 +37,19 @@ export const PRESETS = {
 
 export const DEFAULT_APPEARANCE = PRESETS.m4;
 
-export function sanitizeAppearance(raw) {
-  const out = {};
+/** Saved settings without a version are from before the Mastodon 4 preset matched 4.7. */
+const VERSION = 2;
+function upgrade(raw) {
+  if (!raw || typeof raw !== 'object' || raw.v >= VERSION) return raw;
+  const next = { ...raw };
+  if (next.palette === 'bluegray') next.palette = 'graphite';
+  if (next.font === 'system') next.font = 'roboto';
+  return next;
+}
+
+export function sanitizeAppearance(input) {
+  const raw = upgrade(input);
+  const out = { v: VERSION };
   for (const [key, values] of Object.entries(APPEARANCE_OPTIONS)) {
     const v = raw && typeof raw === 'object' ? raw[key] : undefined;
     out[key] = values.includes(v) ? v : DEFAULT_APPEARANCE[key];
@@ -55,7 +66,7 @@ function load() {
   try {
     return sanitizeAppearance(JSON.parse(localStorage.getItem(KEY)));
   } catch {
-    return { ...DEFAULT_APPEARANCE };
+    return sanitizeAppearance(null);
   }
 }
 
@@ -65,7 +76,7 @@ appearanceStore.subscribe((s) => {
 });
 
 export const setAppearance = (key, value) => appearanceStore.set((s) => sanitizeAppearance({ ...s, [key]: value }));
-export const applyPreset = (name) => appearanceStore.set({ ...PRESETS[name] });
+export const applyPreset = (name) => appearanceStore.set(sanitizeAppearance(PRESETS[name]));
 
 // ---- Applying the visual options to <html> ----
 
