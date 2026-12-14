@@ -11,6 +11,11 @@ function ComposeDialog({ onClose }) {
     composeVisible.set((n) => n + 1);
     return () => composeVisible.set((n) => n - 1);
   }, []);
+  // Following a link inside the form (e.g. your own profile) leaves the dialog behind otherwise.
+  useEffect(() => {
+    window.addEventListener('hashchange', onClose);
+    return () => window.removeEventListener('hashchange', onClose);
+  }, [onClose]);
   // Closing keeps the draft; it is still there the next time the dialog opens.
   return (
     <Dialog title={t('compose.title')} size="wide" onClose={onClose}>

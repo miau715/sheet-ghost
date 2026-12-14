@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Avatar } from '../components/Avatar.jsx';
 import { DisplayName } from '../components/DisplayName.jsx';
+import { AccountRow } from '../components/AccountRow.jsx';
 import { Button, IconButton } from '../components/Button.jsx';
 import { DropdownMenu } from '../components/DropdownMenu.jsx'; // also provides the suggestion list styles
 import { Dialog, openModal } from '../components/Dialog.jsx';
@@ -98,8 +99,11 @@ function Autocomplete({ token, onPick }) {
   );
 }
 
-/** onPosted() is called after a successful publish (the mobile page navigates back). */
-export function ComposeForm({ onPosted, autoFocus = false }) {
+/**
+ * onPosted() is called after a successful publish (the mobile page navigates back).
+ * showAccount=false hides the "posting as" row when the surrounding panel already shows it.
+ */
+export function ComposeForm({ onPosted, autoFocus = false, showAccount = true }) {
   const s = useStore(composeStore);
   const me = useStore(sessionStore, (x) => x.me);
   const customEmojis = useStore(sessionStore, (x) => x.customEmojis);
@@ -227,11 +231,8 @@ export function ComposeForm({ onPosted, autoFocus = false }) {
 
   return (
     <form class="compose-form" onSubmit={submit}>
-      {me && !s.inReplyTo && (
-        <div class="compose-form__me">
-          <Avatar account={me} size="sm" />
-          <DisplayName account={me} />
-        </div>
+      {showAccount && me && !s.inReplyTo && (
+        <AccountRow account={me} size="sm" flush />
       )}
 
       {s.inReplyTo && (

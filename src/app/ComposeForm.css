@@ -1,7 +1,5 @@
 .compose-form { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
 
-.compose-form__me { display: flex; align-items: center; gap: var(--space-5); }
-
 .compose-form__context {
   display: flex;
   flex-direction: column;
