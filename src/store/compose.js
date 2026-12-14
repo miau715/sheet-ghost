@@ -1,8 +1,9 @@
-// State of the compose form (shared by the side panel, the advanced-mode drawer and the mobile page).
+// State of the compose form (shared by the compose dialog, the side panel / drawer and the mobile page).
 import { createStore } from '../lib/store.js';
 import { sessionStore } from './session.js';
 import { htmlToText } from '../lib/html.js';
 import { navigate } from '../lib/router.js';
+import { viewportKind } from '../lib/viewport.js';
 
 function defaults() {
   const prefs = sessionStore.get().preferences || {};
@@ -23,8 +24,27 @@ function defaults() {
 
 export const composeStore = createStore(defaults());
 
-/** How many compose forms are currently on screen (side panel / drawer). */
+/** How many compose forms are currently on screen (dialog, side panel, drawer or page). */
 export const composeVisible = createStore(0);
+
+// The app shell registers how to open the compose dialog (avoids a store -> component import).
+let openDialog = null;
+export function setComposeDialogOpener(fn) {
+  openDialog = fn;
+}
+
+/** Make sure a compose form is on screen: the dialog, or the compose page on phones. */
+function showComposer() {
+  if (composeVisible.get() > 0) return;
+  if (viewportKind() === 'mobile' || !openDialog) navigate('/publish');
+  else openDialog();
+}
+
+/** "New post" button: show the form and keep any draft. */
+export function openComposer() {
+  composeStore.set((s) => ({ ...s, focusSeq: s.focusSeq + 1 }));
+  showComposer();
+}
 
 export function resetCompose() {
   composeStore.set(defaults());
@@ -32,7 +52,7 @@ export function resetCompose() {
 
 function openCompose(patch) {
   composeStore.set((s) => ({ ...defaults(), ...patch, focusSeq: s.focusSeq + 1 }));
-  if (composeVisible.get() === 0) navigate('/publish');
+  showComposer();
 }
 
 const VIS_ORDER = ['direct', 'private', 'unlisted', 'public'];

@@ -5,6 +5,7 @@ import { Icon } from '../components/Icon.jsx';
 import { Loading } from '../components/LoadMore.jsx';
 import { useStore } from '../lib/store.js';
 import { useRoute, matchRoute, navigate } from '../lib/router.js';
+import { viewportKind } from '../lib/viewport.js';
 import { t } from '../lib/i18n.js';
 import { sessionStore, startSession } from '../store/session.js';
 import { layoutStore, addColumn, removeColumn, moveColumn, sameColumn } from '../store/layout.js';
@@ -13,24 +14,15 @@ import { completeLoginIfCallback, loadSession } from '../api/auth.js';
 import { COLUMN_TYPES, ROUTES } from './columns.js';
 import { NavigationPanel } from './NavigationPanel.jsx';
 import { ComposePanel } from './ComposePanel.jsx';
+import { openComposeDialog } from './ComposeDialog.jsx';
+import { setComposeDialogOpener, openComposer } from '../store/compose.js';
 import { Login } from './Login.jsx';
 import './App.css';
 
-/** Breakpoint values come from the design tokens (tokens.css). */
-function cssPx(name) {
-  return parseInt(getComputedStyle(document.documentElement).getPropertyValue(name), 10);
-}
-
 function useViewport() {
-  const read = () => {
-    const w = window.innerWidth;
-    if (w >= cssPx('--bp-desktop-min')) return 'desktop';
-    if (w >= cssPx('--bp-tablet-min')) return 'tablet';
-    return 'mobile';
-  };
-  const [vp, setVp] = useState(read);
+  const [vp, setVp] = useState(viewportKind);
   useEffect(() => {
-    const on = () => setVp(read());
+    const on = () => setVp(viewportKind());
     window.addEventListener('resize', on);
     return () => window.removeEventListener('resize', on);
   }, []);
@@ -76,9 +68,9 @@ function SingleLayout({ path, viewport }) {
       )}
       {viewport === 'mobile' && <TabBar path={path} />}
       {viewport !== 'desktop' && column.type !== 'publish' && (
-        <a class="layout-single__fab" href="#/publish" aria-label={t('compose.title')} title={t('compose.title')}>
+        <button type="button" class="layout-single__fab" onClick={openComposer} aria-label={t('compose.newPost')} title={t('compose.newPost')}>
           <Icon name="compose" className="icon--lg" />
-        </a>
+        </button>
       )}
     </div>
   );
@@ -157,6 +149,8 @@ function AdvancedLayout({ path }) {
     </div>
   );
 }
+
+setComposeDialogOpener(openComposeDialog);
 
 export function App() {
   const session = useStore(sessionStore);

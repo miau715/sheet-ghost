@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'preact/hooks';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import { IconButton, Button } from './Button.jsx';
 import { createStore, useStore } from '../lib/store.js';
 import { t } from '../lib/i18n.js';
@@ -10,7 +10,9 @@ import './Dialog.css';
  */
 export function Dialog({ title, onClose, size = 'md', footer, children }) {
   const ref = useRef(null);
-  useEffect(() => {
+  // Layout effect: open before children's effects run, so a child can move focus inside
+  // (showModal() would otherwise steal focus to the first button afterwards).
+  useLayoutEffect(() => {
     const el = ref.current;
     if (el && !el.open) el.showModal();
     return () => el?.open && el.close();

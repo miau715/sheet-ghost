@@ -36,8 +36,10 @@
   justify-content: center;
   width: calc(var(--size-tab-bar-height) - var(--space-2));
   height: calc(var(--size-tab-bar-height) - var(--space-2));
+  border: 0;
   border-radius: var(--radius-surface);
   background: var(--color-accent);
+  cursor: pointer;
   color: var(--color-text-on-accent);
   box-shadow: var(--shadow-fab);
 }

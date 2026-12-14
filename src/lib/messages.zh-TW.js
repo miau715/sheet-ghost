@@ -67,6 +67,11 @@ export const messages = {
   'layout.columnsHint': '在進階網頁介面中依序顯示。',
   'layout.pinHint': '主題標籤和列表可以在該欄位的「顯示設定」裡釘選。',
   'layout.reset': '恢復預設排版',
+  'layout.compose': '發文框',
+  'layout.composeModal': '按「發嘟」時在畫面中間開啟',
+  'layout.composeModalHint': '回覆、提及也會在畫面中間開啟。關掉後草稿會保留。',
+  'layout.composePanel': '固定顯示在側邊',
+  'layout.composePanelHint': 'Mastodon 4 的樣式：發文框一直顯示在左側（進階模式在第一欄）。',
 
   // settings toggles
   'settings.showReblogs': '顯示轉嘟',
@@ -254,6 +259,7 @@ export const messages = {
 
   // compose
   'compose.title': '發嘟',
+  'compose.newPost': '發嘟',
   'compose.placeholder': '想說些什麼？',
   'compose.placeholderDirect': '想私下說些什麼？',
   'compose.spoilerPlaceholder': '內容警告（選填）',

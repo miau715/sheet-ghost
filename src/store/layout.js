@@ -8,6 +8,7 @@ const newId = () => `c${Date.now().toString(36)}${(idCounter++).toString(36)}`;
 export const DEFAULT_LAYOUT = {
   version: 1,
   mode: 'single', // single | advanced
+  compose: 'modal', // modal (dialog in the middle of the screen) | panel (always-visible form)
   columns: [
     { id: 'home', type: 'home', params: {} },
     { id: 'notifications', type: 'notifications', params: {} },
@@ -22,7 +23,8 @@ export function sanitizeLayout(raw) {
         .filter((c) => c && typeof c.type === 'string')
         .map((c) => ({ id: String(c.id || newId()), type: c.type, params: c.params && typeof c.params === 'object' ? c.params : {} }))
     : structuredClone(DEFAULT_LAYOUT.columns);
-  return { version: 1, mode, columns };
+  const compose = raw.compose === 'panel' ? 'panel' : 'modal';
+  return { version: 1, mode, compose, columns };
 }
 
 function load() {
@@ -44,6 +46,10 @@ export const sameColumn = (a, b) => a.type === b.type && identity(a) === identit
 
 export function setMode(mode) {
   layoutStore.set((s) => ({ ...s, mode }));
+}
+
+export function setComposeMode(compose) {
+  layoutStore.set((s) => ({ ...s, compose }));
 }
 
 export function addColumn(type, params = {}) {

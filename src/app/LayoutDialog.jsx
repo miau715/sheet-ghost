@@ -5,7 +5,7 @@ import { Check } from '../components/Form.jsx';
 import { Icon } from '../components/Icon.jsx';
 import { useStore } from '../lib/store.js';
 import { t } from '../lib/i18n.js';
-import { layoutStore, setMode, addColumn, removeColumn, moveColumn, sameColumn, DEFAULT_LAYOUT } from '../store/layout.js';
+import { layoutStore, setMode, setComposeMode, addColumn, removeColumn, moveColumn, sameColumn, DEFAULT_LAYOUT } from '../store/layout.js';
 import { COLUMN_TYPES } from './columns.js';
 import './dialogs.css';
 import './LayoutDialog.css';
@@ -21,6 +21,12 @@ export function LayoutDialog({ onClose }) {
           <legend class="dialog-form__legend">{t('layout.mode')}</legend>
           <Check type="radio" name="layout-mode" checked={layout.mode === 'single'} onChange={() => setMode('single')} label={t('layout.single')} hint={t('layout.singleHint')} />
           <Check type="radio" name="layout-mode" checked={layout.mode === 'advanced'} onChange={() => setMode('advanced')} label={t('layout.advanced')} hint={t('layout.advancedHint')} />
+        </fieldset>
+
+        <fieldset class="dialog-form__group">
+          <legend class="dialog-form__legend">{t('layout.compose')}</legend>
+          <Check type="radio" name="layout-compose" checked={layout.compose === 'modal'} onChange={() => setComposeMode('modal')} label={t('layout.composeModal')} hint={t('layout.composeModalHint')} />
+          <Check type="radio" name="layout-compose" checked={layout.compose === 'panel'} onChange={() => setComposeMode('panel')} label={t('layout.composePanel')} hint={t('layout.composePanelHint')} />
         </fieldset>
 
         <fieldset class="dialog-form__group">
