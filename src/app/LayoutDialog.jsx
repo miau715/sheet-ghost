@@ -14,6 +14,7 @@ import {
 } from '../store/layout.js';
 import { COLUMN_TYPES } from './columns.js';
 import { AppearanceSettings, AppearanceSelect } from './AppearanceSettings.jsx';
+import { SettingsBackup } from './SettingsBackup.jsx';
 import { cssPx } from '../lib/viewport.js';
 import { PANEL_BLOCK_INFO } from './SidePanel.jsx';
 import './dialogs.css';
@@ -164,6 +165,8 @@ export function LayoutDialog({ onClose }) {
             <p class="dialog-form__hint">{t('layout.pinHint')}</p>
           </fieldset>
         )}
+
+        <SettingsBackup />
 
         <div>
           <Button variant="link" size="sm" onClick={() => layoutStore.set(structuredClone(DEFAULT_LAYOUT))}>{t('layout.reset')}</Button>

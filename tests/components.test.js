@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { insertAtCaret } from '../src/lib/compose-utils.js';
-import { groupEmojis, frequentCodes, frequentItems } from '../src/components/EmojiPicker.jsx';
+import { groupEmojis, frequentItems } from '../src/components/EmojiPicker.jsx';
+import { frequentCodes } from '../src/store/emojiUsage.js';
 import { prepareNative, searchNative, withTone } from '../src/lib/emoji-native.js';
 
 describe('emoji insertion', () => {

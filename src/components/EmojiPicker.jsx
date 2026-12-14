@@ -6,50 +6,8 @@ import { TextInput } from './Form.jsx';
 import { IconButton } from './Button.jsx';
 import { t } from '../lib/i18n.js';
 import { loadNativeEmojis, searchNative, withTone, NATIVE_GROUPS, SKIN_TONES, TONE_SAMPLE } from '../lib/emoji-native.js';
+import { frequentCodes, loadUsage, recordUse, loadTone, saveTone } from '../store/emojiUsage.js';
 import './EmojiPicker.css';
-
-// How often each emoji was picked: { key: { count, last } }, saved in the browser.
-// key: a custom emoji's shortcode, or a Unicode emoji without skin tone.
-const USAGE_KEY = 'sg.emojiUsage';
-const OLD_RECENT_KEY = 'sg.recentEmojis'; // before: only the order of the last ones picked
-const TONE_KEY = 'sg.emojiTone';
-const FREQUENT_MAX = 16;
-const USAGE_KEEP = 200; // emojis remembered; the least used are forgotten first
-
-function loadUsage() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(USAGE_KEY));
-    if (saved && typeof saved === 'object') return saved;
-    const old = JSON.parse(localStorage.getItem(OLD_RECENT_KEY)) || [];
-    // Keep the old order: the most recent one counts as the latest use.
-    return Object.fromEntries(old.map((code, i) => [code, { count: 1, last: old.length - i }]));
-  } catch {
-    return {};
-  }
-}
-
-/** Keys by how often they were used (ties: the most recent first). */
-export function frequentCodes(usage, max = FREQUENT_MAX) {
-  return Object.entries(usage)
-    .sort(([, a], [, b]) => b.count - a.count || b.last - a.last)
-    .slice(0, max)
-    .map(([code]) => code);
-}
-
-function recordUse(key) {
-  const usage = loadUsage();
-  usage[key] = { count: (usage[key]?.count || 0) + 1, last: Date.now() };
-  const kept = Object.fromEntries(frequentCodes(usage, USAGE_KEEP).map((code) => [code, usage[code]]));
-  try {
-    localStorage.setItem(USAGE_KEY, JSON.stringify(kept));
-    localStorage.removeItem(OLD_RECENT_KEY);
-  } catch { /* ignore */ }
-}
-
-const loadTone = () => {
-  const n = Number(localStorage.getItem(TONE_KEY));
-  return SKIN_TONES.includes(n) ? n : 0;
-};
 
 /** Group the server's custom emojis by category (uncategorised first). */
 export function groupEmojis(emojis, uncategorized) {
@@ -119,7 +77,7 @@ export function EmojiPicker({ emojis, onPick }) {
   const chooseTone = (n) => {
     setTone(n);
     setToneOpen(false);
-    try { localStorage.setItem(TONE_KEY, String(n)); } catch { /* ignore */ }
+    saveTone(n);
   };
 
   const drawItem = (x) => (x.custom

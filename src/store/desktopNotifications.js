@@ -13,14 +13,14 @@ export const DESKTOP_TYPES = ['mention', 'status', 'reblog', 'favourite', 'follo
 
 const BODY_MAX = 140;
 
-function sanitize(raw) {
+export function sanitizeDesktop(raw) {
   const types = {};
   for (const type of DESKTOP_TYPES) types[type] = raw?.types?.[type] !== false; // all on unless turned off
   return { enabled: raw?.enabled === true, types };
 }
 
 function load() {
-  try { return sanitize(JSON.parse(localStorage.getItem(KEY))); } catch { return sanitize(null); }
+  try { return sanitizeDesktop(JSON.parse(localStorage.getItem(KEY))); } catch { return sanitizeDesktop(null); }
 }
 
 export const desktopNotifications = createStore(load());

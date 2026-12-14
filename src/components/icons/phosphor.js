@@ -72,6 +72,8 @@ import i_gavel from "@phosphor-icons/core/assets/regular/gavel.svg?raw";
 import i_group from "@phosphor-icons/core/assets/regular/users.svg?raw";
 import i_admin from "@phosphor-icons/core/assets/regular/shield-check.svg?raw";
 import i_drag from "@phosphor-icons/core/assets/regular/dots-six-vertical.svg?raw";
+import i_download from "@phosphor-icons/core/assets/regular/download-simple.svg?raw";
+import i_upload from "@phosphor-icons/core/assets/regular/upload-simple.svg?raw";
 import i_emojiFrequent from "@phosphor-icons/core/assets/regular/clock.svg?raw";
 import i_emojiCustom from "@phosphor-icons/core/assets/regular/asterisk.svg?raw";
 import i_emojiSmileys from "@phosphor-icons/core/assets/regular/smiley.svg?raw";
@@ -155,6 +157,8 @@ const icons = {
   group: i_group,
   admin: i_admin,
   drag: i_drag,
+  download: i_download,
+  upload: i_upload,
   emojiFrequent: i_emojiFrequent,
   emojiCustom: i_emojiCustom,
   emojiSmileys: i_emojiSmileys,
