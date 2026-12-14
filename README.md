@@ -1,88 +1,82 @@
 # Sheet Ghost
 
-A static Mastodon web client whose look and features follow the Mastodon 4 web interface.
-Sign in to your own server with OAuth (PKCE); everything runs in the browser and talks to
-your server's API and streaming API directly. No backend.
+[繁體中文](README.zh-TW.md) · English
 
-## Run locally
+A Mastodon web client that runs entirely in your browser. It has the features of the
+official Mastodon web app, with a layout and look you can make your own.
+
+There is no Sheet Ghost server: the page is a static site, and everything goes directly
+between your browser and your own Mastodon server.
+
+## Features
+
+- **Everything you use on the web app**: home, notifications, explore and trending,
+  local and federated timelines, private mentions, bookmarks, favourites, lists, followed
+  hashtags, search, profiles and threads; posting with media, polls, content warnings,
+  visibility and language; edit history, translation, reports, mutes and blocks.
+  Updates arrive live through the streaming API.
+- **Your own layout**: a single column with side panels, or the multi-column advanced
+  interface. Choose what each side panel holds and in what order (drag, or use the arrow
+  keys), keep some items at the bottom of a panel, set the width of the single column or
+  of each column.
+- **Your own look**: colour scheme, theme colour, background tint, contrast, font, icon
+  set, corner radius, avatar shape, post layout and more. "Mastodon 4" and "Mastodon 5"
+  presets fill in every option at once; each one can then be changed on its own.
+- **Emoji picker** with your server's custom emoji, all Unicode emoji by category, skin
+  tones, search in your language and the emoji you use most.
+- **Notifications**: an unread badge, and desktop notifications while the page is in the
+  background, for the kinds you pick.
+- **Settings import and export**: your settings are kept in the browser and can be saved
+  to a file to use in another browser. Sign-in details are never included.
+- **Interface languages**: Traditional Chinese, English and Japanese, following your
+  browser unless you pick one.
+
+## Using it
+
+Open the page, enter your server (for example `mastodon.social`) and approve Sheet Ghost
+on your server's page. The first time, Sheet Ghost registers itself as an app on that
+server, using the page's address as the sign-in return address.
+
+Settings are under **Appearance and layout** in the navigation.
+
+## Privacy
+
+- The page talks only to your Mastodon server. Images and other media load from wherever
+  your server keeps them.
+- Your sign-in token and settings are stored in this browser's local storage. Signing out
+  revokes the token on your server and removes it from the browser.
+- Desktop notifications are shown by your browser and need its permission.
+
+## Hosting your own copy
 
 ```sh
 npm install
+npm run build      # static site in dist/
+```
+
+`dist/` can be served from any static host, including a sub-path: paths are relative and
+pages use the URL hash, so no server rules are needed. Sign-in uses the address the page
+is served from, so each copy registers its own app on each server.
+
+## Development
+
+```sh
 npm run dev        # http://localhost:5173
 npm test           # unit tests (Vitest)
-npm run build      # static site in dist/
 npm run preview    # serve dist/ at http://localhost:4173
 ```
 
-Open the page, type your server (for example `mastodon.social`) and authorise the app on
-the server's page. The app registers itself on that server the first time, using the
-current page URL as the OAuth redirect URI. `dist/` can be served from any static host
-(paths are relative; routing uses the URL hash).
+Built with [Vite](https://vite.dev) and [Preact](https://preactjs.com). How the code is
+organised and the styling rules are in [docs/development.md](docs/development.md).
 
-## Structure
+## Credits
 
-```
-src/
-  styles/        design tokens (tokens.css), appearance overrides (appearance/), breakpoints (media.css),
-                 base and shared text styles
-  components/    shared UI components, each with its own CSS file
-  columns/       column blocks (timelines, notifications, profile, thread, explore, search, lists…)
-  app/           app shell: layouts, side panels, compose form, login, dialogs
-  api/           REST client, OAuth PKCE, streaming WebSocket
-  store/         session, entity caches, compose state, saved layout and appearance
-  lib/           router, i18n (Traditional Chinese, English and Japanese strings), HTML sanitising, formatting
-tests/           unit tests
-```
+Sheet Ghost is not affiliated with Mastodon gGmbH. No Mastodon source code or styles are
+used; it is built on Mastodon's public API.
 
-### Layout blocks
-
-Every screen is a *column block* registered in `src/app/columns.js` (`COLUMN_TYPES` +
-`ROUTES`). The saved layout (`localStorage` key `sg.layout`) is a list of
-`{ id, type, params }`; column settings (show boosts, only media, notification filter…)
-are stored in `params`. Two modes:
-
-- **Single column** – left panel, one routed column, right panel.
-- **Advanced** – drawer plus the pinned columns side by side; the current route opens
-  as an extra column at the end. Columns can be pinned, moved and removed from each column's
-  settings panel or from *外觀與排版*.
-
-The side panels (left / right in single-column mode, the drawer in advanced mode) are lists of
-blocks the user picks in *外觀與排版* (`panels` in `sg.layout`): links, search, the account,
-compose, lists, followed hashtags, footer links, separators… The same block may appear more
-than once. A panel may have a bottom area (a `bottomArea` marker in the list): the blocks
-after it sit at the bottom of the panel. Each panel is edited in its own dialog, where blocks
-are put in order by dragging (or with the arrow keys on the drag handle).
-`src/app/SidePanel.jsx` draws them. Where only one panel fits (tablet width), the one
-with the compose block is shown, with the other panel's blocks below its own. If no panel on screen leads to *外觀與排版*, a link to it is
-added. The mobile menu page is a fixed list.
-
-### Appearance
-
-*外觀與排版* has independent appearance options, saved under `sg.appearance`
-(`src/store/appearance.js`): colour scheme, base palette, contrast, accent colour, font,
-icon set, corner radius, navigation link style, multi-column frame, post layout, column header
-and wording. "Mastodon 4" and "Mastodon 5" are only presets that fill in every option and the
-side panels; each can then be changed on its own.
-
-- Visual options become `data-*` attributes on `<html>`; the files in
-  `src/styles/appearance/` give the tokens other values for them. Components only read tokens.
-- Structural options (navigation link style, multi-column frame, post layout, column header)
-  are modifier classes or props on the same shared components (`StatusCard`, `ActionBar`,
-  `Column`, `SidePanel`).
-- Icon sets live in `src/components/icons/` under the same names; only the chosen set is
-  downloaded.
-- Interface languages: Traditional Chinese (Taiwan), English and Japanese, in
-  `src/lib/messages.<lang>.js`; "auto" follows the browser (English when none of its
-  languages are available). Each language's Mastodon 5 file (`messages.<lang>.m5.js`)
-  overrides only the renamed terms. A `key.one` message is used when the count is 1.
-  A test checks that every language has every message with the same placeholders.
-
-### Styling rules
-
-Colours, sizes, spacing, radii, shadows and breakpoints come from `src/styles/tokens.css`
-(plus the appearance overrides) and `src/styles/media.css`. Components define their own
-appearance; pages only place them. No CSS or source is copied from Mastodon (AGPL); the
-Mastodon 4.7 and Mastodon 5 colours were measured from screenshots. Third-party assets: Material Symbols
-(Apache-2.0), Phosphor icons (MIT), Roboto and Inter fonts (SIL OFL 1.1),
-emojibase-data (MIT; emoji names from Unicode CLDR) for the picker's Unicode emoji, which
-load on demand the first time the picker opens.
+- Icons: [Material Symbols](https://github.com/google/material-design-icons) (Apache-2.0)
+  and [Phosphor](https://phosphoricons.com) (MIT)
+- Fonts: [Roboto](https://fonts.google.com/specimen/Roboto) and [Inter](https://rsms.me/inter/)
+  (SIL Open Font License 1.1), via Fontsource
+- Emoji data: [emojibase-data](https://emojibase.dev) (MIT), with names from Unicode CLDR
+- HTML sanitising: [DOMPurify](https://github.com/cure53/DOMPurify) (Apache-2.0 or MPL-2.0)

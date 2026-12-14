@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "A static Mastodon web client with a Mastodon 4 style interface",
+  "description": "A Mastodon web client that runs in the browser, with a layout and look you can make your own",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
