@@ -10,7 +10,7 @@ const newId = () => `c${Date.now().toString(36)}${(idCounter++).toString(36)}`;
 
 /** Everything a side panel can hold. Rendered by src/app/SidePanel.jsx. */
 export const PANEL_BLOCK_TYPES = [
-  'server', 'serverHeader', 'iconBar', 'search', 'account', 'compose',
+  'server', 'iconBar', 'search', 'account', 'compose',
   'home', 'notifications', 'explore', 'trending', 'local', 'federated', 'publicFeeds', 'direct',
   'bookmarks', 'favourites', 'followRequests', 'profile', 'lists', 'followedTags',
   'moderation', 'administration', 'layout', 'preferences', 'logout', 'footer', 'separator',
@@ -26,7 +26,7 @@ const M4_LINKS = [
   'moderation', 'administration', 'layout', 'preferences', 'logout',
 ];
 const M5_SIDEBAR = [
-  'serverHeader', 'iconBar', 'compose', 'explore', 'trending', 'publicFeeds', 'bookmarks',
+  'server', 'iconBar', 'compose', 'explore', 'trending', 'publicFeeds', 'bookmarks',
   'moderation', 'administration', 'separator', 'lists', 'separator', 'followedTags', BOTTOM_AREA, 'footer',
 ];
 const PANEL_PRESETS = {
@@ -116,6 +116,9 @@ function sanitizePanels(raw, legacyNav, version) {
     const seen = new Set();
     let marker = false;
     const blocks = raw[p]
+      // The server name "with Powered by Mastodon" was removed: it becomes the plain server name
+      // (unless the panel already has that).
+      .map((b) => (b?.type === 'serverHeader' ? { ...b, type: raw[p].some((o) => o?.type === 'server') ? null : 'server' } : b))
       .filter((b) => b && PANEL_BLOCK_TYPES.includes(b.type))
       .filter((b) => b.type !== BOTTOM_AREA || (!marker && (marker = true)))
       .map((b) => {

@@ -36,7 +36,6 @@ const NAV_ITEMS = new Set([
 /** Icon and name of each block, for the panel editor. */
 export const PANEL_BLOCK_INFO = {
   server: ['info', 'panel.block.server'],
-  serverHeader: ['info', 'panel.block.serverHeader'],
   iconBar: ['menu', 'panel.block.iconBar'],
   search: ['search', 'column.search'],
   account: ['person', 'panel.block.account'],
@@ -111,13 +110,6 @@ function Block({ type, nav, path, compact, composeMode }) {
         <a class="nav-panel__server" href="#/home" title={instance?.title}>
           <span class="nav-panel__server-name">{serverName}</span>
         </a>
-      );
-    case 'serverHeader':
-      return (
-        <div class="side-panel__server">
-          <a class="side-panel__server-name" href="#/home" title={instance?.title}>{serverName}</a>
-          <span class="side-panel__powered">{t('nav.poweredBy')}</span>
-        </div>
       );
     case 'iconBar':
       return (

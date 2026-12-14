@@ -194,12 +194,20 @@ describe('side panels', () => {
     expect(types(now.panels.left)).toEqual(['bottomArea', 'home', 'footer']);
   });
 
+  it('turns the removed "server name with Powered by Mastodon" into the plain server name', async () => {
+    const { sanitizeLayout } = await import('../src/store/layout.js');
+    const types = (list) => list.map((b) => b.type);
+    const l = sanitizeLayout({ version: 3, columns: [], panels: { left: blocks('serverHeader', 'home'), right: blocks('server', 'serverHeader'), drawer: [] } });
+    expect(types(l.panels.left)).toEqual(['server', 'home']);
+    expect(types(l.panels.right)).toEqual(['server']);
+  });
+
   it('applies the panels with an appearance preset', async () => {
     const { applyPreset } = await import('../src/store/appearance.js');
     const { layoutStore } = await import('../src/store/layout.js');
     applyPreset('m5');
     expect(layoutStore.get().panels.right).toEqual([]);
-    expect(layoutStore.get().panels.left[0].type).toBe('serverHeader');
+    expect(layoutStore.get().panels.left[0].type).toBe('server');
     applyPreset('m4');
     expect(layoutStore.get().panels.left.map((b) => b.type)).toEqual(['search', 'account', 'compose', 'bottomArea', 'footer']);
   });
