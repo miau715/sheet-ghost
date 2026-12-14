@@ -329,7 +329,7 @@ export const messages = {
   'status.linkCopied': '已複製連結',
   'status.openOriginal': '在原始頁面開啟',
   'status.share': '分享',
-  'status.editHistory': '編輯紀錄',
+  'status.editHistory': '編輯記錄',
   'status.pin': '釘選到個人檔案',
   'status.unpin': '從個人檔案取消釘選',
   'status.muteConversation': '靜音對話',
