@@ -85,25 +85,28 @@ export function LayoutDialog({ onClose }) {
           <PanelEditor panel="drawer" />
         )}
 
-        <fieldset class="dialog-form__group">
-          <legend class="dialog-form__legend">{t('layout.columns')}</legend>
-          <p class="dialog-form__hint">{t('layout.columnsHint')}</p>
-          <ReorderableList
-            direction="horizontal"
-            items={layout.columns.filter((c) => COLUMN_TYPES[c.type]).map((c) => ({ id: c.id, icon: COLUMN_TYPES[c.type].icon, label: COLUMN_TYPES[c.type].title(c.params) }))}
-            onMove={moveColumn}
-            onRemove={removeColumn}
-            removeLabel={t('column.unpin')}
-          />
-          <div class="layout-dialog__add">
-            {ADDABLE.filter((type) => !layout.columns.some((c) => sameColumn(c, { type, params: {} }))).map((type) => (
-              <Button key={type} size="sm" variant="secondary" icon="add" onClick={() => addColumn(type)}>
-                {COLUMN_TYPES[type].title({})}
-              </Button>
-            ))}
-          </div>
-          <p class="dialog-form__hint">{t('layout.pinHint')}</p>
-        </fieldset>
+        {/* Pinned columns are only used by the multi-column layout. */}
+        {layout.mode === 'advanced' && (
+          <fieldset class="dialog-form__group">
+            <legend class="dialog-form__legend">{t('layout.columns')}</legend>
+            <p class="dialog-form__hint">{t('layout.columnsHint')}</p>
+            <ReorderableList
+              direction="horizontal"
+              items={layout.columns.filter((c) => COLUMN_TYPES[c.type]).map((c) => ({ id: c.id, icon: COLUMN_TYPES[c.type].icon, label: COLUMN_TYPES[c.type].title(c.params) }))}
+              onMove={moveColumn}
+              onRemove={removeColumn}
+              removeLabel={t('column.unpin')}
+            />
+            <div class="layout-dialog__add">
+              {ADDABLE.filter((type) => !layout.columns.some((c) => sameColumn(c, { type, params: {} }))).map((type) => (
+                <Button key={type} size="sm" variant="secondary" icon="add" onClick={() => addColumn(type)}>
+                  {COLUMN_TYPES[type].title({})}
+                </Button>
+              ))}
+            </div>
+            <p class="dialog-form__hint">{t('layout.pinHint')}</p>
+          </fieldset>
+        )}
 
         <div>
           <Button variant="link" size="sm" onClick={() => layoutStore.set(structuredClone(DEFAULT_LAYOUT))}>{t('layout.reset')}</Button>
