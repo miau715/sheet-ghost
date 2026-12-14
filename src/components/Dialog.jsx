@@ -1,0 +1,80 @@
+import { useEffect, useRef } from 'preact/hooks';
+import { IconButton, Button } from './Button.jsx';
+import { createStore, useStore } from '../lib/store.js';
+import { t } from '../lib/i18n.js';
+import './Dialog.css';
+
+/**
+ * Modal dialog built on the native <dialog> element (focus trap and Esc for free).
+ * size: md | wide | media (full-screen dark backdrop for the media viewer).
+ */
+export function Dialog({ title, onClose, size = 'md', footer, children }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (el && !el.open) el.showModal();
+    return () => el?.open && el.close();
+  }, []);
+  const onCancel = (e) => {
+    e.preventDefault();
+    onClose?.();
+  };
+  const onClick = (e) => {
+    if (e.target === ref.current) onClose?.(); // click on backdrop
+  };
+  return (
+    <dialog ref={ref} class={`dialog dialog--${size}`} onCancel={onCancel} onClick={onClick} aria-label={title}>
+      <div class="dialog__panel">
+        {(title || size !== 'media') && (
+          <header class="dialog__header">
+            <h2 class="dialog__title">{title}</h2>
+            <IconButton icon="close" label={t('dialog.close')} onClick={onClose} size="lg" />
+          </header>
+        )}
+        <div class="dialog__body">{children}</div>
+        {footer && <footer class="dialog__footer">{footer}</footer>}
+      </div>
+    </dialog>
+  );
+}
+
+// ---- Global modal host: any component can open a dialog without owning its state ----
+
+const modals = createStore([]);
+let modalSeq = 0;
+
+/** openModal((close) => <Dialog …/>) — returns a function that closes it. */
+export function openModal(render) {
+  const id = ++modalSeq;
+  const close = () => modals.set((list) => list.filter((m) => m.id !== id));
+  modals.set((list) => [...list, { id, render, close }]);
+  return close;
+}
+
+export function ModalHost() {
+  const list = useStore(modals);
+  return <>{list.map((m) => <div key={m.id}>{m.render(m.close)}</div>)}</>;
+}
+
+/** Promise-based confirmation dialog. */
+export function confirmDialog({ title, message, confirmLabel, danger = true }) {
+  return new Promise((resolve) => {
+    openModal((close) => {
+      const done = (v) => { close(); resolve(v); };
+      return (
+        <Dialog
+          title={title}
+          onClose={() => done(false)}
+          footer={
+            <>
+              <Button variant="link" onClick={() => done(false)}>{t('dialog.cancel')}</Button>
+              <Button variant={danger ? 'danger' : 'primary'} onClick={() => done(true)}>{confirmLabel}</Button>
+            </>
+          }
+        >
+          <p class="dialog__message">{message}</p>
+        </Dialog>
+      );
+    });
+  });
+}

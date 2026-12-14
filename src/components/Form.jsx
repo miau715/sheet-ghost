@@ -1,0 +1,82 @@
+// Form controls. Each control owns its own look; callers only place them.
+import { Icon } from './Icon.jsx';
+import './Form.css';
+
+/** Label + hint wrapper around a control. */
+export function Field({ label, hint, children, id }) {
+  return (
+    <div class="field">
+      {label && <label class="field__label" for={id}>{label}</label>}
+      {children}
+      {hint && <div class="field__hint">{hint}</div>}
+    </div>
+  );
+}
+
+/** Single-line input. variant: default | bare (no frame, used inside composite controls). */
+export function TextInput({ value, onInput, variant = 'default', icon, className = '', ...rest }) {
+  return (
+    <span class={`text-input text-input--${variant}${icon ? ' text-input--with-icon' : ''} ${className}`}>
+      {icon && <Icon name={icon} className="text-input__icon" />}
+      <input class="text-input__control" value={value} onInput={(e) => onInput?.(e.currentTarget.value, e)} {...rest} />
+    </span>
+  );
+}
+
+/** Multi-line input. variant: default | bare. */
+export function Textarea({ value, onInput, variant = 'default', textareaRef, className = '', ...rest }) {
+  return (
+    <textarea
+      ref={textareaRef}
+      class={`textarea textarea--${variant} ${className}`}
+      value={value}
+      onInput={(e) => onInput?.(e.currentTarget.value, e)}
+      {...rest}
+    />
+  );
+}
+
+/** Native select. options: [{ value, label }] */
+export function Select({ value, onChange, options, className = '', ...rest }) {
+  return (
+    <span class={`select ${className}`}>
+      <select class="select__control" value={value} onChange={(e) => onChange?.(e.currentTarget.value, e)} {...rest}>
+        {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+      </select>
+      <Icon name="expand" className="select__arrow" />
+    </span>
+  );
+}
+
+/** Checkbox or radio with label. type: checkbox | radio. */
+export function Check({ type = 'checkbox', checked, onChange, label, hint, name, value, disabled }) {
+  return (
+    <label class={`check check--${type}${disabled ? ' is-disabled' : ''}`}>
+      <input
+        class="check__control"
+        type={type}
+        name={name}
+        value={value}
+        checked={checked}
+        disabled={disabled}
+        onChange={(e) => onChange?.(e.currentTarget.checked, e)}
+      />
+      <span class="check__box" aria-hidden="true">{type === 'checkbox' && <Icon name="check" className="check__mark" />}</span>
+      <span class="check__text">
+        <span class="check__label">{label}</span>
+        {hint && <span class="check__hint">{hint}</span>}
+      </span>
+    </label>
+  );
+}
+
+/** On/off switch with label (column settings). */
+export function Toggle({ checked, onChange, label }) {
+  return (
+    <label class="toggle">
+      <input class="toggle__control" type="checkbox" role="switch" checked={checked} onChange={(e) => onChange?.(e.currentTarget.checked)} />
+      <span class="toggle__track" aria-hidden="true"><span class="toggle__thumb" /></span>
+      <span class="toggle__label">{label}</span>
+    </label>
+  );
+}

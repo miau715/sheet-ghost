@@ -1,0 +1,49 @@
+.account-header { border-bottom: 1px solid var(--color-border); }
+
+.account-header__image {
+  height: var(--size-header-image-height);
+  overflow: hidden;
+  background: var(--color-bg-raised);
+}
+.account-header__image img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.account-header__bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-5);
+  margin-top: calc(var(--size-avatar-lg) / -2);
+  padding: 0 var(--space-7);
+}
+.account-header__buttons { display: flex; align-items: center; gap: var(--space-4); padding-bottom: var(--space-2); }
+.account-header__notify { color: var(--color-link); }
+
+.account-header__info { display: flex; flex-direction: column; gap: var(--space-6); padding: var(--space-6) var(--space-7) var(--space-7); }
+.account-header__badges { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.account-header__badges:empty { display: none; }
+.account-header__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+}
+
+.account-header__note { color: var(--color-text); font-size: var(--font-size-md); }
+
+.account-header__fields { margin: 0; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: var(--font-size-sm); }
+.account-header__field { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--color-border); }
+.account-header__field:last-child { border-bottom: 0; }
+.account-header__field dt { color: var(--color-text-secondary); font-weight: var(--font-weight-medium); }
+.account-header__field dd { margin: 0; color: var(--color-text); overflow-wrap: anywhere; }
+.account-header__field.is-verified { background: var(--color-bg-unread); }
+.account-header__field.is-verified dd { color: var(--color-success); }
+
+.account-header__joined { color: var(--color-text-muted); font-size: var(--font-size-sm); }
+.account-header__counts { display: flex; flex-wrap: wrap; gap: var(--space-7); font-size: var(--font-size-md); }
+.account-header__counts a { color: var(--color-text-secondary); }
+.account-header__counts strong { color: var(--color-text); }

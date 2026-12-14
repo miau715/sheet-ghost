@@ -1,0 +1,372 @@
+// The compose form: text, content warning, media, poll, visibility, language.
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { Avatar } from '../components/Avatar.jsx';
+import { DisplayName } from '../components/DisplayName.jsx';
+import { Button, IconButton } from '../components/Button.jsx';
+import { DropdownMenu } from '../components/DropdownMenu.jsx'; // also provides the suggestion list styles
+import { Dialog, openModal } from '../components/Dialog.jsx';
+import { Field, Select, Textarea, TextInput, Toggle } from '../components/Form.jsx';
+import { Icon } from '../components/Icon.jsx';
+import { toast } from '../components/Toast.jsx';
+import { useStore } from '../lib/store.js';
+import { t } from '../lib/i18n.js';
+import { htmlToText } from '../lib/html.js';
+import { countChars, tokenAtCaret, insertSuggestion, POLL_DURATIONS } from '../lib/compose-utils.js';
+import { composeStore, resetCompose } from '../store/compose.js';
+import { api, sessionStore, instanceLimits } from '../store/session.js';
+import { putStatus, putAccount } from '../store/entities.js';
+import { randomString } from '../api/auth.js';
+import './ComposeForm.css';
+
+const VISIBILITIES = ['public', 'unlisted', 'private', 'direct'];
+const VIS_ICON = { public: 'public', unlisted: 'unlisted', private: 'lock', direct: 'mail' };
+
+const update = (patch) => composeStore.set((s) => ({ ...s, ...(typeof patch === 'function' ? patch(s) : patch) }));
+
+function durationLabel(sec) {
+  if (sec < 3600) return t('poll.minutes', { n: sec / 60 });
+  if (sec < 86400) return t('poll.hours', { n: sec / 3600 });
+  return t('poll.days', { n: sec / 86400 });
+}
+
+async function uploadFile(file) {
+  const form = new FormData();
+  form.append('file', file);
+  let media = await api().request('POST', '/api/v2/media', { form }).then((r) => r.data);
+  // Large files are processed asynchronously: poll until the URL is ready.
+  for (let i = 0; !media.url && i < 60; i++) {
+    await new Promise((r) => setTimeout(r, 1000));
+    media = await api().request('GET', `/api/v1/media/${media.id}`).then((r) => r.data).catch(() => media);
+  }
+  return media;
+}
+
+function MediaDescriptionDialog({ media, onSave, onClose }) {
+  const [text, setText] = useState(media.description || '');
+  return (
+    <Dialog
+      title={t('compose.describe')}
+      size="wide"
+      onClose={onClose}
+      footer={<Button onClick={() => { onSave(text); onClose(); }}>{t('common.save')}</Button>}
+    >
+      <div class="compose-form__describe">
+        {media.type === 'image' && <img class="compose-form__describe-preview" src={media.preview_url || media.url} alt="" />}
+        <Field label={t('compose.describeLabel')} hint={t('compose.describeHint')} id="media-desc">
+          <Textarea id="media-desc" value={text} onInput={setText} maxLength={1500} rows={5} />
+        </Field>
+      </div>
+    </Dialog>
+  );
+}
+
+function Autocomplete({ token, onPick }) {
+  const [items, setItems] = useState([]);
+  const emojis = useStore(sessionStore, (s) => s.customEmojis);
+  useEffect(() => {
+    if (!token) { setItems([]); return undefined; }
+    if (token.kind === 'emoji') {
+      const q = token.query.toLowerCase();
+      setItems(emojis.filter((e) => e.visible_in_picker !== false && e.shortcode.toLowerCase().includes(q)).slice(0, 6)
+        .map((e) => ({ key: e.shortcode, value: `:${e.shortcode}:`, emoji: e })));
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      const req = token.kind === 'account'
+        ? api().get('/api/v1/accounts/search', { q: token.query, limit: 5, resolve: false })
+          .then((r) => r.map((a) => ({ key: a.id, value: `@${a.acct}`, account: putAccount(a) })))
+        : api().get('/api/v2/search', { q: token.query, type: 'hashtags', limit: 5 })
+          .then((r) => r.hashtags.map((h) => ({ key: h.name, value: `#${h.name}`, tag: h })));
+      req.then(setItems).catch(() => setItems([]));
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [token?.kind, token?.query]);
+  if (!token || !items.length) return null;
+  return (
+    <ul class="dropdown-menu compose-form__suggestions" role="listbox">
+      {items.map((item) => (
+        <li key={item.key}>
+          <button type="button" class="dropdown-menu__item" onMouseDown={(e) => { e.preventDefault(); onPick(item.value); }}>
+            {item.account && <><Avatar account={item.account} size="xs" /><DisplayName account={item.account} layout="inline" /></>}
+            {item.tag && <span>#{item.tag.name}</span>}
+            {item.emoji && <><img class="custom-emoji" src={item.emoji.static_url || item.emoji.url} alt="" /><span>:{item.emoji.shortcode}:</span></>}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** onPosted() is called after a successful publish (the mobile page navigates back). */
+export function ComposeForm({ onPosted, autoFocus = false }) {
+  const s = useStore(composeStore);
+  const me = useStore(sessionStore, (x) => x.me);
+  const limits = instanceLimits();
+  const [busy, setBusy] = useState(false);
+  const [token, setToken] = useState(null);
+  const [languages, setLanguages] = useState([]);
+  const textRef = useRef(null);
+  const fileRef = useRef(null);
+
+  useEffect(() => {
+    api().get('/api/v1/instance/languages').then(setLanguages).catch(() => {});
+  }, []);
+  useEffect(() => {
+    if ((s.focusSeq > 0 || autoFocus) && textRef.current) {
+      const el = textRef.current;
+      el.focus();
+      el.setSelectionRange(el.value.length, el.value.length);
+    }
+  }, [s.focusSeq]);
+
+  const used = countChars(s.text, limits.charsPerUrl) + (s.spoilerOn ? countChars(s.spoiler) : 0);
+  const remaining = limits.maxChars - used;
+  const uploading = s.media.some((m) => m.uploading);
+  const pollValid = !s.poll || s.poll.options.filter((o) => o.trim()).length >= 2;
+  const canPost = !busy && !uploading && remaining >= 0 && pollValid && (s.text.trim() || s.media.length);
+
+  const onTextInput = (value, e) => {
+    update({ text: value });
+    setToken(tokenAtCaret(value, e.currentTarget.selectionStart));
+  };
+  const pick = (replacement) => {
+    const res = insertSuggestion(s.text, token, replacement);
+    update({ text: res.text });
+    setToken(null);
+    requestAnimationFrame(() => {
+      textRef.current?.focus();
+      textRef.current?.setSelectionRange(res.caret, res.caret);
+    });
+  };
+
+  const addFiles = async (files) => {
+    const list = [...files].slice(0, limits.maxMedia - s.media.length);
+    for (const file of list) {
+      const tempId = `tmp-${randomString(6)}`;
+      update((st) => ({ media: [...st.media, { id: tempId, uploading: true, type: file.type.split('/')[0], preview_url: URL.createObjectURL(file) }] }));
+      try {
+        const media = await uploadFile(file);
+        update((st) => ({ media: st.media.map((m) => (m.id === tempId ? media : m)) }));
+      } catch (e) {
+        toast(e.message || t('compose.uploadFailed'), 'error');
+        update((st) => ({ media: st.media.filter((m) => m.id !== tempId) }));
+      }
+    }
+  };
+
+  const describe = (media) => openModal((close) => (
+    <MediaDescriptionDialog
+      media={media}
+      onClose={close}
+      onSave={async (description) => {
+        update((st) => ({ media: st.media.map((m) => (m.id === media.id ? { ...m, description } : m)) }));
+        if (!s.editId) api().put(`/api/v1/media/${media.id}`, { description }).catch((e) => toast(e.message, 'error'));
+      }}
+    />
+  ));
+
+  const submit = async (e) => {
+    e?.preventDefault();
+    if (!canPost) return;
+    setBusy(true);
+    const body = {
+      status: s.text,
+      spoiler_text: s.spoilerOn ? s.spoiler : '',
+      sensitive: s.media.length ? s.sensitive || (s.spoilerOn && !!s.spoiler) : undefined,
+      visibility: s.visibility,
+      language: s.language || undefined,
+      in_reply_to_id: s.inReplyTo?.id,
+      media_ids: s.media.map((m) => m.id),
+      poll: s.poll ? { options: s.poll.options.filter((o) => o.trim()), expires_in: s.poll.expires_in, multiple: s.poll.multiple } : undefined,
+    };
+    try {
+      let status;
+      if (s.editId) {
+        body.media_attributes = s.media.map((m) => ({ id: m.id, description: m.description || '' }));
+        status = await api().put(`/api/v1/statuses/${s.editId}`, body);
+      } else {
+        status = await api().post('/api/v1/statuses', body, { headers: { 'Idempotency-Key': randomString(16) } });
+      }
+      putStatus(status);
+      resetCompose();
+      toast(s.editId ? t('compose.edited') : t('compose.posted'));
+      onPosted?.(status);
+    } catch (err) {
+      toast(err.message, 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onKeyDown = (e) => {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) submit(e);
+    if (e.key === 'Escape') setToken(null);
+  };
+
+  const visItems = VISIBILITIES.map((v) => ({
+    label: t(`visibility.${v}`),
+    description: t(`visibility.${v}.hint`),
+    icon: VIS_ICON[v],
+    active: s.visibility === v,
+    onClick: () => update({ visibility: v }),
+  }));
+
+  return (
+    <form class="compose-form" onSubmit={submit}>
+      {me && !s.inReplyTo && (
+        <div class="compose-form__me">
+          <Avatar account={me} size="sm" />
+          <DisplayName account={me} />
+        </div>
+      )}
+
+      {s.inReplyTo && (
+        <div class="compose-form__context">
+          <div class="compose-form__context-head">
+            <span>{t('compose.replyingTo')}</span>
+            <IconButton icon="close" label={t('compose.cancelReply')} onClick={resetCompose} />
+          </div>
+          <div class="compose-form__context-account">
+            <Avatar account={s.inReplyTo.account} size="xs" />
+            <DisplayName account={s.inReplyTo.account} layout="inline" />
+          </div>
+          <p class="compose-form__context-text">{htmlToText(s.inReplyTo.content).slice(0, 200)}</p>
+        </div>
+      )}
+      {s.editId && (
+        <div class="compose-form__context compose-form__context--edit">
+          <div class="compose-form__context-head">
+            <span>{t('compose.editing')}</span>
+            <IconButton icon="close" label={t('compose.cancelEdit')} onClick={resetCompose} />
+          </div>
+        </div>
+      )}
+
+      <div class="compose-form__box">
+        {s.spoilerOn && (
+          <div class="compose-form__spoiler">
+            <TextInput variant="bare" value={s.spoiler} onInput={(v) => update({ spoiler: v })} placeholder={t('compose.spoilerPlaceholder')} aria-label={t('compose.spoilerPlaceholder')} />
+          </div>
+        )}
+        <div class="compose-form__text">
+          <Textarea
+            variant="bare"
+            textareaRef={textRef}
+            value={s.text}
+            onInput={onTextInput}
+            onKeyDown={onKeyDown}
+            onBlur={() => setTimeout(() => setToken(null), 150)}
+            placeholder={s.visibility === 'direct' ? t('compose.placeholderDirect') : t('compose.placeholder')}
+            aria-label={t('compose.placeholder')}
+            rows={5}
+          />
+          <Autocomplete token={token} onPick={pick} />
+        </div>
+
+        {s.media.length > 0 && (
+          <div class="compose-form__media">
+            {s.media.map((m) => (
+              <div key={m.id} class={`compose-form__thumb${m.uploading ? ' is-uploading' : ''}`}>
+                {m.type === 'image' || m.type === 'gifv' ? <img src={m.preview_url} alt={m.description || ''} /> : <Icon name={m.type === 'audio' ? 'audio' : 'play'} className="icon--lg" />}
+                <div class="compose-form__thumb-actions">
+                  <IconButton overlay icon="close" label={t('compose.removeMedia')} onClick={() => update((st) => ({ media: st.media.filter((x) => x.id !== m.id) }))} />
+                  {!m.uploading && (
+                    <button type="button" class="compose-form__alt" onClick={() => describe(m)}>
+                      {m.description ? <Icon name="check" className="icon--sm" /> : null}ALT
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+        {s.media.length > 0 && (
+          <div class="compose-form__sensitive">
+            <Toggle checked={s.sensitive} onChange={(v) => update({ sensitive: v })} label={t('compose.markSensitive')} />
+          </div>
+        )}
+
+        {s.poll && (
+          <div class="compose-form__poll">
+            {s.poll.options.map((opt, i) => (
+              <div key={i} class="compose-form__poll-option">
+                <TextInput
+                  value={opt}
+                  maxLength={50}
+                  placeholder={t('compose.pollOption', { n: i + 1 })}
+                  aria-label={t('compose.pollOption', { n: i + 1 })}
+                  onInput={(v) => update((st) => ({ poll: { ...st.poll, options: st.poll.options.map((o, j) => (j === i ? v : o)) } }))}
+                />
+                {s.poll.options.length > 2 && (
+                  <IconButton icon="close" label={t('compose.pollRemoveOption')} onClick={() => update((st) => ({ poll: { ...st.poll, options: st.poll.options.filter((_, j) => j !== i) } }))} />
+                )}
+              </div>
+            ))}
+            <div class="compose-form__poll-footer">
+              {s.poll.options.length < limits.maxPollOptions && (
+                <Button size="sm" variant="secondary" icon="add" onClick={() => update((st) => ({ poll: { ...st.poll, options: [...st.poll.options, ''] } }))}>
+                  {t('compose.pollAddOption')}
+                </Button>
+              )}
+              <Select
+                value={String(s.poll.expires_in)}
+                onChange={(v) => update((st) => ({ poll: { ...st.poll, expires_in: Number(v) } }))}
+                options={POLL_DURATIONS.map((d) => ({ value: String(d), label: durationLabel(d) }))}
+                aria-label={t('compose.pollDuration')}
+              />
+              <Toggle checked={s.poll.multiple} onChange={(v) => update((st) => ({ poll: { ...st.poll, multiple: v } }))} label={t('compose.pollMultiple')} />
+            </div>
+          </div>
+        )}
+
+        <div class="compose-form__toolbar">
+          <input
+            ref={fileRef}
+            type="file"
+            multiple
+            hidden
+            accept={(sessionStore.get().instance?.configuration?.media_attachments?.supported_mime_types || ['image/*', 'video/*', 'audio/*']).join(',')}
+            onChange={(e) => { addFiles(e.currentTarget.files); e.currentTarget.value = ''; }}
+          />
+          <IconButton icon="media" size="lg" label={t('compose.addMedia')} disabled={!!s.poll || s.media.length >= limits.maxMedia} onClick={() => fileRef.current.click()} />
+          <IconButton
+            icon="poll"
+            size="lg"
+            label={s.poll ? t('compose.removePoll') : t('compose.addPoll')}
+            active={!!s.poll}
+            disabled={s.media.length > 0}
+            onClick={() => update((st) => ({ poll: st.poll ? null : { options: ['', ''], expires_in: 86400, multiple: false } }))}
+          />
+          <DropdownMenu
+            align="start"
+            items={visItems}
+            trigger={({ toggle, open }) => (
+              <IconButton icon={VIS_ICON[s.visibility]} size="lg" label={t('compose.visibility', { v: t(`visibility.${s.visibility}`) })} active={open} aria-haspopup="menu" aria-expanded={open} onClick={toggle} disabled={!!s.editId} />
+            )}
+          />
+          <IconButton icon="warning" size="lg" label={t('compose.contentWarning')} active={s.spoilerOn} aria-pressed={s.spoilerOn} onClick={() => update((st) => ({ spoilerOn: !st.spoilerOn }))} />
+          {languages.length > 0 && (
+            <DropdownMenu
+              align="start"
+              items={[{ code: '', name: t('compose.languageAuto') }, ...languages].map((l) => ({
+                label: l.name, active: (s.language || '') === l.code, onClick: () => update({ language: l.code }),
+              }))}
+              trigger={({ toggle, open }) => (
+                <button type="button" class="compose-form__language" aria-label={t('compose.language')} title={t('compose.language')} aria-expanded={open} onClick={toggle}>
+                  {(s.language || 'auto').toUpperCase()}
+                </button>
+              )}
+            />
+          )}
+          <span class={`compose-form__counter${remaining < 0 ? ' is-over' : ''}`} aria-live="polite">{remaining}</span>
+        </div>
+      </div>
+
+      <div class="compose-form__submit">
+        <Button type="submit" block disabled={!canPost}>
+          {s.editId ? t('compose.save') : s.inReplyTo ? t('compose.reply') : t('compose.publish')}
+        </Button>
+      </div>
+    </form>
+  );
+}

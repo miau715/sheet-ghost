@@ -1,0 +1,14 @@
+.poll { display: flex; flex-direction: column; gap: var(--space-5); }
+.poll__options { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.poll__option { min-width: 0; }
+.poll__result { display: flex; flex-direction: column; gap: var(--space-2); }
+.poll__result-line { display: flex; align-items: center; gap: var(--space-4); font-size: var(--font-size-md); color: var(--color-text); }
+.poll__percent { flex: none; min-width: calc(var(--space-10) + var(--space-4)); font-weight: var(--font-weight-bold); }
+.poll__title { min-width: 0; overflow-wrap: anywhere; }
+.poll__own { color: var(--color-link); }
+.poll__bar { display: block; height: var(--size-poll-bar-height); border-radius: var(--radius-pill); background: var(--color-bg-bar-track); overflow: hidden; }
+.poll__bar-fill { display: block; height: 100%; border-radius: inherit; background: var(--color-bg-bar-fill-muted); }
+.poll__result.is-leading .poll__bar-fill { background: var(--color-bg-bar-fill); }
+.poll__footer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); color: var(--color-text-muted); font-size: var(--font-size-sm); }
+.poll__link { padding: 0; border: 0; background: none; color: var(--color-text-muted); font-size: inherit; text-decoration: underline; cursor: pointer; }
+.poll__link:hover { color: var(--color-text-secondary); }

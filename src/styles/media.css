@@ -1,0 +1,9 @@
+/*
+ * Breakpoint design variables. @import this file in any stylesheet that needs
+ * breakpoints; the definitions are compiled away by postcss-custom-media.
+ * JavaScript mirrors these values as --bp-* in tokens.css.
+ */
+@custom-media --bp-mobile (max-width: 889px);
+@custom-media --bp-tablet (min-width: 890px);
+@custom-media --bp-desktop (min-width: 1175px);
+

@@ -1,0 +1,18 @@
+.explore__cards { display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-7); }
+
+.search-results__section { border-bottom: 1px solid var(--color-border); }
+.search-results__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding: var(--space-6) var(--space-7);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+}
+.search-results__more { font-size: var(--font-size-sm); font-weight: var(--font-weight-regular); }
+
+.lists__new { display: flex; gap: var(--space-4); padding: var(--space-7); border-bottom: 1px solid var(--color-border); }
+.lists__divider { margin: 0; border: 0; border-top: var(--border-width-thick) solid var(--color-border); }

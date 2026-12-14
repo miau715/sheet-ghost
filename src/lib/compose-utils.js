@@ -1,0 +1,36 @@
+// Pure helpers for the compose form (unit tested).
+
+const URL_RE = /(^|[\s(])(https?:\/\/[^\s<>"]+[^\s<>".,;:!?)\]'])/gi;
+const MENTION_RE = /(^|[^\w@])@([a-z0-9_]+(?:[a-z0-9_.-]+[a-z0-9_]+)?)@[a-z0-9.-]+[a-z0-9]+/gi;
+
+/** Count characters the way Mastodon does: URLs count as a fixed length, remote mentions as @user. */
+export function countChars(text, charsPerUrl = 23) {
+  const placeholder = 'x'.repeat(charsPerUrl);
+  const replaced = (text || '')
+    .replace(URL_RE, (m, pre) => `${pre}${placeholder}`)
+    .replace(MENTION_RE, (m, pre, user) => `${pre}@${user}`);
+  return [...replaced].length;
+}
+
+/**
+ * Find the token being typed at the caret for autocomplete.
+ * Returns { kind: 'account'|'hashtag'|'emoji', query, start, end } or null.
+ */
+export function tokenAtCaret(text, caret) {
+  const before = text.slice(0, caret);
+  const m = before.match(/(?:^|[\s(])([@#:])([\p{L}\p{N}_.@-]*)$/u);
+  if (!m) return null;
+  const [, sigil, query] = m;
+  if (sigil === ':' && query.length < 2) return null;
+  if (sigil !== ':' && query.length < 1) return null;
+  const start = caret - query.length - 1;
+  return { kind: sigil === '@' ? 'account' : sigil === '#' ? 'hashtag' : 'emoji', query, start, end: caret };
+}
+
+/** Replace the token with the chosen suggestion and return { text, caret }. */
+export function insertSuggestion(text, token, replacement) {
+  const next = `${text.slice(0, token.start)}${replacement} ${text.slice(token.end)}`;
+  return { text: next, caret: token.start + replacement.length + 1 };
+}
+
+export const POLL_DURATIONS = [300, 1800, 3600, 21600, 86400, 259200, 604800];

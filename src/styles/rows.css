@@ -1,0 +1,13 @@
+/* Shared full-width clickable row inside a column (hashtags, lists). */
+.row-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-7);
+  padding: var(--space-7);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: var(--font-size-base);
+  text-decoration: none;
+}
+.row-link:hover { background: var(--color-bg-hover); text-decoration: none; }

@@ -1,0 +1,20 @@
+.toast-host {
+  position: fixed;
+  left: var(--space-9);
+  bottom: calc(var(--space-9) + var(--size-tab-bar-height));
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  pointer-events: none;
+}
+.toast {
+  max-width: min(var(--size-dialog-width), calc(100vw - var(--space-9) * 2));
+  padding: var(--space-6) var(--space-8);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-menu);
+  color: var(--color-text-on-menu);
+  font-size: var(--font-size-md);
+  box-shadow: var(--shadow-menu);
+}
+.toast--error { background: var(--color-danger); color: var(--color-text-on-accent); }

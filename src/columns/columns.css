@@ -1,0 +1,3 @@
+/* Placement helpers for column content. */
+.inline-form { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+.inline-form > .text-input { flex: 1; }

@@ -1,0 +1,136 @@
+/*
+ * Design tokens. Every colour, font size, font weight, spacing, radius,
+ * shadow and breakpoint used by components comes from here (breakpoints: media.css).
+ * Values are tuned to look like the Mastodon 4 dark web interface; they are
+ * written from scratch, not copied from Mastodon's stylesheets.
+ */
+
+:root {
+  /* Breakpoint values, mirrored for JavaScript (matchMedia). Keep in sync. */
+  --bp-tablet-min: 890px;
+  --bp-desktop-min: 1175px;
+
+  /* ---- Colours: surfaces ---- */
+  --color-bg-page: #191b22;
+  --color-bg-column: #282c37;
+  --color-bg-column-header: #313543;
+  --color-bg-raised: #313543;
+  --color-bg-input: #191b22;
+  --color-bg-hover: #2f3341;
+  --color-bg-menu: #d9e1e8;
+  --color-bg-menu-hover: #6364ff;
+  --color-bg-overlay: rgba(0, 0, 0, 0.75);
+  --color-bg-media-overlay: rgba(0, 0, 0, 0.5);
+  --color-bg-bar-track: #393f4f;
+  --color-bg-bar-fill: #6364ff;
+  --color-bg-bar-fill-muted: #606984;
+  --color-bg-unread: rgba(99, 100, 255, 0.08);
+  --color-bg-cw: #393f4f;
+
+  /* ---- Colours: lines ---- */
+  --color-border: #393f4f;
+  --color-border-strong: #606984;
+  --color-border-focus: #8c8dff;
+
+  /* ---- Colours: text ---- */
+  --color-text: #ffffff;
+  --color-text-secondary: #9baec8;
+  --color-text-muted: #606984;
+  --color-text-on-accent: #ffffff;
+  --color-text-on-menu: #121a24;
+  --color-text-on-menu-muted: #364861;
+  --color-link: #8c8dff;
+
+  /* ---- Colours: semantic ---- */
+  --color-accent: #6364ff;
+  --color-accent-hover: #563acc;
+  --color-accent-soft: rgba(99, 100, 255, 0.15);
+  --color-danger: #df405a;
+  --color-danger-hover: #c22e48;
+  --color-success: #79bd9a;
+  --color-warning: #ca8f04;
+  --color-favourite: #ca8f04;
+  --color-boost: #8c8dff;
+  --color-bookmark: #ff5050;
+  --color-unread-dot: #6364ff;
+
+  /* ---- Typography ---- */
+  --font-family: 'Roboto', system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  --font-family-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --font-size-xs: 12px;
+  --font-size-sm: 13px;
+  --font-size-md: 14px;
+  --font-size-base: 15px;
+  --font-size-lg: 16px;
+  --font-size-xl: 19px;
+  --font-size-xxl: 22px;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+  --line-height-tight: 1.2;
+  --line-height-base: 1.4;
+  --line-height-loose: 1.6;
+
+  /* ---- Spacing ---- */
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 6px;
+  --space-4: 8px;
+  --space-5: 10px;
+  --space-6: 12px;
+  --space-7: 15px;
+  --space-8: 16px;
+  --space-9: 20px;
+  --space-10: 30px;
+
+  /* ---- Sizes ---- */
+  --size-icon-sm: 16px;
+  --size-icon-md: 20px;
+  --size-icon-lg: 24px;
+  --size-avatar-xs: 24px;
+  --size-avatar-sm: 36px;
+  --size-avatar-md: 46px;
+  --size-avatar-lg: 90px;
+  --size-button-height: 36px;
+  --size-button-height-sm: 28px;
+  --size-input-height: 40px;
+  --size-icon-button: 28px;
+  --size-header-height: 54px;
+  --size-tab-bar-height: 56px;
+  --size-column-width: 350px;
+  --size-single-column-max: 600px;
+  --size-side-panel: 285px;
+  --size-dialog-width: 480px;
+  --size-dialog-width-wide: 600px;
+  --size-media-height: 280px;
+  --size-header-image-height: 160px;
+  --size-menu-min-width: 180px;
+  --size-poll-bar-height: 6px;
+  --size-card-thumb: 120px;
+  --size-badge: 8px;
+
+  /* ---- Radius ---- */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 9999px;
+  --radius-avatar: 4px;
+
+  /* ---- Borders ---- */
+  --border-width-thick: 2px;
+
+  /* ---- Shadows ---- */
+  --shadow-menu: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --shadow-dialog: 0 8px 40px rgba(0, 0, 0, 0.6);
+  --shadow-fab: 0 2px 8px rgba(0, 0, 0, 0.5);
+  --shadow-focus: 0 0 0 2px var(--color-border-focus);
+
+  /* ---- Motion / layering ---- */
+  --duration-fast: 0.12s;
+  --duration-spin: 0.8s;
+  --z-header: 10;
+  --z-tab-bar: 20;
+  --z-menu: 100;
+  --z-dialog: 200;
+  --z-toast: 300;
+}

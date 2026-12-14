@@ -1,0 +1,142 @@
+import { IconButton } from './Button.jsx';
+import { DropdownMenu } from './DropdownMenu.jsx';
+import { confirmDialog, openModal } from './Dialog.jsx';
+import { obfuscatedCount, shortNumber } from '../lib/format.js';
+import { t } from '../lib/i18n.js';
+import { navigate, statusPath } from '../lib/router.js';
+import { useStore } from '../lib/store.js';
+import { sessionStore } from '../store/session.js';
+import { toggleStatus, deleteStatus, accountAction } from '../store/actions.js';
+import { startReply, startMention, startFromSource } from '../store/compose.js';
+import { api } from '../store/session.js';
+import { toast } from './Toast.jsx';
+import { ReportDialog } from '../app/ReportDialog.jsx';
+import { EditHistoryDialog } from '../app/EditHistoryDialog.jsx';
+import './ActionBar.css';
+
+function run(promise) {
+  promise.catch((e) => toast(e.message || t('error.generic'), 'error'));
+}
+
+/**
+ * Reply / boost / favourite / bookmark / more buttons under a post.
+ * variant: timeline | detail (larger, spread out)
+ */
+export function ActionBar({ status, variant = 'timeline' }) {
+  const me = useStore(sessionStore, (s) => s.me);
+  const isOwn = me && status.account.id === me.id;
+  const canBoost = status.visibility === 'public' || status.visibility === 'unlisted' || (isOwn && status.visibility === 'private');
+  const remote = status.url && !status.url.startsWith(sessionStore.get().client.origin);
+  const size = variant === 'detail' ? 'lg' : 'md';
+  const showCounts = variant !== 'detail';
+
+  const boostLabel = !canBoost
+    ? (status.visibility === 'direct' ? t('status.cannotBoostDirect') : t('status.cannotBoostPrivate'))
+    : status.reblogged ? t('status.unboost') : (isOwn && status.visibility === 'private' ? t('status.boostPrivate') : t('status.boost'));
+
+  const copyLink = () => {
+    navigator.clipboard?.writeText(status.url || status.uri).then(() => toast(t('status.linkCopied')));
+  };
+
+  const doDelete = async (redraft) => {
+    const ok = await confirmDialog({
+      title: redraft ? t('status.redraftConfirmTitle') : t('status.deleteConfirmTitle'),
+      message: redraft ? t('status.redraftConfirm') : t('status.deleteConfirm'),
+      confirmLabel: redraft ? t('status.redraft') : t('status.delete'),
+    });
+    if (!ok) return;
+    run(deleteStatus(status.id).then((source) => {
+      if (redraft) startFromSource({ ...status, media_attachments: source.media_attachments || status.media_attachments }, source);
+    }));
+  };
+
+  const doEdit = () => run(
+    api().get(`/api/v1/statuses/${status.id}/source`).then((source) => startFromSource(status, source, { edit: true })),
+  );
+
+  const confirmAccount = async (action, titleKey, messageKey) => {
+    const ok = await confirmDialog({
+      title: t(titleKey, { name: status.account.acct }),
+      message: t(messageKey, { name: status.account.acct }),
+      confirmLabel: t(titleKey, { name: '' }).trim(),
+    });
+    if (ok) run(accountAction(status.account.id, action).then(() => toast(t('status.done'))));
+  };
+
+  const items = [
+    variant !== 'detail' && { label: t('status.open'), icon: 'external', onClick: () => navigate(statusPath(status)) },
+    { label: t('status.copyLink'), icon: 'copy', onClick: copyLink },
+    remote && { label: t('status.openOriginal'), icon: 'external', href: status.url, external: true },
+    navigator.share && { label: t('status.share'), icon: 'link', onClick: () => navigator.share({ url: status.url }).catch(() => {}) },
+    status.edited_at && { label: t('status.editHistory'), icon: 'edit', onClick: () => openModal((close) => <EditHistoryDialog status={status} onClose={close} />) },
+    null,
+    ...(isOwn
+      ? [
+          (status.visibility === 'public' || status.visibility === 'unlisted' || status.visibility === 'private') && {
+            label: status.pinned ? t('status.unpin') : t('status.pin'), icon: 'pin', onClick: () => run(toggleStatus(status.id, 'pin')),
+          },
+          { label: status.muted ? t('status.unmuteConversation') : t('status.muteConversation'), icon: 'mute', onClick: () => run(toggleStatus(status.id, 'mute')) },
+          null,
+          { label: t('status.edit'), icon: 'edit', onClick: doEdit },
+          { label: t('status.redraft'), icon: 'refresh', onClick: () => doDelete(true), danger: true },
+          { label: t('status.delete'), icon: 'delete', onClick: () => doDelete(false), danger: true },
+        ]
+      : [
+          { label: t('status.mention', { name: status.account.acct }), icon: 'mail', onClick: () => startMention(status.account) },
+          { label: t('status.direct', { name: status.account.acct }), icon: 'mail', onClick: () => startMention(status.account, true) },
+          null,
+          { label: t('status.muteAccount', { name: status.account.acct }), icon: 'mute', onClick: () => confirmAccount('mute', 'account.muteTitle', 'account.muteConfirm') },
+          { label: t('status.blockAccount', { name: status.account.acct }), icon: 'block', danger: true, onClick: () => confirmAccount('block', 'account.blockTitle', 'account.blockConfirm') },
+          { label: t('status.report', { name: status.account.acct }), icon: 'flag', danger: true, onClick: () => openModal((close) => <ReportDialog account={status.account} status={status} onClose={close} />) },
+        ]),
+  ];
+
+  return (
+    <div class={`action-bar action-bar--${variant}`}>
+      <IconButton
+        icon={status.in_reply_to_id ? 'reply_all' : 'reply'}
+        label={t('status.reply')}
+        size={size}
+        counter={showCounts ? obfuscatedCount(status.replies_count) : undefined}
+        onClick={() => startReply(status)}
+      />
+      <IconButton
+        icon="boost"
+        label={boostLabel}
+        tone="boost"
+        size={size}
+        active={status.reblogged}
+        filledWhenActive={false}
+        disabled={!canBoost}
+        aria-pressed={!!status.reblogged}
+        counter={showCounts && status.reblogs_count ? shortNumber(status.reblogs_count) : undefined}
+        onClick={() => run(toggleStatus(status.id, 'reblog', !status.reblogged ? { visibility: 'public' } : undefined))}
+      />
+      <IconButton
+        icon="star"
+        label={status.favourited ? t('status.unfavourite') : t('status.favourite')}
+        tone="favourite"
+        size={size}
+        active={status.favourited}
+        aria-pressed={!!status.favourited}
+        counter={showCounts && status.favourites_count ? shortNumber(status.favourites_count) : undefined}
+        onClick={() => run(toggleStatus(status.id, 'favourite'))}
+      />
+      <IconButton
+        icon="bookmark"
+        label={status.bookmarked ? t('status.unbookmark') : t('status.bookmark')}
+        tone="bookmark"
+        size={size}
+        active={status.bookmarked}
+        aria-pressed={!!status.bookmarked}
+        onClick={() => run(toggleStatus(status.id, 'bookmark'))}
+      />
+      <DropdownMenu
+        items={items}
+        trigger={({ toggle, open }) => (
+          <IconButton icon="more" label={t('status.more')} size={size} active={open} aria-haspopup="menu" aria-expanded={open} onClick={toggle} />
+        )}
+      />
+    </div>
+  );
+}

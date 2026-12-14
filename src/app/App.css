@@ -1,0 +1,97 @@
+@import '../styles/media.css';
+
+.app-loading { display: flex; align-items: center; justify-content: center; height: 100%; }
+
+/* ---- Single-column layout ---- */
+.layout-single {
+  display: flex;
+  justify-content: center;
+  height: 100%;
+}
+.layout-single__main {
+  flex: 1;
+  min-width: 0;
+  max-width: var(--size-single-column-max);
+  height: 100%;
+}
+.layout-single__side {
+  flex: none;
+  width: var(--size-side-panel);
+  height: 100%;
+  overflow-y: auto;
+}
+.layout-single__side--end { padding: 0 var(--space-5); }
+
+@media (--bp-mobile) {
+  .layout-single__main { max-width: none; padding-bottom: var(--size-tab-bar-height); }
+}
+
+.layout-single__fab {
+  position: fixed;
+  right: var(--space-9);
+  bottom: var(--space-9);
+  z-index: var(--z-tab-bar);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--size-tab-bar-height) - var(--space-2));
+  height: calc(var(--size-tab-bar-height) - var(--space-2));
+  border-radius: var(--radius-lg);
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+  box-shadow: var(--shadow-fab);
+}
+.layout-single__fab:hover { background: var(--color-accent-hover); text-decoration: none; }
+.layout-single--mobile .layout-single__fab { bottom: calc(var(--size-tab-bar-height) + var(--space-7)); }
+
+/* ---- Bottom tab bar (mobile) ---- */
+.tab-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-tab-bar);
+  display: flex;
+  height: calc(var(--size-tab-bar-height) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg-column-header);
+}
+.tab-bar__item {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-secondary);
+}
+.tab-bar__item:hover { color: var(--color-text); }
+.tab-bar__item.is-active { color: var(--color-link); }
+.tab-bar__icon { position: relative; display: inline-flex; }
+.tab-bar__badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--size-badge);
+  height: var(--size-badge);
+  border-radius: var(--radius-pill);
+  background: var(--color-unread-dot);
+}
+
+/* ---- Advanced (multi-column) layout ---- */
+.layout-advanced {
+  display: flex;
+  gap: var(--space-5);
+  height: 100%;
+  padding: var(--space-5);
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.layout-advanced__drawer,
+.layout-advanced__column {
+  flex: none;
+  width: var(--size-column-width);
+  height: 100%;
+  min-height: 0;
+}
+.layout-advanced__column { border-radius: var(--radius-sm); overflow: hidden; }
+.layout-advanced__drawer { overflow: hidden; }

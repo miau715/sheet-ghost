@@ -1,0 +1,88 @@
+// A post with its thread (ancestors above, replies below).
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { Column, ColumnEmpty } from '../components/Column.jsx';
+import { Loading } from '../components/LoadMore.jsx';
+import { StatusCard } from '../components/StatusCard.jsx';
+import { api, streaming } from '../store/session.js';
+import { putStatus, statuses } from '../store/entities.js';
+import { t } from '../lib/i18n.js';
+
+/** Order replies depth-first so conversations read top to bottom. */
+export function orderDescendants(rootId, list) {
+  const children = new Map();
+  list.forEach((s) => {
+    const arr = children.get(s.in_reply_to_id) || [];
+    arr.push(s);
+    children.set(s.in_reply_to_id, arr);
+  });
+  const out = [];
+  const walk = (id, depth) => {
+    (children.get(id) || []).forEach((s) => {
+      out.push(s.id);
+      if (depth < 100) walk(s.id, depth + 1);
+    });
+  };
+  walk(rootId, 0);
+  // Anything not reachable (missing parents) goes at the end in API order.
+  list.forEach((s) => { if (!out.includes(s.id)) out.push(s.id); });
+  return out;
+}
+
+export function StatusColumn({ column, frame }) {
+  const { statusId } = column.params;
+  const [state, setState] = useState({ loading: true, ancestors: [], descendants: [], error: null });
+  const mainRef = useRef(null);
+
+  const load = async () => {
+    try {
+      const [status, context] = await Promise.all([
+        api().get(`/api/v1/statuses/${statusId}`),
+        api().get(`/api/v1/statuses/${statusId}/context`),
+      ]);
+      putStatus(status);
+      context.ancestors.forEach(putStatus);
+      context.descendants.forEach(putStatus);
+      setState({
+        loading: false,
+        ancestors: context.ancestors.map((s) => s.id),
+        descendants: orderDescendants(statusId, context.descendants),
+        error: null,
+      });
+    } catch (e) {
+      setState({ loading: false, ancestors: [], descendants: [], error: e });
+    }
+  };
+
+  useEffect(() => {
+    setState({ loading: true, ancestors: [], descendants: [], error: null });
+    load();
+  }, [statusId]);
+
+  // Refresh replies when someone replies in this thread (arrives through the home stream).
+  useEffect(() => streaming()?.subscribe('user', {}, (event, payload) => {
+    if (event === 'update' && payload?.in_reply_to_id && (payload.in_reply_to_id === statusId || state.descendants.includes(payload.in_reply_to_id))) load();
+  }), [statusId, state.descendants.join(',')]);
+
+  useEffect(() => {
+    if (!state.loading && mainRef.current && state.ancestors.length) {
+      mainRef.current.scrollIntoView({ block: 'start' });
+    }
+  }, [state.loading]);
+
+  const exists = statuses.get(statusId);
+  return (
+    <Column {...frame} icon="chat" title={t('column.thread')}>
+      {state.loading && <Loading />}
+      {state.error && <ColumnEmpty>{state.error.status === 404 ? t('status.notFound') : t('error.loadFailed')}</ColumnEmpty>}
+      {!state.loading && !state.error && exists && (
+        <div class="thread">
+          {state.ancestors.map((id) => <StatusCard key={id} id={id} context="thread" />)}
+          <div ref={mainRef} class="thread__main">
+            <StatusCard id={statusId} variant="detail" context="thread" />
+          </div>
+          {state.descendants.map((id) => <StatusCard key={id} id={id} context="thread" />)}
+        </div>
+      )}
+    </Column>
+  );
+}

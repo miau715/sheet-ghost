@@ -1,0 +1,84 @@
+// State of the compose form (shared by the side panel, the advanced-mode drawer and the mobile page).
+import { createStore } from '../lib/store.js';
+import { sessionStore } from './session.js';
+import { htmlToText } from '../lib/html.js';
+import { navigate } from '../lib/router.js';
+
+function defaults() {
+  const prefs = sessionStore.get().preferences || {};
+  return {
+    text: '',
+    spoilerOn: false,
+    spoiler: '',
+    visibility: prefs['posting:default:visibility'] || 'public',
+    sensitive: !!prefs['posting:default:sensitive'],
+    language: prefs['posting:default:language'] || '',
+    media: [], // { id, url, preview_url, description, type, uploading }
+    poll: null, // { options: ['', ''], expires_in: 86400, multiple: false }
+    inReplyTo: null, // status object
+    editId: null,
+    focusSeq: 0, // bump to ask the form to focus itself
+  };
+}
+
+export const composeStore = createStore(defaults());
+
+/** How many compose forms are currently on screen (side panel / drawer). */
+export const composeVisible = createStore(0);
+
+export function resetCompose() {
+  composeStore.set(defaults());
+}
+
+function openCompose(patch) {
+  composeStore.set((s) => ({ ...defaults(), ...patch, focusSeq: s.focusSeq + 1 }));
+  if (composeVisible.get() === 0) navigate('/publish');
+}
+
+const VIS_ORDER = ['direct', 'private', 'unlisted', 'public'];
+const narrower = (a, b) => (VIS_ORDER.indexOf(a) < VIS_ORDER.indexOf(b) ? a : b);
+
+export function startReply(status) {
+  const me = sessionStore.get().me;
+  const handles = [status.account, ...(status.mentions || [])]
+    .filter((a) => a && a.id !== me?.id)
+    .map((a) => `@${a.acct}`);
+  const unique = [...new Set(handles)];
+  const base = defaults();
+  openCompose({
+    inReplyTo: status,
+    text: unique.length ? `${unique.join(' ')} ` : '',
+    visibility: narrower(status.visibility, base.visibility),
+    spoilerOn: !!status.spoiler_text,
+    spoiler: status.spoiler_text || '',
+    language: status.language || base.language,
+  });
+}
+
+export function startMention(account, direct = false) {
+  openCompose({ text: `@${account.acct} `, ...(direct ? { visibility: 'direct' } : {}) });
+}
+
+/** Fill the form from a deleted post (delete & redraft) or an existing one (edit). */
+export function startFromSource(status, source, { edit = false } = {}) {
+  const text = source?.text ?? htmlToText(status.content);
+  openCompose({
+    text,
+    spoilerOn: !!(source?.spoiler_text ?? status.spoiler_text),
+    spoiler: source?.spoiler_text ?? status.spoiler_text ?? '',
+    visibility: status.visibility,
+    sensitive: status.sensitive,
+    language: status.language || '',
+    media: (status.media_attachments || []).map((m) => ({ ...m })),
+    poll: status.poll
+      ? { options: status.poll.options.map((o) => o.title), expires_in: 86400, multiple: status.poll.multiple }
+      : null,
+    inReplyTo: null,
+    editId: edit ? status.id : null,
+  });
+}
+
+export function prefillHashtag(tag) {
+  const s = composeStore.get();
+  if (!s.text) composeStore.set({ ...s, text: ` #${tag}` });
+}

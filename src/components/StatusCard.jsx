@@ -1,0 +1,183 @@
+import { useMemo, useState } from 'preact/hooks';
+import { Avatar } from './Avatar.jsx';
+import { DisplayName } from './DisplayName.jsx';
+import { Icon } from './Icon.jsx';
+import { ActionBar } from './ActionBar.jsx';
+import { ContentWarning } from './ContentWarning.jsx';
+import { MediaGallery } from './MediaGallery.jsx';
+import { Poll } from './Poll.jsx';
+import { PreviewCard } from './PreviewCard.jsx';
+import { renderContent, emojifyText } from '../lib/html.js';
+import { relativeTime, fullDate, shortNumber } from '../lib/format.js';
+import { t, locale } from '../lib/i18n.js';
+import { navigate, statusPath, accountPath } from '../lib/router.js';
+import { useStore } from '../lib/store.js';
+import { useStatus } from '../store/entities.js';
+import { sessionStore } from '../store/session.js';
+import { translateStatus } from '../store/actions.js';
+import './StatusCard.css';
+
+const VIS_ICON = { public: 'public', unlisted: 'unlisted', private: 'lock', direct: 'mail' };
+
+/** Which server-side filter (if any) applies to a status in this context. */
+function matchFilter(status, context) {
+  const results = status.filtered || [];
+  const hits = results.filter((r) => !context || (r.filter.context || []).includes(context));
+  if (!hits.length) return null;
+  const hide = hits.find((r) => r.filter.filter_action === 'hide');
+  return hide ? { action: 'hide' } : { action: 'warn', title: hits.map((r) => r.filter.title).join(', ') };
+}
+
+/**
+ * A post. Reads the status from the shared cache so interactions in other columns stay in sync.
+ *   id        status id (may be a boost wrapper)
+ *   variant   timeline | detail | muted (inside notifications) | ancestor
+ *   context   filter context: home | notifications | public | thread | account
+ *   prepend   extra line above the post (notifications use this)
+ */
+export function StatusCard({ id, variant = 'timeline', context, prepend, unread = false }) {
+  const wrapper = useStatus(id);
+  const inner = useStatus(wrapper?.reblog?.id);
+  const prefs = useStore(sessionStore, (s) => s.preferences);
+  const status = wrapper?.reblog ? inner || wrapper.reblog : wrapper;
+
+  const [expanded, setExpanded] = useState(() => !!prefs['reading:expand:spoilers']);
+  const [showFiltered, setShowFiltered] = useState(false);
+  const [showTranslation, setShowTranslation] = useState(false);
+  const [translating, setTranslating] = useState(false);
+
+  const contentHtml = useMemo(() => status && renderContent(status.content, status), [status?.content, status?.emojis]);
+  const spoilerHtml = useMemo(() => status && emojifyText(status.spoiler_text, status.emojis), [status?.spoiler_text]);
+
+  if (!wrapper || !status) return null;
+
+  const filter = matchFilter(status, context);
+  if (filter?.action === 'hide') return null;
+  if (filter?.action === 'warn' && !showFiltered) {
+    return (
+      <article class="status status--filtered">
+        <span>{t('status.filtered', { title: filter.title })}</span>
+        <button type="button" class="status__inline-button" onClick={() => setShowFiltered(true)}>{t('status.showAnyway')}</button>
+      </article>
+    );
+  }
+
+  const isDetail = variant === 'detail';
+  const mediaPref = prefs['reading:expand:media'];
+  const mediaVisible = mediaPref === 'show_all' ? true : mediaPref === 'hide_all' ? false : !status.sensitive;
+  const translation = showTranslation && status.translation;
+  const instanceTranslation = sessionStore.get().instance?.configuration?.translation?.enabled;
+  const canTranslate = instanceTranslation && status.language && !locale.startsWith(status.language) && (status.visibility === 'public' || status.visibility === 'unlisted') && status.content;
+
+  const onTranslate = async () => {
+    if (status.translation) { setShowTranslation((v) => !v); return; }
+    setTranslating(true);
+    try { await translateStatus(status.id); setShowTranslation(true); } finally { setTranslating(false); }
+  };
+
+  // Clicking on empty space in a post opens it; links, buttons and media keep their own behaviour.
+  const onClick = (e) => {
+    if (isDetail || e.defaultPrevented) return;
+    if (e.target.closest('a, button, video, audio, input, label, .poll')) return;
+    if (window.getSelection()?.toString()) return;
+    navigate(statusPath(status));
+  };
+  const onContentClick = (e) => {
+    const a = e.target.closest('a[data-internal]');
+    if (a) {
+      e.preventDefault();
+      navigate(a.getAttribute('href').slice(1));
+    }
+  };
+
+  const body = (
+    <>
+      <div
+        class="status__content rich-text"
+        lang={status.language || undefined}
+        onClick={onContentClick}
+        dangerouslySetInnerHTML={{ __html: translation ? renderContent(translation.content, status) : contentHtml }}
+      />
+      {canTranslate && (
+        <div class="status__translate">
+          {translation && <span>{t('status.translatedFrom', { lang: translation.detected_source_language, provider: translation.provider })}</span>}
+          <button type="button" class="status__inline-button" onClick={onTranslate} disabled={translating}>
+            {translating ? t('status.translating') : translation ? t('status.showOriginal') : t('status.translate')}
+          </button>
+        </div>
+      )}
+      {status.poll && <Poll poll={status.poll} statusId={status.id} isOwn={status.account.id === sessionStore.get().me?.id} />}
+    </>
+  );
+
+  return (
+    <article
+      class={`status status--${variant}${unread ? ' is-unread' : ''}`}
+      onClick={onClick}
+      tabIndex={isDetail ? -1 : 0}
+      aria-label={`${status.account.display_name || status.account.username}: ${status.spoiler_text || ''}`}
+      onKeyDown={(e) => { if (e.key === 'Enter' && e.target === e.currentTarget) navigate(statusPath(status)); }}
+    >
+      {prepend}
+      {wrapper.reblog && (
+        <div class="status__prepend">
+          <Icon name="boost" className="status__prepend-icon icon--sm" />
+          <a href={`#${accountPath(wrapper.account)}`} class="status__prepend-link">
+            <bdi dangerouslySetInnerHTML={{ __html: emojifyText(wrapper.account.display_name || wrapper.account.username, wrapper.account.emojis) }} />
+          </a>
+          <span>{t('status.boosted')}</span>
+        </div>
+      )}
+      {!wrapper.reblog && status.pinned && context === 'account' && (
+        <div class="status__prepend">
+          <Icon name="pin" className="status__prepend-icon icon--sm" />
+          <span>{t('status.pinned')}</span>
+        </div>
+      )}
+
+      <header class="status__header">
+        <a class="status__account" href={`#${accountPath(status.account)}`}>
+          <Avatar account={status.account} size={variant === 'muted' ? 'sm' : 'md'} />
+          <DisplayName account={status.account} />
+        </a>
+        {!isDetail && (
+          <a class="status__time" href={`#${statusPath(status)}`} title={fullDate(status.created_at)}>
+            {status.visibility !== 'public' && <Icon name={VIS_ICON[status.visibility]} className="icon--sm" label={t(`visibility.${status.visibility}`)} />}
+            <time datetime={status.created_at}>{relativeTime(status.created_at)}</time>
+            {status.edited_at && <span class="status__edited">*</span>}
+          </a>
+        )}
+      </header>
+
+      {status.spoiler_text ? (
+        <ContentWarning spoilerHtml={spoilerHtml} expanded={expanded} onToggle={() => setExpanded((v) => !v)}>
+          {body}
+        </ContentWarning>
+      ) : body}
+
+      {status.media_attachments?.length > 0 && (
+        <MediaGallery media={status.media_attachments} sensitive={status.sensitive} defaultVisible={mediaVisible || (status.spoiler_text && expanded)} />
+      )}
+      {!status.media_attachments?.length && !status.poll && status.card && (!status.spoiler_text || expanded) && (
+        <PreviewCard card={status.card} large={isDetail} />
+      )}
+
+      {isDetail && (
+        <div class="status__detail-meta">
+          <a href={status.url} target="_blank" rel="noopener noreferrer">
+            <time datetime={status.created_at}>{fullDate(status.created_at)}</time>
+          </a>
+          {status.edited_at && <span>· {t('status.editedAt', { date: fullDate(status.edited_at) })}</span>}
+          <span>· <Icon name={VIS_ICON[status.visibility]} className="icon--sm" label={t(`visibility.${status.visibility}`)} /></span>
+          {status.application?.name && <span>· {status.application.name}</span>}
+          <span class="status__detail-counts">
+            <span><strong>{shortNumber(status.reblogs_count)}</strong> {t('status.boostsCount')}</span>
+            <span><strong>{shortNumber(status.favourites_count)}</strong> {t('status.favouritesCount')}</span>
+          </span>
+        </div>
+      )}
+
+      {variant !== 'muted' && <ActionBar status={status} variant={isDetail ? 'detail' : 'timeline'} />}
+    </article>
+  );
+}

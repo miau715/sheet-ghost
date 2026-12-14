@@ -1,0 +1,207 @@
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { ModalHost } from '../components/Dialog.jsx';
+import { ToastHost } from '../components/Toast.jsx';
+import { Icon } from '../components/Icon.jsx';
+import { Loading } from '../components/LoadMore.jsx';
+import { useStore } from '../lib/store.js';
+import { useRoute, matchRoute, navigate } from '../lib/router.js';
+import { t } from '../lib/i18n.js';
+import { sessionStore, startSession } from '../store/session.js';
+import { layoutStore, addColumn, removeColumn, moveColumn, sameColumn } from '../store/layout.js';
+import { notificationsUnread, watchNotifications } from '../store/notifications.js';
+import { completeLoginIfCallback, loadSession } from '../api/auth.js';
+import { COLUMN_TYPES, ROUTES } from './columns.js';
+import { NavigationPanel } from './NavigationPanel.jsx';
+import { ComposePanel } from './ComposePanel.jsx';
+import { Login } from './Login.jsx';
+import './App.css';
+
+/** Breakpoint values come from the design tokens (tokens.css). */
+function cssPx(name) {
+  return parseInt(getComputedStyle(document.documentElement).getPropertyValue(name), 10);
+}
+
+function useViewport() {
+  const read = () => {
+    const w = window.innerWidth;
+    if (w >= cssPx('--bp-desktop-min')) return 'desktop';
+    if (w >= cssPx('--bp-tablet-min')) return 'tablet';
+    return 'mobile';
+  };
+  const [vp, setVp] = useState(read);
+  useEffect(() => {
+    const on = () => setVp(read());
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
+  return vp;
+}
+
+function routeToColumn(path) {
+  const m = matchRoute(ROUTES, path);
+  if (!m) return { type: 'home', params: {} };
+  const params = { ...(m.route.params || {}), ...m.params };
+  if (m.route.type === 'search') Object.assign(params, { q: m.query.q || '', type: m.query.type || 'all' });
+  return { type: m.route.type, params };
+}
+
+const goBack = () => (history.length > 1 ? history.back() : navigate('/home'));
+
+function RenderColumn({ column, frame }) {
+  const def = COLUMN_TYPES[column.type];
+  if (!def) return null;
+  const Component = def.component;
+  return <Component column={column} frame={frame} />;
+}
+
+function SingleLayout({ path, viewport }) {
+  const column = routeToColumn(path);
+  const def = COLUMN_TYPES[column.type];
+  const frame = { onBack: def?.back ? goBack : undefined };
+  const key = `${column.type}:${JSON.stringify(column.params)}`;
+  return (
+    <div class={`layout-single layout-single--${viewport}`}>
+      {viewport === 'desktop' && (
+        <aside class="layout-single__side layout-single__side--start">
+          <ComposePanel />
+        </aside>
+      )}
+      <main class="layout-single__main">
+        <RenderColumn key={key} column={{ id: null, ...column }} frame={frame} />
+      </main>
+      {viewport !== 'mobile' && (
+        <aside class="layout-single__side layout-single__side--end">
+          <NavigationPanel path={path} />
+        </aside>
+      )}
+      {viewport === 'mobile' && <TabBar path={path} />}
+      {viewport !== 'desktop' && column.type !== 'publish' && (
+        <a class="layout-single__fab" href="#/publish" aria-label={t('compose.title')} title={t('compose.title')}>
+          <Icon name="compose" className="icon--lg" />
+        </a>
+      )}
+    </div>
+  );
+}
+
+function TabBar({ path }) {
+  const unread = useStore(notificationsUnread);
+  const tab = (href, icon, label, active, badge) => (
+    <a class={`tab-bar__item${active ? ' is-active' : ''}`} href={href} aria-current={active ? 'page' : undefined} aria-label={label}>
+      <span class="tab-bar__icon">
+        <Icon name={icon} filled={active} className="icon--lg" />
+        {badge > 0 && <span class="tab-bar__badge" />}
+      </span>
+    </a>
+  );
+  return (
+    <nav class="tab-bar" aria-label={t('nav.label')}>
+      {tab('#/home', 'home', t('column.home'), path === '/home')}
+      {tab('#/explore', 'search', t('column.explore'), path.startsWith('/explore') || path.startsWith('/search'))}
+      {tab('#/notifications', 'notifications', t('column.notifications'), path === '/notifications', unread)}
+      {tab('#/start', 'menu', t('nav.menu'), path === '/start')}
+    </nav>
+  );
+}
+
+function AdvancedLayout({ path }) {
+  const layout = useStore(layoutStore);
+  const routed = routeToColumn(path);
+  const pinnedMatch = layout.columns.find((c) => sameColumn(c, routed));
+  const showRouted = !pinnedMatch && routed.type !== 'home' && routed.type !== 'start';
+  const containerRef = useRef(null);
+
+  // Bring the column for the current route into view.
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const target = pinnedMatch ? el.querySelector(`[data-column-id="${pinnedMatch.id}"]`) : el.querySelector('[data-column-id="routed"]');
+    target?.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+  }, [path]);
+
+  const def = COLUMN_TYPES[routed.type];
+  return (
+    <div class="layout-advanced" ref={containerRef}>
+      <div class="layout-advanced__drawer">
+        <ComposePanel>
+          <NavigationPanel path={path} />
+        </ComposePanel>
+      </div>
+      {layout.columns.map((c, i) => (
+        <div key={c.id} class="layout-advanced__column" data-column-id={c.id}>
+          <RenderColumn
+            column={c}
+            frame={{
+              layout: {
+                pinned: true,
+                onRemove: () => removeColumn(c.id),
+                onMoveLeft: i > 0 ? () => moveColumn(c.id, -1) : undefined,
+                onMoveRight: i < layout.columns.length - 1 ? () => moveColumn(c.id, 1) : undefined,
+              },
+            }}
+          />
+        </div>
+      ))}
+      {showRouted && (
+        <div class="layout-advanced__column" data-column-id="routed">
+          <RenderColumn
+            key={`${routed.type}:${JSON.stringify(routed.params)}`}
+            column={{ id: null, ...routed }}
+            frame={{
+              onBack: def?.back ? goBack : undefined,
+              layout: def?.pinnable ? { pinned: false, onPin: () => addColumn(routed.type, routed.params) } : undefined,
+            }}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function App() {
+  const session = useStore(sessionStore);
+  const path = useRoute();
+  const viewport = useViewport();
+  const mode = useStore(layoutStore, (l) => l.mode);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const fresh = await completeLoginIfCallback();
+        const stored = fresh || loadSession();
+        if (!stored) {
+          sessionStore.set((s) => ({ ...s, status: 'signed-out' }));
+          return;
+        }
+        await startSession(stored);
+      } catch (e) {
+        sessionStore.set((s) => ({ ...s, status: 'signed-out', error: e.status === 401 ? t('login.expired') : e.message }));
+      }
+    })();
+  }, []);
+
+  useEffect(() => {
+    if (session.status === 'ready') return watchNotifications();
+    return undefined;
+  }, [session.status]);
+
+  if (session.status === 'loading') {
+    return <div class="app-loading"><Loading /></div>;
+  }
+  if (session.status !== 'ready') {
+    return (
+      <>
+        <Login error={session.error} />
+        <ToastHost />
+      </>
+    );
+  }
+
+  return (
+    <>
+      {mode === 'advanced' && viewport !== 'mobile' ? <AdvancedLayout path={path} /> : <SingleLayout path={path} viewport={viewport} />}
+      <ModalHost />
+      <ToastHost />
+    </>
+  );
+}

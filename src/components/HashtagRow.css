@@ -1,0 +1,4 @@
+.hashtag-row__text { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.hashtag-row__name { color: var(--color-text); font-size: var(--font-size-base); font-weight: var(--font-weight-bold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hashtag-row__usage { color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+.hashtag-row__sparkline { flex: none; width: calc(var(--size-avatar-md) * 1.5); height: var(--size-icon-lg); color: var(--color-link); }

@@ -1,0 +1,9 @@
+.display-name { display: flex; min-width: 0; line-height: var(--line-height-tight); }
+.display-name--stacked { flex-direction: column; gap: var(--space-1); }
+.display-name--inline { flex-direction: row; align-items: baseline; gap: var(--space-2); }
+.display-name__name,
+.display-name__acct { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.display-name__name { color: var(--color-text); font-weight: var(--font-weight-bold); font-size: var(--font-size-base); }
+.display-name__acct { color: var(--color-text-muted); font-size: var(--font-size-md); }
+.display-name--lg .display-name__name { font-size: var(--font-size-xl); }
+.display-name--lg .display-name__acct { font-size: var(--font-size-md); color: var(--color-text-secondary); }

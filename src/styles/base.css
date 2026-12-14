@@ -1,0 +1,48 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--color-bg-page);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-base);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+#app { height: 100%; }
+
+a { color: var(--color-link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+button, input, textarea, select { font: inherit; color: inherit; }
+
+img { max-width: 100%; }
+
+:focus-visible { outline: var(--border-width-thick) solid var(--color-border-focus); outline-offset: 1px; }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Custom emoji inside text */
+.custom-emoji {
+  width: 1.2em;
+  height: 1.2em;
+  margin: -0.2ex 0.05em 0.2ex;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
+/* Thin scrollbars that match the dark surfaces */
+* { scrollbar-color: var(--color-border-strong) transparent; scrollbar-width: thin; }
