@@ -149,6 +149,7 @@ describe('i18n', () => {
       ...['all', 'mention', 'favourite', 'reblog', 'poll', 'status', 'follow'].map((k) => `notifications.filter.${k}`),
       ...['spam', 'legal', 'violation', 'other'].flatMap((c) => [`report.category.${c}`, `report.category.${c}.hint`]),
       'account.followers', 'account.following', 'notification.accepted', 'notification.rejected',
+      ...['layout', 'appearance', 'backup', 'languages'].map((f) => `login.feature.${f}`),
     ];
     expect(dynamic.filter((k) => !hasMessage(k))).toEqual([]);
   });

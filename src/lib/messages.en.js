@@ -13,6 +13,11 @@ export const messages = {
   'dialog.done': 'Done',
 
   // login
+  'login.tagline': 'A Mastodon web client with the features of the official web app, and a layout and look you can make your own.',
+  'login.feature.layout': 'Single or multi-column layout; choose what the side panels hold and in what order',
+  'login.feature.appearance': 'Theme colour, font, icons, corners and more, or the look of Mastodon 4 or 5 in one click',
+  'login.feature.backup': 'Settings are kept in your browser and can be exported to use in another browser',
+  'login.feature.languages': 'Available in Traditional Chinese, English and Japanese',
   'login.lead': 'Sign in with your Mastodon account. Enter your server, then authorize this app on the server’s page.',
   'login.server': 'Server',
   'login.serverHint': 'For example mastodon.social, or your full handle @you@example.com',

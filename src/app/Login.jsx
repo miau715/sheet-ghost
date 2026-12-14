@@ -6,6 +6,8 @@ import { beginLogin } from '../api/auth.js';
 import { t } from '../lib/i18n.js';
 import './Login.css';
 
+const FEATURES = ['layout', 'appearance', 'backup', 'languages'];
+
 export function Login({ error }) {
   const [server, setServer] = useState(() => localStorage.getItem('sg.lastServer') || '');
   const [busy, setBusy] = useState(false);
@@ -28,6 +30,12 @@ export function Login({ error }) {
     <main class="login">
       <form class="login__card" onSubmit={submit}>
         <h1 class="login__title">Sheet Ghost</h1>
+        <div class="login__about">
+          <p class="login__tagline">{t('login.tagline')}</p>
+          <ul class="login__features">
+            {FEATURES.map((f) => <li key={f}>{t(`login.feature.${f}`)}</li>)}
+          </ul>
+        </div>
         <p class="login__lead">{t('login.lead')}</p>
         <Field label={t('login.server')} hint={t('login.serverHint')} id="login-server">
           <TextInput
