@@ -53,7 +53,7 @@ than once. A panel may have a bottom area (a `bottomArea` marker in the list): t
 after it sit at the bottom of the panel. Each panel is edited in its own dialog, where blocks
 are put in order by dragging (or with the arrow keys on the drag handle).
 `src/app/SidePanel.jsx` draws them. Where only one panel fits (tablet width), the one
-with the compose block is shown. If no panel on screen leads to *外觀與排版*, a link to it is
+with the compose block is shown, with the other panel's blocks below its own. If no panel on screen leads to *外觀與排版*, a link to it is
 added. The mobile menu page is a fixed list.
 
 ### Appearance

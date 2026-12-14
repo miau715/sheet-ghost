@@ -80,6 +80,22 @@ export function chooseSinglePanel({ left, right }) {
   return null;
 }
 export const panelHasCompose = hasCompose;
+
+/**
+ * One panel holding two: `first`, then what `second` adds below it (after a separator).
+ * The bottom areas are joined. A block of `second` that `first` already has is left out
+ * (separators excepted), so a link both panels share shows once.
+ */
+export function mergePanels(first, second) {
+  const a = splitBottom(first);
+  const b = splitBottom(second);
+  const have = new Set(first.map((x) => x.type));
+  const extra = (list) => list.filter((x) => x.type === 'separator' || !have.has(x.type));
+  const top = [...a.top, { id: 'merge-sep', type: 'separator' }, ...extra(b.top)];
+  if (!a.bottom && !b.bottom) return top;
+  const bottom = [...(a.bottom || []), ...extra(b.bottom || [])];
+  return [...top, { id: 'merge-bottom', type: BOTTOM_AREA }, ...bottom];
+}
 export const panelIsEmpty = isEmpty;
 
 /** Version 2 had no bottom area; the footer links at the end of a panel were pushed down anyway. */

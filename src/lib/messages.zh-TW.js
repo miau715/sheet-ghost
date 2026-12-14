@@ -135,7 +135,7 @@ export const messages = {
   'layout.panel.right': '右欄',
   'layout.panel.drawer': '抽屜欄（最左邊一欄）',
   'layout.panels': '側欄',
-  'layout.panelsHint': '視窗寬度只放得下一側時，會顯示有「發文」項目的那一欄；兩欄都沒有時顯示右欄。空的一欄不會顯示。',
+  'layout.panelsHint': '視窗寬度只放得下一側時，會顯示有「發文」項目的那一欄（兩欄都沒有時顯示右欄），另一欄的內容接在它下面，兩欄都有的項目只出現一次。空的一欄不會顯示。',
   'layout.panel.edit.left': '設定左欄',
   'layout.panel.edit.right': '設定右欄',
   'layout.panel.edit.drawer': '設定抽屜欄',

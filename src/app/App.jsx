@@ -10,7 +10,7 @@ import { viewportKind } from '../lib/viewport.js';
 import { t, setWording } from '../lib/i18n.js';
 import { sessionStore, startSession } from '../store/session.js';
 import { appearanceStore } from '../store/appearance.js';
-import { layoutStore, addColumn, removeColumn, moveColumn, sameColumn, setColumnWidth, COLUMN_WIDTH_MIN, COLUMN_WIDTH_MAX, chooseSinglePanel, panelHasCompose, panelIsEmpty } from '../store/layout.js';
+import { layoutStore, addColumn, removeColumn, moveColumn, sameColumn, setColumnWidth, COLUMN_WIDTH_MIN, COLUMN_WIDTH_MAX, chooseSinglePanel, mergePanels, panelHasCompose, panelIsEmpty } from '../store/layout.js';
 import { ColumnResizeHandle } from '../components/ColumnResizeHandle.jsx';
 import { notificationsUnread, watchNotifications } from '../store/notifications.js';
 import { completeLoginIfCallback, loadSession } from '../api/auth.js';
@@ -52,7 +52,8 @@ const LAYOUT_LINK = [{ id: 'auto-sep', type: 'separator' }, { id: 'auto-layout',
 
 /**
  * Which side panels to draw and with what. Desktop: every panel that has something in it.
- * Tablet: only one fits (see chooseSinglePanel). Mobile: none (the menu is a page there).
+ * Tablet: only one fits (see chooseSinglePanel); the other panel's blocks go below its own.
+ * Mobile: none (the menu is a page there).
  * If none of the panels drawn leads to the appearance & layout dialog, a link to it is added,
  * so the settings can never be lost by emptying the panels.
  */
@@ -64,6 +65,10 @@ function placePanels({ left, right }, viewport) {
     show = { left: one === 'left', right: one === 'right' };
   }
   const out = { left: show.left ? left : null, right: show.right ? right : null };
+  if (viewport === 'tablet') {
+    if (show.left) out.left = mergePanels(left, right);
+    if (show.right) out.right = mergePanels(right, left);
+  }
   if (viewport !== 'mobile' && !opensLayoutDialog([...(out.left || []), ...(out.right || [])])) {
     if (out.right) out.right = [...out.right, ...LAYOUT_LINK];
     else if (out.left) out.left = [...out.left, ...LAYOUT_LINK];

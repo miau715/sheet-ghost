@@ -111,6 +111,16 @@ describe('side panels', () => {
     expect(chooseSinglePanel({ left: blocks('search'), right: blocks('bottomArea', 'separator') })).toBe('left');
   });
 
+  it('puts one panel below the other when only one fits', async () => {
+    const { mergePanels } = await import('../src/store/layout.js');
+    const types = (list) => list.map((b) => b.type);
+    const left = blocks('search', 'compose', 'bottomArea', 'footer');
+    const right = blocks('server', 'home', 'search', 'separator', 'logout');
+    expect(types(mergePanels(left, right))).toEqual(['search', 'compose', 'separator', 'server', 'home', 'separator', 'logout', 'bottomArea', 'footer']);
+    expect(types(mergePanels(blocks('home'), blocks('explore', 'bottomArea', 'footer')))).toEqual(['home', 'separator', 'explore', 'bottomArea', 'footer']);
+    expect(types(mergePanels(blocks('home'), []))).toEqual(['home', 'separator']); // tidied when drawn
+  });
+
   it('edits a panel', async () => {
     const { layoutStore, panelPreset, addPanelBlock, movePanelBlockTo, removePanelBlock } = await import('../src/store/layout.js');
     const types = (p) => layoutStore.get().panels[p].map((b) => b.type);
