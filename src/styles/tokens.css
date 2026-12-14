@@ -107,6 +107,7 @@
   --size-header-height: 54px;
   --size-tab-bar-height: 56px;
   --size-column-width: 350px;
+  --size-column-width-wide: 400px; /* multi-column layout with the left sidebar (Mastodon 5) */
   --size-single-column-max: 600px;
   --size-side-panel: 285px;
   --size-dialog-width: 480px;

@@ -126,7 +126,7 @@ function AdvancedLayout({ path }) {
 
   const def = COLUMN_TYPES[routed.type];
   return (
-    <div class="layout-advanced" ref={containerRef}>
+    <div class={`layout-advanced${nav === 'sidebar' ? ' layout-advanced--sidebar' : ''}`} ref={containerRef}>
       <div class="layout-advanced__drawer">
         {nav === 'sidebar' ? (
           <NavigationSidebar path={path} />

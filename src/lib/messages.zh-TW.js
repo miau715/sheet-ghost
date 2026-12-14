@@ -100,7 +100,7 @@ export const messages = {
   'appearance.shape': '圓角',
   'appearance.shape.compact': '小',
   'appearance.shape.rounded': '大',
-  'appearance.nav': '單欄模式的導覽',
+  'appearance.nav': '導覽與欄位排列',
   'appearance.nav.split': '左側發文、右側導覽',
   'appearance.nav.sidebar': '左側導覽列',
   'appearance.card': '嘟文排版',
