@@ -8,7 +8,7 @@
   max-height: var(--size-media-height);
   min-height: calc(var(--size-media-height) / 2);
   overflow: hidden;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-surface);
   background: var(--color-bg-page);
 }
 .media-gallery--count-2 { grid-template-columns: 1fr 1fr; }
@@ -37,7 +37,7 @@
   left: var(--space-2);
   bottom: var(--space-2);
   padding: 0 var(--space-2);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control);
   background: var(--color-bg-media-overlay);
   color: var(--color-text);
   font-size: var(--font-size-xs);

@@ -11,7 +11,7 @@
 .toast {
   max-width: min(var(--size-dialog-width), calc(100vw - var(--space-9) * 2));
   padding: var(--space-6) var(--space-8);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-surface);
   background: var(--color-bg-menu);
   color: var(--color-text-on-menu);
   font-size: var(--font-size-md);

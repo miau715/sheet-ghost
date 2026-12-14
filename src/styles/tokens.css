@@ -113,11 +113,14 @@
   --size-emoji-picker-height: 280px;
 
   /* ---- Radius ---- */
+  /* Scale */
   --radius-sm: 4px;
   --radius-md: 8px;
-  --radius-lg: 12px;
   --radius-pill: 9999px;
-  --radius-avatar: 4px;
+  /* Roles: components use these, never the scale directly. */
+  --radius-control: var(--radius-sm);  /* buttons, inputs, checkboxes, small chips and labels */
+  --radius-surface: var(--radius-md);  /* boxes: cards, media, menus, dialogs, toasts, columns */
+  --radius-avatar: var(--radius-sm);
 
   /* ---- Borders ---- */
   --border-width-thick: 2px;

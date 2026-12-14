@@ -3,7 +3,7 @@
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-surface);
   color: var(--color-text-secondary);
   text-decoration: none;
 }

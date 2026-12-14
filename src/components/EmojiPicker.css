@@ -23,7 +23,7 @@
   height: var(--size-emoji-picker-item);
   padding: var(--space-2);
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control);
   background: none;
   cursor: pointer;
 }

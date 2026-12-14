@@ -6,7 +6,7 @@
   min-height: var(--size-button-height);
   padding: 0 var(--space-8);
   border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control);
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-tight);
@@ -42,7 +42,7 @@
   height: var(--size-icon-button);
   padding: 0 var(--space-2);
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);

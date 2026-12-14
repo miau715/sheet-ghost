@@ -28,6 +28,6 @@
   right: var(--space-6);
   bottom: 0;
   height: var(--border-width-thick);
-  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  border-radius: var(--radius-control) var(--radius-control) 0 0;
   background: var(--color-link);
 }

@@ -16,7 +16,7 @@
   height: var(--size-input-height);
   padding: 0 var(--space-5);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control);
   background: var(--color-bg-input);
   color: var(--color-text);
   font-size: var(--font-size-base);
@@ -39,7 +39,7 @@
   min-height: calc(var(--size-input-height) * 2);
   padding: var(--space-5);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control);
   background: var(--color-bg-input);
   color: var(--color-text);
   font-size: var(--font-size-base);
@@ -58,7 +58,7 @@
   height: var(--size-input-height);
   padding: 0 calc(var(--space-5) + var(--size-icon-md)) 0 var(--space-5);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control);
   background: var(--color-bg-input);
   color: var(--color-text);
   font-size: var(--font-size-md);
@@ -86,7 +86,7 @@
   width: var(--size-icon-md);
   height: var(--size-icon-md);
   border: var(--border-width-thick) solid var(--color-border-strong);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control);
   background: transparent;
 }
 .check--radio .check__box { border-radius: var(--radius-pill); }

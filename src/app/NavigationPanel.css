@@ -11,7 +11,7 @@
   font-weight: var(--font-weight-bold);
 }
 .nav-panel__server:hover { text-decoration: none; }
-.nav-panel__server-logo { width: var(--size-avatar-sm); height: var(--size-avatar-sm); border-radius: var(--radius-sm); object-fit: cover; }
+.nav-panel__server-logo { width: var(--size-avatar-sm); height: var(--size-avatar-sm); border-radius: var(--radius-control); object-fit: cover; }
 .nav-panel__server-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .nav-panel__link {
@@ -21,7 +21,7 @@
   width: 100%;
   padding: var(--space-5) var(--space-7);
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control);
   background: none;
   color: var(--color-text-secondary);
   font-size: var(--font-size-lg);

@@ -5,7 +5,7 @@
   justify-content: space-between;
   gap: var(--space-5);
   padding: var(--space-4) var(--space-5);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-surface);
   background: var(--color-bg-cw);
 }
 .content-warning__summary {
@@ -18,7 +18,7 @@
   flex: none;
   padding: var(--space-1) var(--space-4);
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control);
   background: var(--color-bg-column);
   color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
