@@ -19,7 +19,8 @@ export const APPEARANCE_OPTIONS = {
   accent: ['mastodon', 'indigo', 'orange', 'lime', 'pink', 'cyan'],
   font: ['system', 'roboto', 'inter'],
   icons: ['material', 'phosphor'],
-  shape: ['compact', 'rounded'], // corner radius
+  shape: ['compact', 'rounded', 'none'], // corner radius
+  avatar: ['rounded', 'circle', 'square'], // avatar shape
   navStyle: ['large', 'compact'], // side panel links: large (Mastodon 4) | compact (Mastodon 5)
   deck: ['spaced', 'flush'], // multi-column frame: gaps all round | wider columns down to the bottom edge
   card: ['classic', 'indented'], // post layout
@@ -30,17 +31,17 @@ export const APPEARANCE_OPTIONS = {
 export const PRESETS = {
   m4: {
     scheme: 'dark', palette: 'graphite', contrast: 'normal', accent: 'mastodon', font: 'roboto',
-    icons: 'material', shape: 'compact', navStyle: 'large', deck: 'spaced', card: 'classic', columnHeader: 'start', wording: 'm4',
+    icons: 'material', shape: 'compact', avatar: 'rounded', navStyle: 'large', deck: 'spaced', card: 'classic', columnHeader: 'start', wording: 'm4',
   },
   m5: {
     scheme: 'dark', palette: 'neutral', contrast: 'normal', accent: 'indigo', font: 'inter',
-    icons: 'phosphor', shape: 'rounded', navStyle: 'compact', deck: 'flush', card: 'indented', columnHeader: 'center', wording: 'm5',
+    icons: 'phosphor', shape: 'rounded', avatar: 'circle', navStyle: 'compact', deck: 'flush', card: 'indented', columnHeader: 'center', wording: 'm5',
   },
 };
 
 export const DEFAULT_APPEARANCE = PRESETS.m4;
 
-const VERSION = 3;
+const VERSION = 4;
 function upgrade(raw) {
   if (!raw || typeof raw !== 'object' || raw.v >= VERSION) return raw;
   const next = { ...raw };
@@ -52,6 +53,8 @@ function upgrade(raw) {
   // Version 2 had one "navigation" option; its sidebar value became these two (the panel
   // contents themselves are migrated by the layout store).
   if (next.nav === 'sidebar') Object.assign(next, { navStyle: 'compact', deck: 'flush' });
+  // Before version 4 avatars followed the corner radius: round with large corners.
+  if (!(next.v >= 4) && next.avatar === undefined) next.avatar = next.shape === 'rounded' ? 'circle' : 'rounded';
   return next;
 }
 
@@ -105,6 +108,7 @@ export function applyToDocument(a, root = document.documentElement) {
   d.accent = a.accent;
   d.font = a.font;
   d.shape = a.shape;
+  d.avatar = a.avatar;
 }
 
 export function startAppearance() {

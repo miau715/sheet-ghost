@@ -3,7 +3,7 @@ import { applyToDocument, matchingPreset, PRESETS, sanitizeAppearance, DEFAULT_A
 
 describe('appearance options', () => {
   it('falls back to the default for missing or unknown values', () => {
-    expect(sanitizeAppearance(null)).toEqual({ ...DEFAULT_APPEARANCE, v: 3 });
+    expect(sanitizeAppearance(null)).toEqual({ ...DEFAULT_APPEARANCE, v: 4 });
     const a = sanitizeAppearance({ accent: 'pink', font: 'comic-sans' });
     expect(a.accent).toBe('pink');
     expect(a.font).toBe(DEFAULT_APPEARANCE.font);
@@ -11,7 +11,7 @@ describe('appearance options', () => {
 
   it('moves settings saved before version 2 to the Mastodon 4.7 palette and font', () => {
     const a = sanitizeAppearance({ palette: 'bluegray', font: 'system', accent: 'pink' });
-    expect(a).toMatchObject({ palette: 'graphite', font: 'roboto', accent: 'pink', v: 3 });
+    expect(a).toMatchObject({ palette: 'graphite', font: 'roboto', accent: 'pink', v: 4 });
     expect(sanitizeAppearance({ v: 2, palette: 'bluegray', font: 'system' })).toMatchObject({ palette: 'bluegray', font: 'system' });
   });
 
@@ -19,6 +19,12 @@ describe('appearance options', () => {
     expect(sanitizeAppearance({ v: 2, nav: 'sidebar' })).toMatchObject({ navStyle: 'compact', deck: 'flush' });
     expect(sanitizeAppearance({ v: 2, nav: 'split' })).toMatchObject({ navStyle: 'large', deck: 'spaced' });
     expect('nav' in sanitizeAppearance({ v: 2, nav: 'sidebar' })).toBe(false);
+  });
+
+  it('gives older settings an avatar shape that matches their corner radius', () => {
+    expect(sanitizeAppearance({ v: 3, shape: 'rounded' }).avatar).toBe('circle');
+    expect(sanitizeAppearance({ v: 3, shape: 'compact' }).avatar).toBe('rounded');
+    expect(sanitizeAppearance({ v: 4, shape: 'rounded', avatar: 'square' }).avatar).toBe('square');
   });
 
   it('recognises a preset only while every option matches it', () => {
@@ -29,7 +35,7 @@ describe('appearance options', () => {
   it('puts the visual options on the root element', () => {
     const root = document.createElement('div');
     applyToDocument({ ...PRESETS.m5, scheme: 'light' }, root);
-    expect(root.dataset).toMatchObject({ tone: 'light', palette: 'neutral', accent: 'indigo', font: 'inter', shape: 'rounded' });
+    expect(root.dataset).toMatchObject({ tone: 'light', palette: 'neutral', accent: 'indigo', font: 'inter', shape: 'rounded', avatar: 'circle' });
   });
 });
 
