@@ -1,13 +1,15 @@
+import { Fragment } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { ModalHost } from '../components/Dialog.jsx';
 import { ToastHost } from '../components/Toast.jsx';
-import { Icon } from '../components/Icon.jsx';
+import { Icon, loadIconSet, iconSetReady } from '../components/Icon.jsx';
 import { Loading } from '../components/LoadMore.jsx';
 import { useStore } from '../lib/store.js';
 import { useRoute, matchRoute, navigate } from '../lib/router.js';
 import { viewportKind } from '../lib/viewport.js';
-import { t } from '../lib/i18n.js';
+import { t, setWording } from '../lib/i18n.js';
 import { sessionStore, startSession } from '../store/session.js';
+import { appearanceStore } from '../store/appearance.js';
 import { layoutStore, addColumn, removeColumn, moveColumn, sameColumn } from '../store/layout.js';
 import { notificationsUnread, watchNotifications } from '../store/notifications.js';
 import { completeLoginIfCallback, loadSession } from '../api/auth.js';
@@ -159,6 +161,16 @@ export function App() {
   const path = useRoute();
   const viewport = useViewport();
   const mode = useStore(layoutStore, (l) => l.mode);
+  const icons = useStore(appearanceStore, (a) => a.icons);
+  const wording = useStore(appearanceStore, (a) => a.wording);
+  const [, setIconsLoaded] = useState(null);
+  setWording(wording);
+
+  useEffect(() => {
+    let live = true;
+    loadIconSet(icons).then(() => { if (live) setIconsLoaded(icons); });
+    return () => { live = false; };
+  }, [icons]);
 
   useEffect(() => {
     (async () => {
@@ -181,7 +193,7 @@ export function App() {
     return undefined;
   }, [session.status]);
 
-  if (session.status === 'loading') {
+  if (session.status === 'loading' || !iconSetReady(icons)) {
     return <div class="app-loading"><Loading /></div>;
   }
   if (session.status !== 'ready') {
@@ -193,9 +205,13 @@ export function App() {
     );
   }
 
+  // Icons and t() read the current icon set and wording directly, so the layout is
+  // rebuilt from scratch when either changes. Open dialogs stay open.
   return (
     <>
-      {mode === 'advanced' && viewport !== 'mobile' ? <AdvancedLayout path={path} /> : <SingleLayout path={path} viewport={viewport} />}
+      <Fragment key={`${icons}:${wording}`}>
+        {mode === 'advanced' && viewport !== 'mobile' ? <AdvancedLayout path={path} /> : <SingleLayout path={path} viewport={viewport} />}
+      </Fragment>
       <ModalHost />
       <ToastHost />
     </>

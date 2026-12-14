@@ -1,5 +1,5 @@
-// Material Symbols icons used by the app (Apache-2.0).
-// Only icons imported here are bundled. Add a line to use a new icon.
+// Material Symbols icon set (Apache-2.0), used by the "Material Symbols" icons option.
+// Only icons imported here are bundled. Every icon name must also exist in phosphor.js.
 import i_home from "@material-symbols/svg-400/outlined/home.svg?raw";
 import i_home_fill from "@material-symbols/svg-400/outlined/home-fill.svg?raw";
 import i_notifications from "@material-symbols/svg-400/outlined/notifications.svg?raw";
@@ -71,7 +71,7 @@ import i_gavel from "@material-symbols/svg-400/outlined/gavel.svg?raw";
 import i_group from "@material-symbols/svg-400/outlined/group.svg?raw";
 import i_admin from "@material-symbols/svg-400/outlined/shield_person.svg?raw";
 
-export const ICONS = {
+const icons = {
   home: i_home,
   home_fill: i_home_fill,
   notifications: i_notifications,
@@ -143,3 +143,5 @@ export const ICONS = {
   group: i_group,
   admin: i_admin,
 };
+
+export default { viewBox: '0 -960 960 960', icons };

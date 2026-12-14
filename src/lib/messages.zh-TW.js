@@ -26,6 +26,7 @@ export const messages = {
   'nav.menu': '選單',
   'nav.profile': '個人檔案',
   'nav.layout': '外觀與排版',
+  'nav.publicFeeds': '公開時間軸',
   'nav.preferences': '偏好設定',
   'nav.logout': '登出',
   'nav.logoutConfirm': '確定要登出嗎？',

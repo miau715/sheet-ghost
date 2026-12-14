@@ -20,3 +20,19 @@ describe('appearance options', () => {
     expect(root.dataset).toMatchObject({ tone: 'light', palette: 'neutral', accent: 'indigo', font: 'inter', shape: 'rounded' });
   });
 });
+
+describe('wording', () => {
+  it('only overrides keys that exist in the base messages', async () => {
+    const { messages: base } = await import('../src/lib/messages.zh-TW.js');
+    const { messages: m5 } = await import('../src/lib/messages.zh-TW.m5.js');
+    expect(Object.keys(m5).filter((k) => !(k in base))).toEqual([]);
+  });
+
+  it('switches terms', async () => {
+    const { t, setWording } = await import('../src/lib/i18n.js');
+    setWording('m5');
+    expect(t('column.bookmarks')).toBe('已儲存嘟文');
+    setWording('m4');
+    expect(t('column.bookmarks')).toBe('書籤');
+  });
+});
