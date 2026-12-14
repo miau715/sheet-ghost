@@ -8,17 +8,48 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-surface);
 }
-.reorderable-list__item {
+.reorderable-list__item,
+.reorderable-list__divider {
   display: flex;
   align-items: center;
   gap: var(--space-4);
   min-width: 0;
-  padding: var(--space-3) var(--space-5);
+  padding: var(--space-3) var(--space-5) var(--space-3) var(--space-2);
   border-bottom: 1px solid var(--color-border);
   color: var(--color-text-secondary);
 }
-.reorderable-list__item:last-child { border-bottom: 0; }
+.reorderable-list > :last-child { border-bottom: 0; }
+.reorderable-list__item.is-dragged { background: var(--color-bg-hover); box-shadow: inset 0 0 0 1px var(--color-border-focus); }
+.reorderable-list.is-dragging { cursor: grabbing; user-select: none; }
+
+.reorderable-list__handle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-icon-button);
+  height: var(--size-icon-button);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-icon-button);
+  background: none;
+  color: var(--color-text-muted);
+  cursor: grab;
+  touch-action: none; /* the handle drags instead of scrolling the page on touch screens */
+}
+.reorderable-list__handle:hover { background: var(--color-bg-hover); color: var(--color-text); }
+.reorderable-list.is-dragging .reorderable-list__handle { cursor: grabbing; }
+
 .reorderable-list__icon { display: inline-flex; flex: none; width: var(--size-icon-md); }
 .reorderable-list__label { flex: 1; min-width: 0; overflow: hidden; color: var(--color-text); text-overflow: ellipsis; white-space: nowrap; }
 .reorderable-list__item--muted .reorderable-list__label { color: var(--color-text-muted); }
+
+/* Fixed row splitting the list into parts */
+.reorderable-list__divider {
+  padding-left: var(--space-5);
+  background: var(--color-bg-raised);
+  font-size: var(--font-size-sm);
+}
+.reorderable-list__divider .reorderable-list__label { color: var(--color-text-secondary); font-weight: var(--font-weight-medium); white-space: normal; }
+
 .reorderable-list__empty { margin: 0; padding: var(--space-5); border: 1px dashed var(--color-border); border-radius: var(--radius-surface); color: var(--color-text-muted); }

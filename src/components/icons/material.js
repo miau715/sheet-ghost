@@ -70,6 +70,7 @@ import i_emoji from "@material-symbols/svg-400/outlined/mood.svg?raw";
 import i_gavel from "@material-symbols/svg-400/outlined/gavel.svg?raw";
 import i_group from "@material-symbols/svg-400/outlined/group.svg?raw";
 import i_admin from "@material-symbols/svg-400/outlined/shield_person.svg?raw";
+import i_drag from "@material-symbols/svg-400/outlined/drag_indicator.svg?raw";
 
 const icons = {
   home: i_home,
@@ -142,6 +143,7 @@ const icons = {
   gavel: i_gavel,
   group: i_group,
   admin: i_admin,
+  drag: i_drag,
 };
 
 export default { viewBox: '0 -960 960 960', icons };

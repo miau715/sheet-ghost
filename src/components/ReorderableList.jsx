@@ -1,35 +1,146 @@
-// A list the user puts in order: each row has an icon, a label, buttons to move it and to
-// remove it, and optionally more buttons of its own.
-//   items:     [{ id, icon?, label, muted? }]       muted = drawn quieter (e.g. a separator)
-//   direction: vertical (move up / down) | horizontal (move left / right, for things that sit side by side)
-//   onMove(id, delta), onRemove(id), removeLabel
-//   actions:   (item) => JSX   extra buttons, placed before "remove"
-//   empty:     text shown when there are no items
+// A list the user puts in order by dragging. Each row has a drag handle, an icon, a label,
+// optional buttons of its own and a remove button. The handle also works from the keyboard:
+// focus it and press the up / down arrow keys.
+//   items:   [{ id, icon?, label, muted?, divider? }]
+//            muted   = drawn quieter (e.g. a separator)
+//            divider = a fixed row that splits the list into parts (no handle, cannot be
+//                      removed); items move across it by being dragged past it
+//   onMove(id, to)   put the item at index `to` (counted with the item taken out of the list)
+//   onRemove(id), removeLabel
+//   actions: (item) => JSX   extra buttons, placed before "remove"
+//   empty:   text shown when there are no items
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { IconButton } from './Button.jsx';
 import { Icon } from './Icon.jsx';
 import { t } from '../lib/i18n.js';
 import './ReorderableList.css';
 
-const MOVES = {
-  vertical: [['collapse', 'list.moveUp'], ['expand', 'list.moveDown']],
-  horizontal: [['left', 'column.moveLeft'], ['right', 'column.moveRight']],
-};
+const EDGE = 48; // px from a scrolling container's edge where dragging starts to scroll it
+const SCROLL_STEP = 10;
 
-export function ReorderableList({ items, direction = 'vertical', onMove, onRemove, removeLabel, actions, empty }) {
+function scrollParent(el) {
+  for (let p = el?.parentElement; p; p = p.parentElement) {
+    const o = getComputedStyle(p).overflowY;
+    if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight) return p;
+  }
+  return document.scrollingElement;
+}
+
+export function ReorderableList({ items, onMove, onRemove, removeLabel, actions, empty }) {
+  const listRef = useRef(null);
+  const [drag, setDrag] = useState(null); // { id, from, to } while dragging
+  const pointerY = useRef(0);
+  const refocus = useRef(null); // id whose handle gets focus back after a keyboard move
+
+  // Where the dragged row would go: the number of other rows whose middle is above the pointer.
+  const targetIndex = (id) => {
+    const rows = [...listRef.current.children].filter((li) => li.dataset.id !== id);
+    return rows.filter((li) => {
+      const r = li.getBoundingClientRect();
+      return r.top + r.height / 2 < pointerY.current;
+    }).length;
+  };
+
+  // While dragging, scroll the container when the pointer is near its top or bottom edge.
+  useEffect(() => {
+    if (!drag) return undefined;
+    const scroller = scrollParent(listRef.current);
+    let frame;
+    const tick = () => {
+      const r = scroller === document.scrollingElement ? { top: 0, bottom: window.innerHeight } : scroller.getBoundingClientRect();
+      const y = pointerY.current;
+      const step = y < r.top + EDGE ? -SCROLL_STEP : y > r.bottom - EDGE ? SCROLL_STEP : 0;
+      if (step) {
+        scroller.scrollTop += step;
+        const to = targetIndex(drag.id);
+        setDrag((d) => (d && d.to !== to ? { ...d, to } : d));
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [drag?.id]);
+
+  useEffect(() => {
+    if (!refocus.current) return;
+    listRef.current?.querySelector(`[data-id="${refocus.current}"] .reorderable-list__handle`)?.focus();
+    refocus.current = null;
+  });
+
   if (items.length === 0) return empty ? <p class="reorderable-list__empty">{empty}</p> : null;
-  const [[prevIcon, prevLabel], [nextIcon, nextLabel]] = MOVES[direction];
+
+  // While dragging, show the rows in the order they would end up in.
+  let rows = items;
+  if (drag) {
+    const rest = items.filter((x) => x.id !== drag.id);
+    rows = [...rest.slice(0, drag.to), items[drag.from], ...rest.slice(drag.to)];
+  }
+
+  const start = (e, item, index) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    pointerY.current = e.clientY;
+    setDrag({ id: item.id, from: index, to: index });
+  };
+  const move = (e) => {
+    if (!drag) return;
+    pointerY.current = e.clientY;
+    const to = targetIndex(drag.id);
+    if (to !== drag.to) setDrag({ ...drag, to });
+  };
+  const end = (commit) => {
+    if (!drag) return;
+    if (commit && drag.to !== drag.from) onMove(drag.id, drag.to);
+    setDrag(null);
+  };
+  const onKey = (e, item, index) => {
+    const to = e.key === 'ArrowUp' ? index - 1 : e.key === 'ArrowDown' ? index + 1 : null;
+    if (to === null) return;
+    e.preventDefault();
+    if (to < 0 || to >= items.length) return;
+    refocus.current = item.id;
+    onMove(item.id, to);
+  };
+
   return (
-    <ol class="reorderable-list">
-      {items.map((item, i) => (
-        <li key={item.id} class={`reorderable-list__item${item.muted ? ' reorderable-list__item--muted' : ''}`}>
-          <span class="reorderable-list__icon">{item.icon && <Icon name={item.icon} />}</span>
-          <span class="reorderable-list__label">{item.label}</span>
-          <IconButton icon={prevIcon} label={t(prevLabel)} disabled={i === 0} onClick={() => onMove(item.id, -1)} />
-          <IconButton icon={nextIcon} label={t(nextLabel)} disabled={i === items.length - 1} onClick={() => onMove(item.id, 1)} />
-          {actions?.(item)}
-          <IconButton icon="close" label={removeLabel} onClick={() => onRemove(item.id)} />
-        </li>
-      ))}
+    <ol class={`reorderable-list${drag ? ' is-dragging' : ''}`} ref={listRef}>
+      {rows.map((item) => {
+        const index = items.indexOf(item);
+        if (item.divider) {
+          return (
+            <li key={item.id} data-id={item.id} class="reorderable-list__divider">
+              {item.icon && <Icon name={item.icon} />}
+              <span class="reorderable-list__label">{item.label}</span>
+            </li>
+          );
+        }
+        return (
+          <li
+            key={item.id}
+            data-id={item.id}
+            class={`reorderable-list__item${item.muted ? ' reorderable-list__item--muted' : ''}${drag?.id === item.id ? ' is-dragged' : ''}`}
+          >
+            <button
+              type="button"
+              class="reorderable-list__handle"
+              aria-label={t('list.dragHandle', { name: item.label })}
+              title={t('list.dragHint')}
+              onPointerDown={(e) => start(e, item, index)}
+              onPointerMove={move}
+              onPointerUp={() => end(true)}
+              onPointerCancel={() => end(false)}
+              onKeyDown={(e) => onKey(e, item, index)}
+            >
+              <Icon name="drag" />
+            </button>
+            <span class="reorderable-list__icon">{item.icon && <Icon name={item.icon} />}</span>
+            <span class="reorderable-list__label">{item.label}</span>
+            {actions?.(item)}
+            <IconButton icon="close" label={removeLabel} onClick={() => onRemove(item.id)} />
+          </li>
+        );
+      })}
     </ol>
   );
 }

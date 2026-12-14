@@ -49,7 +49,10 @@ are stored in `params`. Two modes:
 The side panels (left / right in single-column mode, the drawer in advanced mode) are lists of
 blocks the user picks in *外觀與排版* (`panels` in `sg.layout`): links, search, the account,
 compose, lists, followed hashtags, footer links, separators… The same block may appear more
-than once. `src/app/SidePanel.jsx` draws them. Where only one panel fits (tablet width), the one
+than once. A panel may have a bottom area (a `bottomArea` marker in the list): the blocks
+after it sit at the bottom of the panel. Each panel is edited in its own dialog, where blocks
+are put in order by dragging (or with the arrow keys on the drag handle).
+`src/app/SidePanel.jsx` draws them. Where only one panel fits (tablet width), the one
 with the compose block is shown. If no panel on screen leads to *外觀與排版*, a link to it is
 added. The mobile menu page is a fixed list.
 

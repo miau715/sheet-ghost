@@ -14,7 +14,10 @@ export const PANEL_BLOCK_TYPES = [
   'home', 'notifications', 'explore', 'trending', 'local', 'federated', 'publicFeeds', 'direct',
   'bookmarks', 'favourites', 'followRequests', 'profile', 'lists', 'followedTags',
   'moderation', 'administration', 'layout', 'preferences', 'logout', 'footer', 'separator',
+  'bottomArea',
 ];
+/** Not a block but a marker: what comes after it sits at the bottom of the panel. At most one per panel. */
+export const BOTTOM_AREA = 'bottomArea';
 export const PANEL_NAMES = ['left', 'right', 'drawer'];
 
 const M4_LINKS = [
@@ -24,10 +27,14 @@ const M4_LINKS = [
 ];
 const M5_SIDEBAR = [
   'serverHeader', 'iconBar', 'compose', 'explore', 'trending', 'publicFeeds', 'bookmarks',
-  'moderation', 'administration', 'separator', 'lists', 'separator', 'followedTags', 'footer',
+  'moderation', 'administration', 'separator', 'lists', 'separator', 'followedTags', BOTTOM_AREA, 'footer',
 ];
 const PANEL_PRESETS = {
-  m4: { left: ['search', 'account', 'compose', 'footer'], right: M4_LINKS, drawer: ['search', 'account', 'compose', ...M4_LINKS, 'footer'] },
+  m4: {
+    left: ['search', 'account', 'compose', BOTTOM_AREA, 'footer'],
+    right: M4_LINKS,
+    drawer: ['search', 'account', 'compose', ...M4_LINKS, BOTTOM_AREA, 'footer'],
+  },
   m5: { left: M5_SIDEBAR, right: [], drawer: M5_SIDEBAR },
 };
 
@@ -51,8 +58,14 @@ export function tidySeparators(blocks) {
   return out;
 }
 
+/** { top, bottom } — bottom is null when the panel has no bottom area. */
+export function splitBottom(blocks) {
+  const i = blocks.findIndex((b) => b.type === BOTTOM_AREA);
+  return i < 0 ? { top: blocks, bottom: null } : { top: blocks.slice(0, i), bottom: blocks.slice(i + 1) };
+}
+
 const hasCompose = (blocks) => blocks.some((b) => b.type === 'compose');
-const isEmpty = (blocks) => tidySeparators(blocks).length === 0;
+const isEmpty = (blocks) => !blocks.some((b) => b.type !== 'separator' && b.type !== BOTTOM_AREA);
 
 /**
  * Which side panel to show when only one fits (tablet width): the one with the compose block
@@ -69,27 +82,38 @@ export function chooseSinglePanel({ left, right }) {
 export const panelHasCompose = hasCompose;
 export const panelIsEmpty = isEmpty;
 
-function sanitizePanels(raw, legacyNav) {
+/** Version 2 had no bottom area; the footer links at the end of a panel were pushed down anyway. */
+function addBottomArea(blocks) {
+  if (blocks.some((b) => b.type === BOTTOM_AREA)) return blocks;
+  let i = blocks.length;
+  while (i > 0 && blocks[i - 1].type === 'footer') i--;
+  if (i === blocks.length) return blocks;
+  return [...blocks.slice(0, i), { id: newId(), type: BOTTOM_AREA }, ...blocks.slice(i)];
+}
+
+function sanitizePanels(raw, legacyNav, version) {
   // Settings from before panels could be set: the old "navigation" appearance option decided them.
   const fallback = panelPreset(legacyNav === 'sidebar' ? 'm5' : 'm4');
   if (!raw || typeof raw !== 'object') return fallback;
   return Object.fromEntries(PANEL_NAMES.map((p) => {
     if (!Array.isArray(raw[p])) return [p, fallback[p]];
     const seen = new Set();
+    let marker = false;
     const blocks = raw[p]
       .filter((b) => b && PANEL_BLOCK_TYPES.includes(b.type))
+      .filter((b) => b.type !== BOTTOM_AREA || (!marker && (marker = true)))
       .map((b) => {
         let id = typeof b.id === 'string' && b.id ? b.id : newId();
         if (seen.has(id)) id = newId();
         seen.add(id);
         return { id, type: b.type };
       });
-    return [p, blocks];
+    return [p, version < 3 ? addBottomArea(blocks) : blocks];
   }));
 }
 
 export const DEFAULT_LAYOUT = {
-  version: 2,
+  version: 3,
   mode: 'single', // single | advanced
   compose: 'modal', // modal (dialog in the middle of the screen) | panel (always-visible form)
   columns: [
@@ -119,7 +143,8 @@ export function sanitizeLayout(raw, legacyNav) {
         })
     : structuredClone(DEFAULT_LAYOUT.columns);
   const compose = raw.compose === 'panel' ? 'panel' : 'modal';
-  return { version: 2, mode, compose, columns, panels: sanitizePanels(raw.panels, legacyNav) };
+  const version = Number.isFinite(raw.version) ? raw.version : 1;
+  return { version: 3, mode, compose, columns, panels: sanitizePanels(raw.panels, legacyNav, version) };
 }
 
 function legacyNavOption() {
@@ -165,6 +190,18 @@ export function removeColumn(id) {
   layoutStore.set((s) => ({ ...s, columns: s.columns.filter((c) => c.id !== id) }));
 }
 
+/** Move an item so it ends up at index `to` of the list (counted with the item taken out). */
+function moveTo(list, id, to) {
+  const i = list.findIndex((x) => x.id === id);
+  if (i < 0 || to < 0 || to >= list.length || to === i) return list;
+  const rest = list.filter((x) => x.id !== id);
+  return [...rest.slice(0, to), list[i], ...rest.slice(to)];
+}
+
+export function moveColumnTo(id, to) {
+  layoutStore.set((s) => ({ ...s, columns: moveTo(s.columns, id, to) }));
+}
+
 export function moveColumn(id, delta) {
   layoutStore.set((s) => {
     const cols = [...s.columns];
@@ -203,31 +240,40 @@ export function applyPanelPreset(name) {
   layoutStore.set((s) => ({ ...s, panels: panelPreset(name) }));
 }
 
+/** Insert into the upper part of a panel (before its bottom area, if any). */
+function insertTop(list, block) {
+  const i = list.findIndex((b) => b.type === BOTTOM_AREA);
+  return i < 0 ? [...list, block] : [...list.slice(0, i), block, ...list.slice(i)];
+}
+
 export function addPanelBlock(panel, type) {
-  if (!PANEL_BLOCK_TYPES.includes(type)) return;
-  updatePanel(panel, (list) => [...list, { id: newId(), type }]);
+  if (!PANEL_BLOCK_TYPES.includes(type) || type === BOTTOM_AREA) return;
+  updatePanel(panel, (list) => insertTop(list, { id: newId(), type }));
 }
 
 export function removePanelBlock(panel, id) {
   updatePanel(panel, (list) => list.filter((b) => b.id !== id));
 }
 
-export function movePanelBlock(panel, id, delta) {
+export function movePanelBlockTo(panel, id, to) {
+  updatePanel(panel, (list) => moveTo(list, id, to));
+}
+
+/** Turn a panel's bottom area on (the footer links go into it) or off (its blocks stay, above). */
+export function setPanelBottom(panel, on) {
   updatePanel(panel, (list) => {
-    const i = list.findIndex((b) => b.id === id);
-    const j = i + delta;
-    if (i < 0 || j < 0 || j >= list.length) return list;
-    const next = [...list];
-    [next[i], next[j]] = [next[j], next[i]];
-    return next;
+    const has = list.some((b) => b.type === BOTTOM_AREA);
+    if (!on) return list.filter((b) => b.type !== BOTTOM_AREA);
+    if (has) return list;
+    return [...list.filter((b) => b.type !== 'footer'), { id: newId(), type: BOTTOM_AREA }, ...list.filter((b) => b.type === 'footer')];
   });
 }
 
-/** Move a block to the end of another panel. */
+/** Move a block to the end of the upper part of another panel. */
 export function transferPanelBlock(from, to, id) {
   layoutStore.set((s) => {
     const block = s.panels[from].find((b) => b.id === id);
-    if (!block || from === to) return s;
-    return { ...s, panels: { ...s.panels, [from]: s.panels[from].filter((b) => b.id !== id), [to]: [...s.panels[to], { ...block, id: newId() }] } };
+    if (!block || from === to || block.type === BOTTOM_AREA) return s;
+    return { ...s, panels: { ...s.panels, [from]: s.panels[from].filter((b) => b.id !== id), [to]: insertTop(s.panels[to], { ...block, id: newId() }) } };
   });
 }

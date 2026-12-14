@@ -71,6 +71,7 @@ import i_emoji from "@phosphor-icons/core/assets/regular/smiley.svg?raw";
 import i_gavel from "@phosphor-icons/core/assets/regular/gavel.svg?raw";
 import i_group from "@phosphor-icons/core/assets/regular/users.svg?raw";
 import i_admin from "@phosphor-icons/core/assets/regular/shield-check.svg?raw";
+import i_drag from "@phosphor-icons/core/assets/regular/dots-six-vertical.svg?raw";
 
 const icons = {
   home: i_home,
@@ -143,6 +144,7 @@ const icons = {
   gavel: i_gavel,
   group: i_group,
   admin: i_admin,
+  drag: i_drag,
 };
 
 export default { viewBox: '0 0 256 256', icons };

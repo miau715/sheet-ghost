@@ -2,6 +2,8 @@
 // the drawer in multi-column mode, the menu page on small screens). The list of blocks lives in
 // the layout store; this file only knows how to draw each one.
 //
+// Blocks after the "bottom area" marker sit together at the bottom of the panel.
+//
 // Blocks that only make sense sometimes (follow requests, moderation, …) are left out when they
 // do not apply, and separators are tidied afterwards so none sit at an edge or next to another.
 // Links, sections and separators next to each other share one <nav> list; the "navigation link
@@ -17,7 +19,7 @@ import { useStore } from '../lib/store.js';
 import { t } from '../lib/i18n.js';
 import { canModerate, canAdminister } from '../lib/permissions.js';
 import { appearanceStore } from '../store/appearance.js';
-import { layoutStore, tidySeparators } from '../store/layout.js';
+import { layoutStore, tidySeparators, splitBottom } from '../store/layout.js';
 import { openComposer } from '../store/compose.js';
 import { NavLink, NavSection, useNavData, MAX_SIDEBAR_TAGS } from './NavigationPanel.jsx';
 import { InlineCompose } from './ComposePanel.jsx';
@@ -60,6 +62,7 @@ export const PANEL_BLOCK_INFO = {
   logout: ['logout', 'nav.logout'],
   footer: ['link', 'panel.block.footer'],
   separator: [null, 'panel.block.separator'],
+  bottomArea: [null, 'panel.block.bottomArea'],
 };
 
 /** True when the blocks give a way to the appearance & layout dialog. */
@@ -208,26 +211,32 @@ export function SidePanel({ blocks, path }) {
   const nav = useNavData(path);
   const compact = navStyle === 'compact';
 
-  const visible = tidySeparators(blocks.filter((b) => shown(b.type, nav, compact)));
-  const groups = [];
-  for (const b of visible) {
-    const inNav = NAV_ITEMS.has(b.type);
-    const last = groups[groups.length - 1];
-    if (inNav && last?.nav) last.blocks.push(b);
-    else groups.push({ nav: inNav, blocks: [b] });
-  }
-
   const draw = (b) => <Block key={b.id} type={b.type} nav={nav} path={path} compact={compact} composeMode={composeMode} />;
+
+  /** Blocks of one area; links, sections and separators next to each other share one list. */
+  const area = (list) => {
+    const groups = [];
+    for (const b of tidySeparators(list.filter((x) => shown(x.type, nav, compact)))) {
+      const inNav = NAV_ITEMS.has(b.type);
+      const last = groups[groups.length - 1];
+      if (inNav && last?.nav) last.blocks.push(b);
+      else groups.push({ nav: inNav, blocks: [b] });
+    }
+    return groups.map((g) => {
+      if (!g.nav) return g.blocks.map(draw);
+      const cls = `nav-panel${compact ? ' nav-panel--compact' : ''}`;
+      // A list of only separators is no navigation.
+      return g.blocks.some((b) => b.type !== 'separator')
+        ? <nav key={g.blocks[0].id} class={cls} aria-label={t('nav.label')}>{g.blocks.map(draw)}</nav>
+        : <div key={g.blocks[0].id} class={cls}>{g.blocks.map(draw)}</div>;
+    });
+  };
+
+  const { top, bottom } = splitBottom(blocks);
   return (
     <div class={`side-panel side-panel--${navStyle}`}>
-      {groups.map((g) => {
-        if (!g.nav) return g.blocks.map(draw);
-        const cls = `nav-panel${compact ? ' nav-panel--compact' : ''}`;
-        // A list of only separators is no navigation.
-        return g.blocks.some((b) => b.type !== 'separator')
-          ? <nav key={g.blocks[0].id} class={cls} aria-label={t('nav.label')}>{g.blocks.map(draw)}</nav>
-          : <div key={g.blocks[0].id} class={cls}>{g.blocks.map(draw)}</div>;
-      })}
+      {area(top)}
+      {bottom && <div class="side-panel__bottom">{area(bottom)}</div>}
     </div>
   );
 }

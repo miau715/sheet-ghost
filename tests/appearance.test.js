@@ -108,21 +108,49 @@ describe('side panels', () => {
     expect(chooseSinglePanel({ left: blocks('search'), right: blocks('home') })).toBe('right');
     expect(chooseSinglePanel({ left: blocks('search'), right: blocks('separator') })).toBe('left');
     expect(chooseSinglePanel({ left: [], right: [] })).toBe(null);
+    expect(chooseSinglePanel({ left: blocks('search'), right: blocks('bottomArea', 'separator') })).toBe('left');
   });
 
   it('edits a panel', async () => {
-    const { layoutStore, panelPreset, addPanelBlock, movePanelBlock, removePanelBlock, transferPanelBlock } = await import('../src/store/layout.js');
-    layoutStore.set((s) => ({ ...s, panels: { ...panelPreset('m4'), left: blocks('search', 'compose'), right: [] } }));
+    const { layoutStore, panelPreset, addPanelBlock, movePanelBlockTo, removePanelBlock, transferPanelBlock, setPanelBottom } = await import('../src/store/layout.js');
+    const types = (p) => layoutStore.get().panels[p].map((b) => b.type);
+    layoutStore.set((s) => ({ ...s, panels: { ...panelPreset('m4'), left: blocks('search', 'compose'), right: blocks('home', 'bottomArea', 'footer') } }));
     addPanelBlock('left', 'separator');
     addPanelBlock('left', 'bogus');
-    expect(layoutStore.get().panels.left.map((b) => b.type)).toEqual(['search', 'compose', 'separator']);
-    movePanelBlock('left', '1', -1);
-    expect(layoutStore.get().panels.left.map((b) => b.type)).toEqual(['compose', 'search', 'separator']);
+    addPanelBlock('left', 'bottomArea');
+    expect(types('left')).toEqual(['search', 'compose', 'separator']);
+    movePanelBlockTo('left', '1', 0);
+    expect(types('left')).toEqual(['compose', 'search', 'separator']);
+    movePanelBlockTo('left', '1', 2);
+    expect(types('left')).toEqual(['search', 'separator', 'compose']);
     transferPanelBlock('left', 'right', '0');
-    expect(layoutStore.get().panels.left.map((b) => b.type)).toEqual(['compose', 'separator']);
-    expect(layoutStore.get().panels.right.map((b) => b.type)).toEqual(['search']);
+    expect(types('left')).toEqual(['separator', 'compose']);
+    expect(types('right')).toEqual(['home', 'search', 'bottomArea', 'footer']); // above the bottom area
     removePanelBlock('left', '1');
-    expect(layoutStore.get().panels.left.map((b) => b.type)).toEqual(['separator']);
+    expect(types('left')).toEqual(['separator']);
+  });
+
+  it('turns the bottom area on with the footer links in it, and off keeping its blocks', async () => {
+    const { layoutStore, setPanelBottom, splitBottom } = await import('../src/store/layout.js');
+    const types = (list) => list.map((b) => b.type);
+    layoutStore.set((s) => ({ ...s, panels: { ...s.panels, left: blocks('footer', 'search', 'compose') } }));
+    setPanelBottom('left', true);
+    setPanelBottom('left', true);
+    const { top, bottom } = splitBottom(layoutStore.get().panels.left);
+    expect([types(top), types(bottom)]).toEqual([['search', 'compose'], ['footer']]);
+    setPanelBottom('left', false);
+    expect(types(layoutStore.get().panels.left)).toEqual(['search', 'compose', 'footer']);
+    expect(splitBottom(layoutStore.get().panels.left).bottom).toBe(null);
+  });
+
+  it('gives older panels a bottom area for their trailing footer links, and keeps only one', async () => {
+    const { sanitizeLayout } = await import('../src/store/layout.js');
+    const types = (list) => list.map((b) => b.type);
+    const old = sanitizeLayout({ version: 2, columns: [], panels: { left: blocks('search', 'footer'), right: blocks('home'), drawer: [] } });
+    expect(types(old.panels.left)).toEqual(['search', 'bottomArea', 'footer']);
+    expect(types(old.panels.right)).toEqual(['home']);
+    const now = sanitizeLayout({ version: 3, columns: [], panels: { left: blocks('bottomArea', 'home', 'bottomArea', 'footer'), right: [], drawer: [] } });
+    expect(types(now.panels.left)).toEqual(['bottomArea', 'home', 'footer']);
   });
 
   it('applies the panels with an appearance preset', async () => {
@@ -132,6 +160,6 @@ describe('side panels', () => {
     expect(layoutStore.get().panels.right).toEqual([]);
     expect(layoutStore.get().panels.left[0].type).toBe('serverHeader');
     applyPreset('m4');
-    expect(layoutStore.get().panels.left.map((b) => b.type)).toEqual(['search', 'account', 'compose', 'footer']);
+    expect(layoutStore.get().panels.left.map((b) => b.type)).toEqual(['search', 'account', 'compose', 'bottomArea', 'footer']);
   });
 });
