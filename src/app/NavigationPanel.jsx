@@ -57,6 +57,7 @@ export function NavigationPanel({ path }) {
       <NavLink href="#/home" icon="home" label={t('column.home')} active={is('/home')} />
       <NavLink href="#/notifications" icon="notifications" label={t('column.notifications')} active={is('/notifications')} badge={unread} />
       <NavLink href="#/explore" icon="explore" label={t('column.explore')} active={is('/explore') || is('/search')} />
+      <NavLink href="#/trending" icon="trending" label={t('column.trending')} active={is('/trending')} />
       <NavLink href="#/public/local" icon="local" label={t('column.local')} active={is('/public/local')} />
       <NavLink href="#/public" icon="federated" label={t('column.federated')} active={path === '/public'} />
       <NavLink href="#/conversations" icon="mail" label={t('column.direct')} active={is('/conversations')} />

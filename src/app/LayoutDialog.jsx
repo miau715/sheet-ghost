@@ -10,7 +10,7 @@ import { COLUMN_TYPES } from './columns.js';
 import './dialogs.css';
 import './LayoutDialog.css';
 
-const ADDABLE = ['home', 'notifications', 'local', 'federated', 'direct', 'bookmarks', 'favourites', 'explore'];
+const ADDABLE = ['home', 'notifications', 'local', 'federated', 'direct', 'bookmarks', 'favourites', 'explore', 'trending'];
 
 export function LayoutDialog({ onClose }) {
   const layout = useStore(layoutStore);

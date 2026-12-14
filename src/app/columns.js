@@ -3,7 +3,7 @@ import { HomeColumn, PublicColumn, HashtagColumn, ListColumn, BookmarksColumn, F
 import { NotificationsColumn } from '../columns/NotificationsColumn.jsx';
 import { StatusColumn } from '../columns/StatusColumn.jsx';
 import { AccountColumn, FollowersColumn, FollowRequestsColumn, BlocksColumn, MutesColumn, FollowedTagsColumn } from '../columns/AccountColumns.jsx';
-import { ExploreColumn, SearchColumn, ListsColumn, ListMembersColumn } from '../columns/ExploreColumns.jsx';
+import { ExploreColumn, TrendingColumn, SearchColumn, ListsColumn, ListMembersColumn } from '../columns/ExploreColumns.jsx';
 import { PublishColumn, StartColumn } from './MobileColumns.jsx';
 import { LocalColumn, FederatedColumn } from './publicColumns.js';
 import { t } from '../lib/i18n.js';
@@ -17,6 +17,7 @@ export const COLUMN_TYPES = {
   bookmarks: { component: BookmarksColumn, pinnable: true, icon: 'bookmark', title: () => t('column.bookmarks'), path: () => '/bookmarks' },
   favourites: { component: FavouritesColumn, pinnable: true, icon: 'star', title: () => t('column.favourites'), path: () => '/favourites' },
   explore: { component: ExploreColumn, pinnable: true, icon: 'explore', title: () => t('column.explore'), path: () => '/explore' },
+  trending: { component: TrendingColumn, pinnable: true, icon: 'trending', title: () => t('column.trending'), path: () => '/trending' },
   hashtag: { component: HashtagColumn, pinnable: true, icon: 'hashtag', title: (p) => `#${p.tag}`, path: (p) => `/tags/${encodeURIComponent(p.tag)}` },
   list: { component: ListColumn, pinnable: true, icon: 'list', title: (p) => p.title || t('column.list'), path: (p) => `/lists/${p.listId}` },
   lists: { component: ListsColumn, pinnable: false, back: true },
@@ -42,6 +43,7 @@ export const ROUTES = [
   { path: '/conversations', type: 'direct' },
   { path: '/bookmarks', type: 'bookmarks' },
   { path: '/favourites', type: 'favourites' },
+  { path: '/trending', type: 'trending' },
   { path: '/explore', type: 'explore', params: { tab: 'posts' } },
   { path: '/explore/tags', type: 'explore', params: { tab: 'tags' } },
   { path: '/explore/suggestions', type: 'explore', params: { tab: 'people' } },

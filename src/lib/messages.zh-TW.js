@@ -35,6 +35,7 @@ export const messages = {
   'column.home': '首頁',
   'column.notifications': '通知',
   'column.explore': '探索',
+  'column.trending': '熱門',
   'column.local': '本站時間軸',
   'column.federated': '聯邦時間軸',
   'column.direct': '私訊',

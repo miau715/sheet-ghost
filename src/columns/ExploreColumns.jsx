@@ -68,6 +68,15 @@ function Suggestions() {
   return <AccountList list={list} empty={t('explore.empty')} actionsFor={(a) => <FollowToggle account={a} />} />;
 }
 
+/** The server's trending posts as a column of its own (the "熱門" link). */
+export function TrendingColumn({ frame }) {
+  return (
+    <Column {...frame} icon="trending" title={t('column.trending')}>
+      <TrendingPosts />
+    </Column>
+  );
+}
+
 export function ExploreColumn({ column, frame }) {
   const tab = column.params.tab || 'posts';
   return (
