@@ -1,13 +1,22 @@
 /*
  * Accent colours (appearance option "accent").
- * "mastodon" is the default set in tokens.css. The other five follow the Mastodon 5 theme
- * colours: soft tints on dark, deeper shades on light. Indigo was measured from screenshots;
- * orange, lime, pink and cyan are our own picks in the same spirit.
+ * "mastodon" is the default set in tokens.css. Two kinds:
+ *  - Deep: mastodon, and clay, sage, rose and teal, our own muted (Morandi-like) shades in the
+ *    hues of orange, lime, pink and cyan. The deep colour fills buttons with white text; links,
+ *    boosts and focus rings use a lighter shade of the same hue on dark and a deeper one on
+ *    light, so they stay readable.
+ *  - Soft: indigo, orange, lime, pink and cyan follow the Mastodon 5 theme colours: soft tints
+ *    on dark, deeper shades on light, used for everything. Indigo was measured from
+ *    screenshots; the other four are our own picks in the same spirit.
  * --swatch-* are also what the colour picker in the appearance settings shows.
  */
 
 :root {
   --swatch-mastodon: #4e32c0;
+  --swatch-clay: #7f5a43;
+  --swatch-sage: #5b6a44;
+  --swatch-rose: #7e5568;
+  --swatch-teal: #356d76;
   --swatch-indigo: #ccc0fc;
   --swatch-orange: #ffbf99;
   --swatch-lime: #c5e88e;
@@ -15,6 +24,29 @@
   --swatch-cyan: #93e2f0;
   --accent-on: #15151b; /* text on the soft dark-tone tints */
   --accent: var(--swatch-mastodon); /* the chosen accent; the tinted palette takes its hue */
+}
+
+/* Deep accents: the fill colour, its hover, and the shade for links etc. per tone */
+:root[data-accent='clay'] { --accent: var(--swatch-clay); --accent-hover: #8e6851; --accent-text: #d9b5a1; }
+:root[data-accent='sage'] { --accent: var(--swatch-sage); --accent-hover: #697852; --accent-text: #b6c4a1; }
+:root[data-accent='rose'] { --accent: var(--swatch-rose); --accent-hover: #8d6377; --accent-text: #d8b1c2; }
+:root[data-accent='teal'] { --accent: var(--swatch-teal); --accent-hover: #447b85; --accent-text: #99c7d0; }
+:root[data-accent='clay'][data-tone='light'] { --accent-text: #754d35; }
+:root[data-accent='sage'][data-tone='light'] { --accent-text: #4f5f36; }
+:root[data-accent='rose'][data-tone='light'] { --accent-text: #74495d; }
+:root[data-accent='teal'][data-tone='light'] { --accent-text: #23626c; }
+
+:root:is([data-accent='clay'], [data-accent='sage'], [data-accent='rose'], [data-accent='teal']) {
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: color-mix(in srgb, var(--accent-text) 15%, transparent);
+  /* text on the fill stays white, as in tokens.css */
+  --color-link: var(--accent-text);
+  --color-border-focus: var(--accent-text);
+  --color-boost: var(--accent-text);
+  --color-bg-bar-fill: var(--accent-text);
+  --color-bg-unread: color-mix(in srgb, var(--accent-text) 8%, transparent);
+  --color-unread-dot: var(--accent-text);
 }
 :root[data-tone='light'] {
   --swatch-indigo: #6753cb;
@@ -37,8 +69,8 @@
 :root[data-accent='pink'] { --accent: var(--swatch-pink); }
 :root[data-accent='cyan'] { --accent: var(--swatch-cyan); }
 
-/* Map the chosen accent onto every accent-coloured role. */
-:root[data-accent]:not([data-accent='mastodon']) {
+/* Soft accents: the chosen colour for every accent-coloured role. */
+:root:is([data-accent='indigo'], [data-accent='orange'], [data-accent='lime'], [data-accent='pink'], [data-accent='cyan']) {
   --color-accent: var(--accent);
   --color-accent-hover: color-mix(in srgb, var(--accent) 88%, black);
   --color-accent-soft: color-mix(in srgb, var(--accent) 15%, transparent);

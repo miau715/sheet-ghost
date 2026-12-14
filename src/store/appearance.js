@@ -16,7 +16,7 @@ export const APPEARANCE_OPTIONS = {
   scheme: ['dark', 'light', 'auto'], // auto = follow the system setting
   palette: ['tinted', 'neutral'], // base colours of the surfaces; tinted = grey in the accent's hue
   contrast: ['normal', 'high'],
-  accent: ['mastodon', 'indigo', 'orange', 'lime', 'pink', 'cyan'],
+  accent: ['mastodon', 'clay', 'sage', 'rose', 'teal', 'indigo', 'orange', 'lime', 'pink', 'cyan'], // deep ones first
   font: ['system', 'roboto', 'inter'],
   icons: ['material', 'phosphor'],
   shape: ['rounded', 'compact', 'none'], // corner radius: large, small, none
