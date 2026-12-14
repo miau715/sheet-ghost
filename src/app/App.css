@@ -28,6 +28,15 @@
 }
 .layout-single__side--end { padding: 0 var(--space-5); }
 
+/* Left sidebar (Mastodon 5): the column sits in the middle of the window and the sidebar
+ * next to it on the left. The two outer tracks share the leftover space equally; the left
+ * one never gets narrower than the sidebar, so on narrow windows the right one gives way. */
+.layout-single--sidebar {
+  display: grid;
+  grid-template-columns: minmax(var(--size-side-panel), 1fr) minmax(0, var(--size-single-column-max)) minmax(0, 1fr);
+}
+.layout-single--sidebar .layout-single__side--start { justify-self: end; }
+
 @media (--bp-mobile) {
   .layout-single__main { max-width: none; padding-bottom: var(--size-tab-bar-height); }
 }

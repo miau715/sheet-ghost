@@ -59,7 +59,7 @@ function SingleLayout({ path, viewport }) {
   useLayoutEffect(() => { window.scrollTo(0, 0); }, [key]);
   const sidebar = nav === 'sidebar' && viewport !== 'mobile';
   return (
-    <div class={`layout-single layout-single--${viewport}`}>
+    <div class={`layout-single layout-single--${viewport}${sidebar ? ' layout-single--sidebar' : ''}`}>
       {sidebar && (
         <aside class="layout-single__side layout-single__side--start">
           <NavigationSidebar path={path} />
