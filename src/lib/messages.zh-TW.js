@@ -264,6 +264,11 @@ export const messages = {
 
   // compose
   'compose.title': '發嘟',
+  'footer.about': '關於',
+  'footer.directory': '個人檔案目錄',
+  'footer.privacy': '隱私權政策',
+  'footer.getApps': '取得應用程式',
+  'footer.source': '檢視原始碼',
   'compose.newPost': '發嘟',
   'compose.placeholder': '想說些什麼？',
   'compose.placeholderDirect': '想私下說些什麼？',

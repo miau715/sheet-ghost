@@ -1,0 +1,13 @@
+.link-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin-top: auto;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-base);
+}
+.link-footer__line { margin: 0; }
+.link-footer__label { font-weight: var(--font-weight-medium); }
+.link-footer__link { color: inherit; text-decoration: underline; }
+.link-footer__link:hover { color: var(--color-text); }
