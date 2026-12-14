@@ -5,7 +5,28 @@
   width: calc(var(--size-emoji-picker-item) * 9 + var(--space-1) * 8);
   max-width: 100%;
 }
-.emoji-picker__scroll { height: var(--size-emoji-picker-height); overflow-y: auto; overscroll-behavior: contain; }
+.emoji-picker__scroll { position: relative; height: var(--size-emoji-picker-height); overflow-y: auto; overscroll-behavior: contain; }
+
+/* Category tabs: they share the row and scroll sideways if the picker is narrow. */
+.emoji-picker__tabs { display: flex; justify-content: space-between; gap: var(--space-1); overflow-x: auto; border-bottom: 1px solid var(--color-border); padding-bottom: var(--space-2); }
+
+.emoji-picker__search { display: flex; align-items: center; gap: var(--space-4); }
+.emoji-picker__search-input { flex: 1; min-width: 0; }
+.emoji-picker__tone {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-emoji-picker-item);
+  height: var(--size-emoji-picker-item);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  cursor: pointer;
+}
+.emoji-picker__tone:hover { background: var(--color-accent-soft); }
+.emoji-picker__tones { display: flex; justify-content: flex-end; gap: var(--space-1); }
 .emoji-picker__group + .emoji-picker__group { margin-top: var(--space-5); }
 .emoji-picker__heading {
   margin: 0 0 var(--space-2);
@@ -28,6 +49,13 @@
   cursor: pointer;
 }
 .emoji-picker__item:hover,
-.emoji-picker__item:focus-visible { background: var(--color-accent-soft); }
+.emoji-picker__item:focus-visible,
+.emoji-picker__item.is-active { background: var(--color-accent-soft); }
 .emoji-picker__image { width: 100%; height: 100%; object-fit: contain; }
+/* A Unicode emoji, drawn by the system's colour emoji font at the size of a custom one */
+.emoji-picker__native {
+  font-family: var(--font-family-emoji);
+  font-size: calc(var(--size-emoji-picker-item) - var(--space-2) * 2 - var(--space-2));
+  line-height: 1;
+}
 .emoji-picker__empty { margin: 0; padding: var(--space-6); color: var(--color-text-muted); font-size: var(--font-size-sm); text-align: center; }

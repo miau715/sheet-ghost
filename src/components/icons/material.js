@@ -71,6 +71,16 @@ import i_gavel from "@material-symbols/svg-400/outlined/gavel.svg?raw";
 import i_group from "@material-symbols/svg-400/outlined/group.svg?raw";
 import i_admin from "@material-symbols/svg-400/outlined/shield_person.svg?raw";
 import i_drag from "@material-symbols/svg-400/outlined/drag_indicator.svg?raw";
+import i_emojiFrequent from "@material-symbols/svg-400/outlined/schedule.svg?raw";
+import i_emojiCustom from "@material-symbols/svg-400/outlined/asterisk.svg?raw";
+import i_emojiSmileys from "@material-symbols/svg-400/outlined/mood.svg?raw";
+import i_emojiPeople from "@material-symbols/svg-400/outlined/emoji_people.svg?raw";
+import i_emojiNature from "@material-symbols/svg-400/outlined/emoji_nature.svg?raw";
+import i_emojiFood from "@material-symbols/svg-400/outlined/emoji_food_beverage.svg?raw";
+import i_emojiTravel from "@material-symbols/svg-400/outlined/emoji_transportation.svg?raw";
+import i_emojiActivities from "@material-symbols/svg-400/outlined/sports_basketball.svg?raw";
+import i_emojiObjects from "@material-symbols/svg-400/outlined/emoji_objects.svg?raw";
+import i_emojiSymbols from "@material-symbols/svg-400/outlined/emoji_symbols.svg?raw";
 
 const icons = {
   home: i_home,
@@ -144,6 +154,16 @@ const icons = {
   group: i_group,
   admin: i_admin,
   drag: i_drag,
+  emojiFrequent: i_emojiFrequent,
+  emojiCustom: i_emojiCustom,
+  emojiSmileys: i_emojiSmileys,
+  emojiPeople: i_emojiPeople,
+  emojiNature: i_emojiNature,
+  emojiFood: i_emojiFood,
+  emojiTravel: i_emojiTravel,
+  emojiActivities: i_emojiActivities,
+  emojiObjects: i_emojiObjects,
+  emojiSymbols: i_emojiSymbols,
 };
 
 export default { viewBox: '0 -960 960 960', icons };

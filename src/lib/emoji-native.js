@@ -1,0 +1,106 @@
+// Unicode emoji for the emoji picker, from emojibase-data (MIT) with Traditional Chinese names
+// (Unicode CLDR). The data is only downloaded when the picker first opens.
+
+/** Picker sections in order, with the emojibase group number each one shows. */
+export const NATIVE_GROUPS = [
+  { key: 'smileys', group: 0, icon: 'emojiSmileys' },
+  { key: 'people', group: 1, icon: 'emojiPeople' },
+  { key: 'nature', group: 3, icon: 'emojiNature' },
+  { key: 'food', group: 4, icon: 'emojiFood' },
+  { key: 'travel', group: 5, icon: 'emojiTravel' },
+  { key: 'activities', group: 6, icon: 'emojiActivities' },
+  { key: 'objects', group: 7, icon: 'emojiObjects' },
+  { key: 'symbols', group: 8, icon: 'emojiSymbols' },
+  { key: 'flags', group: 9, icon: 'flag' },
+];
+
+/** Skin tones 1–5 (0 = none), with a hand to show each on the tone button. */
+export const SKIN_TONES = [0, 1, 2, 3, 4, 5];
+export const TONE_SAMPLE = ['✋', '✋🏻', '✋🏼', '✋🏽', '✋🏾', '✋🏿'];
+
+const SEARCH_MAX = 200;
+
+/**
+ * The newest emoji version this system draws in colour, so emojis it would show as empty
+ * boxes or as separate pieces are left out. Without a canvas (tests), everything is kept.
+ */
+function supportedVersion(data) {
+  let ctx;
+  try { ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); } catch { ctx = null; }
+  if (!ctx) return Infinity;
+  const size = 20;
+  ctx.canvas.width = size * 3;
+  ctx.canvas.height = size * 1.5;
+  ctx.font = `${size}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+  ctx.textBaseline = 'top';
+  const base = ctx.measureText('😀').width;
+  const draws = (emoji) => {
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.fillStyle = '#000';
+    ctx.fillText(emoji, 0, 0);
+    // A sequence the font does not know comes out as two or more pictures side by side.
+    if (ctx.measureText(emoji).width > base * 1.5) return false;
+    const px = ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height).data;
+    for (let i = 0; i < px.length; i += 4) {
+      // Any coloured pixel: a colour emoji, not a black "missing" box.
+      if (px[i + 3] && (Math.abs(px[i] - px[i + 1]) > 20 || Math.abs(px[i + 1] - px[i + 2]) > 20)) return true;
+    }
+    return false;
+  };
+  const versions = [...new Set(data.map((e) => e.version))].filter((v) => v >= 11).sort((a, b) => b - a);
+  for (const v of versions) {
+    const sample = data.find((e) => e.version === v && e.group !== undefined && e.group !== 2);
+    if (sample && draws(sample.emoji)) return v;
+  }
+  return 11;
+}
+
+/** Turn emojibase data into picker sections. */
+export function prepareNative(data, maxVersion = Infinity) {
+  const sections = NATIVE_GROUPS.map((g) => ({ ...g, list: [] }));
+  const byGroup = new Map(sections.map((s) => [s.group, s]));
+  const byEmoji = new Map();
+  [...data]
+    .filter((e) => byGroup.has(e.group) && e.version <= maxVersion)
+    .sort((a, b) => a.order - b.order)
+    .forEach((e) => {
+      const skins = e.skins
+        ?.filter((s) => s.version <= maxVersion && typeof s.tone === 'number')
+        .reduce((acc, s) => ({ ...acc, [s.tone]: s.emoji }), {});
+      const item = {
+        emoji: e.emoji,
+        label: e.label,
+        search: [e.label, ...(e.tags || [])].join(' ').toLowerCase(),
+        skins: skins && Object.keys(skins).length ? skins : null,
+      };
+      byGroup.get(e.group).list.push(item);
+      byEmoji.set(e.emoji, item);
+    });
+  return { sections, byEmoji };
+}
+
+let loading = null;
+/** { sections, byEmoji }, loaded once. */
+export function loadNativeEmojis() {
+  loading ??= import('emojibase-data/zh-hant/data.json').then((m) => {
+    const data = m.default;
+    return prepareNative(data, supportedVersion(data));
+  });
+  return loading;
+}
+
+/** The emoji to insert for an item with the chosen skin tone. */
+export const withTone = (item, tone) => (tone && item.skins?.[tone]) || item.emoji;
+
+/** Native emojis whose name or keywords contain the query. */
+export function searchNative(native, query) {
+  const q = query.toLowerCase();
+  const out = [];
+  for (const s of native.sections) {
+    for (const item of s.list) {
+      if (item.search.includes(q)) out.push(item);
+      if (out.length >= SEARCH_MAX) return out;
+    }
+  }
+  return out;
+}

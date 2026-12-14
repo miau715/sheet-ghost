@@ -79,4 +79,6 @@ Colours, sizes, spacing, radii, shadows and breakpoints come from `src/styles/to
 (plus the appearance overrides) and `src/styles/media.css`. Components define their own
 appearance; pages only place them. No CSS or source is copied from Mastodon (AGPL); the
 Mastodon 4.7 and Mastodon 5 colours were measured from screenshots. Third-party assets: Material Symbols
-(Apache-2.0), Phosphor icons (MIT), Roboto and Inter fonts (SIL OFL 1.1).
+(Apache-2.0), Phosphor icons (MIT), Roboto and Inter fonts (SIL OFL 1.1),
+emojibase-data (MIT; emoji names from Unicode CLDR) for the picker's Unicode emoji, which
+load on demand the first time the picker opens.

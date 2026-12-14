@@ -135,11 +135,11 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
     update({ text: value });
     setToken(tokenAtCaret(value, e.currentTarget.selectionStart));
   };
-  const insertEmoji = (emoji) => {
+  const insertEmoji = ({ text, pad }) => {
     const el = textRef.current;
     const start = el ? el.selectionStart : s.text.length;
     const end = el ? el.selectionEnd : s.text.length;
-    const res = insertAtCaret(s.text, start, end, `:${emoji.shortcode}:`);
+    const res = insertAtCaret(s.text, start, end, text, { pad });
     update({ text: res.text });
     requestAnimationFrame(() => {
       textRef.current?.focus();

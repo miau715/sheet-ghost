@@ -34,11 +34,11 @@ export function insertSuggestion(text, token, replacement) {
 }
 
 /** Insert text at the caret, padding with spaces so shortcodes are recognised. Returns { text, caret }. */
-export function insertAtCaret(text, start, end, insert) {
+export function insertAtCaret(text, start, end, insert, { pad = true } = {}) {
   const before = text.slice(0, start);
   const after = text.slice(end);
-  const pre = before && !/\s$/.test(before) ? ' ' : '';
-  const post = after && /^\s/.test(after) ? '' : ' ';
+  const pre = pad && before && !/\s$/.test(before) ? ' ' : '';
+  const post = !pad || (after && /^\s/.test(after)) ? '' : ' ';
   const value = `${pre}${insert}${post}`;
   return { text: `${before}${value}${after}`, caret: before.length + value.length };
 }

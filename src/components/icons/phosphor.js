@@ -72,6 +72,16 @@ import i_gavel from "@phosphor-icons/core/assets/regular/gavel.svg?raw";
 import i_group from "@phosphor-icons/core/assets/regular/users.svg?raw";
 import i_admin from "@phosphor-icons/core/assets/regular/shield-check.svg?raw";
 import i_drag from "@phosphor-icons/core/assets/regular/dots-six-vertical.svg?raw";
+import i_emojiFrequent from "@phosphor-icons/core/assets/regular/clock.svg?raw";
+import i_emojiCustom from "@phosphor-icons/core/assets/regular/asterisk.svg?raw";
+import i_emojiSmileys from "@phosphor-icons/core/assets/regular/smiley.svg?raw";
+import i_emojiPeople from "@phosphor-icons/core/assets/regular/hand-waving.svg?raw";
+import i_emojiNature from "@phosphor-icons/core/assets/regular/paw-print.svg?raw";
+import i_emojiFood from "@phosphor-icons/core/assets/regular/hamburger.svg?raw";
+import i_emojiTravel from "@phosphor-icons/core/assets/regular/car.svg?raw";
+import i_emojiActivities from "@phosphor-icons/core/assets/regular/basketball.svg?raw";
+import i_emojiObjects from "@phosphor-icons/core/assets/regular/lightbulb.svg?raw";
+import i_emojiSymbols from "@phosphor-icons/core/assets/regular/heart.svg?raw";
 
 const icons = {
   home: i_home,
@@ -145,6 +155,16 @@ const icons = {
   group: i_group,
   admin: i_admin,
   drag: i_drag,
+  emojiFrequent: i_emojiFrequent,
+  emojiCustom: i_emojiCustom,
+  emojiSmileys: i_emojiSmileys,
+  emojiPeople: i_emojiPeople,
+  emojiNature: i_emojiNature,
+  emojiFood: i_emojiFood,
+  emojiTravel: i_emojiTravel,
+  emojiActivities: i_emojiActivities,
+  emojiObjects: i_emojiObjects,
+  emojiSymbols: i_emojiSymbols,
 };
 
 export default { viewBox: '0 0 256 256', icons };
