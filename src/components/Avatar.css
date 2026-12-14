@@ -18,7 +18,9 @@
   object-fit: cover;
   border-radius: inherit;
 }
-.avatar--with-overlay .avatar__image { width: 75%; height: 75%; }
+/* With an overlay the box is transparent: only the two images are visible. */
+.avatar--with-overlay { background: transparent; }
+.avatar--with-overlay .avatar__image { width: 75%; height: 75%; background: var(--color-bg-raised); }
 .avatar__overlay {
   position: absolute;
   right: 0;

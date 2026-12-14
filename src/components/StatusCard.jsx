@@ -153,7 +153,11 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
 
       <header class="status__header">
         <a class="status__account" href={`#${accountPath(status.account)}`}>
-          <Avatar account={status.account} size={isEmbedded ? 'xs' : 'md'} />
+          <Avatar
+            account={status.account}
+            size={isEmbedded ? 'xs' : 'md'}
+            overlay={wrapper.reblog && !isEmbedded ? wrapper.account : undefined}
+          />
           <DisplayName account={status.account} layout={isEmbedded ? 'inline' : 'stacked'} />
         </a>
         {!isDetail && !isEmbedded && (
