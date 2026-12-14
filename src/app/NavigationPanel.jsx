@@ -100,7 +100,6 @@ export function NavigationPanel({ path }) {
   return (
     <nav class="nav-panel" aria-label={t('nav.label')}>
       <a class="nav-panel__server" href="#/home" title={instance?.title}>
-        {instance?.thumbnail?.url && <img class="nav-panel__server-logo" src={instance.thumbnail.url} alt="" />}
         <span class="nav-panel__server-name">{instance?.domain || instance?.uri || origin}</span>
       </a>
       <NavLink href="#/home" icon="home" label={t('column.home')} active={is('/home')} />
