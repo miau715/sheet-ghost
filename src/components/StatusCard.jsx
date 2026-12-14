@@ -31,7 +31,7 @@ function matchFilter(status, context) {
 /**
  * A post. Reads the status from the shared cache so interactions in other columns stay in sync.
  *   id        status id (may be a boost wrapper)
- *   variant   timeline | detail | muted (inside notifications) | ancestor
+ *   variant   timeline | detail | embedded (compact copy inside a notification)
  *   context   filter context: home | notifications | public | thread | account
  *   prepend   extra line above the post (notifications use this)
  */
@@ -63,6 +63,7 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
   }
 
   const isDetail = variant === 'detail';
+  const isEmbedded = variant === 'embedded';
   const mediaPref = prefs['reading:expand:media'];
   const mediaVisible = mediaPref === 'show_all' ? true : mediaPref === 'hide_all' ? false : !status.sensitive;
   const translation = showTranslation && status.translation;
@@ -112,11 +113,16 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
         </div>
       )}
       {status.poll && <Poll poll={status.poll} statusId={status.id} isOwn={status.account.id === sessionStore.get().me?.id} />}
-      {status.media_attachments?.length > 0 && (
+      {isEmbedded && status.media_attachments?.length > 0 && (
+        <div class="status__attachments">
+          <Icon name="media" className="icon--sm" /> {t('status.attachments', { count: status.media_attachments.length })}
+        </div>
+      )}
+      {!isEmbedded && status.media_attachments?.length > 0 && (
         // Opening a content warning also reveals its media, like Mastodon.
         <MediaGallery media={status.media_attachments} sensitive={status.sensitive} defaultVisible={mediaPref !== 'hide_all' && (mediaVisible || !!status.spoiler_text)} />
       )}
-      {!status.media_attachments?.length && !status.poll && status.card && <PreviewCard card={status.card} large={isDetail} />}
+      {!isEmbedded && !status.media_attachments?.length && !status.poll && status.card && <PreviewCard card={status.card} large={isDetail} />}
     </>
   );
 
@@ -147,10 +153,10 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
 
       <header class="status__header">
         <a class="status__account" href={`#${accountPath(status.account)}`}>
-          <Avatar account={status.account} size={variant === 'muted' ? 'sm' : 'md'} />
-          <DisplayName account={status.account} />
+          <Avatar account={status.account} size={isEmbedded ? 'xs' : 'md'} />
+          <DisplayName account={status.account} layout={isEmbedded ? 'inline' : 'stacked'} />
         </a>
-        {!isDetail && (
+        {!isDetail && !isEmbedded && (
           <a class="status__time" href={`#${statusPath(status)}`} title={fullDate(status.created_at)}>
             {status.visibility !== 'public' && <Icon name={VIS_ICON[status.visibility]} className="icon--sm" label={t(`visibility.${status.visibility}`)} />}
             <time datetime={status.created_at}>{relativeTime(status.created_at)}</time>
@@ -181,7 +187,7 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
         </div>
       )}
 
-      {variant !== 'muted' && <ActionBar status={status} variant={isDetail ? 'detail' : 'timeline'} />}
+      {!isEmbedded && <ActionBar status={status} variant={isDetail ? 'detail' : 'timeline'} />}
     </article>
   );
 }

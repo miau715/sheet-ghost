@@ -7,8 +7,9 @@ import './DropdownMenu.css';
  * Menu that opens from a trigger. Rendered in a portal so it is never clipped by a column.
  *   trigger: ({ open, toggle, ref }) => JSX    the element that opens the menu
  *   items:   [{ label, icon, description, onClick, href, danger, active } | null]   null = separator
+ *   content: ({ close }) => JSX   panel variant: free content (e.g. emoji picker) instead of items
  */
-export function DropdownMenu({ trigger, items, align = 'end' }) {
+export function DropdownMenu({ trigger, items = [], content, align = 'end', label }) {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState(null);
   const triggerRef = useRef(null);
@@ -29,7 +30,7 @@ export function DropdownMenu({ trigger, items, align = 'end' }) {
     let left = align === 'end' ? r.right - m.width : r.left;
     left = Math.min(Math.max(4, left), window.innerWidth - m.width - 4);
     setPos({ top, left });
-    menuRef.current.querySelector('.dropdown-menu__item')?.focus();
+    menuRef.current.querySelector('.dropdown-menu__item, input')?.focus();
   }, [open]);
 
   useEffect(() => {
@@ -39,7 +40,7 @@ export function DropdownMenu({ trigger, items, align = 'end' }) {
     };
     const onKey = (e) => {
       if (e.key === 'Escape') { close(); triggerRef.current?.querySelector('button, a')?.focus(); }
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (!content && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
         const els = [...menuRef.current.querySelectorAll('.dropdown-menu__item')];
         const i = els.indexOf(document.activeElement);
         const next = e.key === 'ArrowDown' ? (i + 1) % els.length : (i - 1 + els.length) % els.length;
@@ -74,11 +75,13 @@ export function DropdownMenu({ trigger, items, align = 'end' }) {
       {open && host && createPortal(
         <div
           ref={menuRef}
-          class="dropdown-menu"
-          role="menu"
+          class={`dropdown-menu${content ? ' dropdown-menu--panel' : ''}`}
+          role={content ? 'dialog' : 'menu'}
+          aria-label={label}
           style={pos ? { top: `${pos.top}px`, left: `${pos.left}px` } : { visibility: 'hidden' }}
         >
-          {items.filter((i) => i !== undefined && i !== false).map((item, idx) =>
+          {content && content({ close })}
+          {!content && items.filter((i) => i !== undefined && i !== false).map((item, idx) =>
             item === null ? (
               <div key={`sep${idx}`} class="dropdown-menu__separator" role="separator" />
             ) : item.href ? (

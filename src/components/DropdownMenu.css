@@ -43,3 +43,12 @@
 .dropdown-menu__item:hover .dropdown-menu__description,
 .dropdown-menu__item:focus-visible .dropdown-menu__description { color: inherit; }
 .dropdown-menu__separator { height: 1px; margin: var(--space-2) 0; background: var(--color-text-on-menu-muted); opacity: 0.3; }
+
+/* Panel variant: dark popover holding free content (emoji picker). */
+.dropdown-menu--panel {
+  max-width: calc(100vw - var(--space-4) * 2);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-raised);
+  color: var(--color-text);
+}

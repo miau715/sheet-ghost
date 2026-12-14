@@ -5,8 +5,8 @@ import { Button } from '../components/Button.jsx';
 import { confirmDialog } from '../components/Dialog.jsx';
 import { NotificationList } from './Lists.jsx';
 import { usePagedList } from './usePagedList.js';
-import { putNotification } from '../store/entities.js';
-import { api } from '../store/session.js';
+import { api, sessionStore } from '../store/session.js';
+import { extractV2, groupFromV2, normalizeV1, mergeOlder, mergeNewer } from '../store/notificationGroups.js';
 import { notificationsUnread, notificationsOpen } from '../store/notifications.js';
 import { updateColumnParams } from '../store/layout.js';
 import { t } from '../lib/i18n.js';
@@ -28,10 +28,16 @@ export function NotificationsColumn({ column, frame }) {
   const [lastRead, setLastRead] = useState(null);
   const types = FILTERS[filter];
 
+  // Mastodon 4.3+ (API v2) groups notifications on the server; older servers are grouped here.
+  const v2 = (sessionStore.get().instance?.api_versions?.mastodon ?? 0) >= 2;
   const list = usePagedList({
-    path: '/api/v1/notifications',
+    path: v2 ? '/api/v2/notifications' : '/api/v1/notifications',
     params: { types: types || undefined },
-    normalize: putNotification,
+    extract: v2 ? extractV2 : undefined,
+    normalize: v2 ? groupFromV2 : normalizeV1,
+    normalizeLive: normalizeV1, // streaming always sends v1 notifications
+    mergePage: mergeOlder,
+    mergeLive: mergeNewer,
     stream: {
       name: 'user',
       params: {},
@@ -50,7 +56,7 @@ export function NotificationsColumn({ column, frame }) {
     notificationsUnread.set(0);
     return () => notificationsOpen.set((n) => n - 1);
   }, []);
-  const newest = list.items[0]?.id;
+  const newest = list.items[0]?.most_recent_notification_id;
   useEffect(() => {
     if (!newest || filter !== 'all') return;
     notificationsUnread.set(0);

@@ -33,4 +33,14 @@ export function insertSuggestion(text, token, replacement) {
   return { text: next, caret: token.start + replacement.length + 1 };
 }
 
+/** Insert text at the caret, padding with spaces so shortcodes are recognised. Returns { text, caret }. */
+export function insertAtCaret(text, start, end, insert) {
+  const before = text.slice(0, start);
+  const after = text.slice(end);
+  const pre = before && !/\s$/.test(before) ? ' ' : '';
+  const post = after && /^\s/.test(after) ? '' : ' ';
+  const value = `${pre}${insert}${post}`;
+  return { text: `${before}${value}${after}`, caret: before.length + value.length };
+}
+
 export const POLL_DURATIONS = [300, 1800, 3600, 21600, 86400, 259200, 604800];

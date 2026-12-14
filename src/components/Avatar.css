@@ -6,6 +6,7 @@
   background: var(--color-bg-raised);
 }
 .avatar--xs { width: var(--size-avatar-xs); height: var(--size-avatar-xs); }
+.avatar--xsm { width: var(--size-avatar-xsm); height: var(--size-avatar-xsm); }
 .avatar--sm { width: var(--size-avatar-sm); height: var(--size-avatar-sm); }
 .avatar--md { width: var(--size-avatar-md); height: var(--size-avatar-md); }
 .avatar--lg { width: var(--size-avatar-lg); height: var(--size-avatar-lg); }

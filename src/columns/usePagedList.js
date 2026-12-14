@@ -10,10 +10,24 @@ const itemKey = (item) => (typeof item === 'string' ? item : item.id);
  * options:
  *   path, params        REST endpoint for the first page
  *   normalize(raw)      store entities, return the list item (status id string or object with .id)
+ *   extract(data)       response body -> array of raw items (default: the body itself)
+ *   normalizeLive(raw)  like normalize, for streamed items (default: normalize)
+ *   mergePage(cur, page)  combine an older page into the list (default: append, skipping duplicates)
+ *   mergeLive(cur, item)  combine a newer item into the list (default: prepend unless present)
  *   stream              { name, params, accept(event, payload) -> raw item | null } optional
  *   enabled             false to wait (e.g. account id not resolved yet)
  */
-export function usePagedList({ path, params, normalize = putStatus, stream, enabled = true, deps = [] }) {
+const defaultExtract = (data) => (Array.isArray(data) ? data : []);
+const defaultMergePage = (cur, page) => {
+  const seen = new Set(cur.map(itemKey));
+  return [...cur, ...page.filter((i) => !seen.has(itemKey(i)))];
+};
+const defaultMergeLive = (cur, item) => (cur.some((i) => itemKey(i) === itemKey(item)) ? cur : [item, ...cur]);
+
+export function usePagedList({
+  path, params, normalize = putStatus, normalizeLive, extract = defaultExtract,
+  mergePage = defaultMergePage, mergeLive = defaultMergeLive, stream, enabled = true, deps = [],
+}) {
   const [items, setItems] = useState([]);
   const [pending, setPending] = useState([]);
   const [next, setNext] = useState(null);
@@ -22,8 +36,9 @@ export function usePagedList({ path, params, normalize = putStatus, stream, enab
   const [loaded, setLoaded] = useState(false);
   const { scrollRef } = useColumn();
   const generation = useRef(0);
-  const normalizeRef = useRef(normalize);
-  normalizeRef.current = normalize;
+  // Keep the latest callbacks without re-running effects.
+  const fns = useRef({});
+  fns.current = { normalize, normalizeLive: normalizeLive || normalize, extract, mergePage, mergeLive };
 
   const load = useCallback(async (url) => {
     const gen = generation.current;
@@ -32,13 +47,10 @@ export function usePagedList({ path, params, normalize = putStatus, stream, enab
     try {
       const res = url ? await api().page(url) : await api().page(path, params);
       if (gen !== generation.current) return;
-      const list = (Array.isArray(res.data) ? res.data : []).map((r) => normalizeRef.current(r)).filter(Boolean);
-      setItems((cur) => {
-        if (!url) return list;
-        const seen = new Set(cur.map(itemKey));
-        return [...cur, ...list.filter((i) => !seen.has(itemKey(i)))];
-      });
-      setNext(list.length ? res.links.next || null : null);
+      const raw = fns.current.extract(res.data);
+      const list = raw.map((r) => fns.current.normalize(r)).filter(Boolean);
+      setItems((cur) => fns.current.mergePage(url ? cur : [], list));
+      setNext(raw.length ? res.links.next || null : null);
       setLoaded(true);
     } catch (e) {
       if (gen === generation.current) setError(e);
@@ -68,7 +80,7 @@ export function usePagedList({ path, params, normalize = putStatus, stream, enab
           const k = itemKey(i);
           if (k === id) return false;
           if (typeof i === 'string') return statuses.get(i)?.reblog?.id !== id;
-          return i.status?.id !== id;
+          return i.status?.id !== id && i.status_id !== id;
         });
         setItems(drop);
         setPending(drop);
@@ -80,20 +92,18 @@ export function usePagedList({ path, params, normalize = putStatus, stream, enab
       }
       const raw = stream.accept(event, payload);
       if (!raw) return;
-      const item = normalizeRef.current(raw);
+      const item = fns.current.normalizeLive(raw);
       if (!item) return;
       const atTop = !scrollRef.current || scrollRef.current.scrollTop < 5;
-      const add = (list) => (list.some((i) => itemKey(i) === itemKey(item)) ? list : [item, ...list]);
+      const add = (list) => fns.current.mergeLive(list, item);
       if (atTop) setItems(add);
       else setPending(add);
     });
   }, [enabled, stream?.name, JSON.stringify(stream?.params)]);
 
   const flushPending = () => {
-    setItems((cur) => {
-      const seen = new Set(cur.map(itemKey));
-      return [...pending.filter((i) => !seen.has(itemKey(i))), ...cur];
-    });
+    // Oldest pending first, so the newest ends up on top.
+    setItems((cur) => [...pending].reverse().reduce((acc, i) => fns.current.mergeLive(acc, i), cur));
     setPending([]);
     scrollRef.current?.scrollTo({ top: 0 });
   };

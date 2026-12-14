@@ -88,6 +88,7 @@
   --size-icon-md: 20px;
   --size-icon-lg: 24px;
   --size-avatar-xs: 24px;
+  --size-avatar-xsm: 28px;
   --size-avatar-sm: 36px;
   --size-avatar-md: 46px;
   --size-avatar-lg: 90px;
@@ -108,6 +109,8 @@
   --size-poll-bar-height: 6px;
   --size-card-thumb: 120px;
   --size-badge: 8px;
+  --size-emoji-picker-item: 32px;
+  --size-emoji-picker-height: 280px;
 
   /* ---- Radius ---- */
   --radius-sm: 4px;

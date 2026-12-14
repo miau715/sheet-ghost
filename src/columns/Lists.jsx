@@ -6,6 +6,7 @@ import { AccountRow } from '../components/AccountRow.jsx';
 import { NotificationItem } from '../components/NotificationItem.jsx';
 import { Button } from '../components/Button.jsx';
 import { t } from '../lib/i18n.js';
+import { isAfter } from '../store/notificationGroups.js';
 
 function ListFrame({ list, empty, children }) {
   const { pending, flushPending, loadMore, hasMore, loading, error, loaded, items, reload } = list;
@@ -43,13 +44,9 @@ export function AccountList({ list, empty, actionsFor }) {
 }
 
 export function NotificationList({ list, empty, lastReadId }) {
-  const isUnread = (n) => {
-    if (!lastReadId) return false;
-    try { return BigInt(n.id) > BigInt(lastReadId); } catch { return n.id > lastReadId; }
-  };
   return (
     <ListFrame list={list} empty={empty || t('notifications.empty')}>
-      {list.items.map((n) => <NotificationItem key={n.id} notification={n} unread={isUnread(n)} />)}
+      {list.items.map((g) => <NotificationItem key={g.group_key} group={g} unread={isAfter(g.most_recent_notification_id, lastReadId)} />)}
     </ListFrame>
   );
 }

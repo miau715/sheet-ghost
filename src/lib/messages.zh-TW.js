@@ -139,13 +139,17 @@ export const messages = {
   'notifications.clearTitle': '清除通知？',
   'notifications.clearConfirm': '確定要永久清除所有通知嗎？',
   'notification.favourite': '{name} 把你的嘟文加入了最愛',
+  'notification.favouriteGroup': '{name} 和其他 {count} 人把你的嘟文加入了最愛',
   'notification.reblog': '{name} 轉嘟了你的嘟文',
+  'notification.reblogGroup': '{name} 和其他 {count} 人轉嘟了你的嘟文',
   'notification.follow': '{name} 跟隨了你',
+  'notification.followGroup': '{name} 和其他 {count} 人跟隨了你',
   'notification.followRequest': '{name} 請求跟隨你',
   'notification.poll': '你參與或建立的投票已結束',
   'notification.status': '{name} 剛剛發嘟',
   'notification.update': '{name} 編輯了嘟文',
   'notification.signUp': '{name} 註冊了',
+  'notification.signUpGroup': '{name} 和其他 {count} 人註冊了',
   'notification.report': '{name} 提出了檢舉',
   'notification.severed': '因為管理操作，你失去了部分跟隨關係',
   'notification.moderation': '你收到了管理員的警告',
@@ -212,6 +216,7 @@ export const messages = {
   'status.boostsCount': '次轉嘟',
   'status.favouritesCount': '次最愛',
   'status.notFound': '找不到這則嘟文，可能已被刪除。',
+  'status.attachments': '{count} 個附件',
 
   // visibility
   'visibility.public': '公開',
@@ -339,4 +344,13 @@ export const messages = {
   'report.forward': '同時轉寄匿名副本給 {domain}',
   'report.submit': '送出檢舉',
   'report.sent': '已送出檢舉，謝謝你。',
+
+  // emoji picker
+  'emoji.picker': '插入自訂表情',
+  'emoji.search': '搜尋表情',
+  'emoji.recent': '最近使用',
+  'emoji.custom': '自訂表情',
+  'emoji.results': '搜尋結果',
+  'emoji.none': '這個伺服器沒有自訂表情。',
+  'emoji.noResults': '找不到符合的表情。',
 };

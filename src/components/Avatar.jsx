@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import './Avatar.css';
 
 /**
- * Account avatar. size: xs | sm | md | lg. Animated avatars only play on hover,
+ * Account avatar. size: xs | xsm | sm | md | lg. Animated avatars only play on hover,
  * like Mastodon's default "auto-play animated GIFs: off".
  * `overlay` (another account) draws a small avatar in the corner, used for boosts.
  * `ring` draws a border in the column colour, for avatars overlapping a header image.

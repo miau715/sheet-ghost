@@ -11,7 +11,8 @@ import { toast } from '../components/Toast.jsx';
 import { useStore } from '../lib/store.js';
 import { t } from '../lib/i18n.js';
 import { htmlToText } from '../lib/html.js';
-import { countChars, tokenAtCaret, insertSuggestion, POLL_DURATIONS } from '../lib/compose-utils.js';
+import { countChars, tokenAtCaret, insertSuggestion, insertAtCaret, POLL_DURATIONS } from '../lib/compose-utils.js';
+import { EmojiPicker } from '../components/EmojiPicker.jsx';
 import { composeStore, resetCompose } from '../store/compose.js';
 import { api, sessionStore, instanceLimits } from '../store/session.js';
 import { putStatus, putAccount } from '../store/entities.js';
@@ -101,6 +102,7 @@ function Autocomplete({ token, onPick }) {
 export function ComposeForm({ onPosted, autoFocus = false }) {
   const s = useStore(composeStore);
   const me = useStore(sessionStore, (x) => x.me);
+  const customEmojis = useStore(sessionStore, (x) => x.customEmojis);
   const limits = instanceLimits();
   const [busy, setBusy] = useState(false);
   const [token, setToken] = useState(null);
@@ -129,6 +131,18 @@ export function ComposeForm({ onPosted, autoFocus = false }) {
     update({ text: value });
     setToken(tokenAtCaret(value, e.currentTarget.selectionStart));
   };
+  const insertEmoji = (emoji) => {
+    const el = textRef.current;
+    const start = el ? el.selectionStart : s.text.length;
+    const end = el ? el.selectionEnd : s.text.length;
+    const res = insertAtCaret(s.text, start, end, `:${emoji.shortcode}:`);
+    update({ text: res.text });
+    requestAnimationFrame(() => {
+      textRef.current?.focus();
+      textRef.current?.setSelectionRange(res.caret, res.caret);
+    });
+  };
+
   const pick = (replacement) => {
     const res = insertSuggestion(s.text, token, replacement);
     update({ text: res.text });
@@ -328,10 +342,10 @@ export function ComposeForm({ onPosted, autoFocus = false }) {
             accept={(sessionStore.get().instance?.configuration?.media_attachments?.supported_mime_types || ['image/*', 'video/*', 'audio/*']).join(',')}
             onChange={(e) => { addFiles(e.currentTarget.files); e.currentTarget.value = ''; }}
           />
-          <IconButton icon="media" size="lg" label={t('compose.addMedia')} disabled={!!s.poll || s.media.length >= limits.maxMedia} onClick={() => fileRef.current.click()} />
+          <IconButton icon="media" label={t('compose.addMedia')} disabled={!!s.poll || s.media.length >= limits.maxMedia} onClick={() => fileRef.current.click()} />
           <IconButton
             icon="poll"
-            size="lg"
+           
             label={s.poll ? t('compose.removePoll') : t('compose.addPoll')}
             active={!!s.poll}
             disabled={s.media.length > 0}
@@ -341,10 +355,18 @@ export function ComposeForm({ onPosted, autoFocus = false }) {
             align="start"
             items={visItems}
             trigger={({ toggle, open }) => (
-              <IconButton icon={VIS_ICON[s.visibility]} size="lg" label={t('compose.visibility', { v: t(`visibility.${s.visibility}`) })} active={open} aria-haspopup="menu" aria-expanded={open} onClick={toggle} disabled={!!s.editId} />
+              <IconButton icon={VIS_ICON[s.visibility]} label={t('compose.visibility', { v: t(`visibility.${s.visibility}`) })} active={open} aria-haspopup="menu" aria-expanded={open} onClick={toggle} disabled={!!s.editId} />
             )}
           />
-          <IconButton icon="warning" size="lg" label={t('compose.contentWarning')} active={s.spoilerOn} aria-pressed={s.spoilerOn} onClick={() => update((st) => ({ spoilerOn: !st.spoilerOn }))} />
+          <DropdownMenu
+            align="start"
+            label={t('emoji.picker')}
+            content={({ close }) => <EmojiPicker emojis={customEmojis} onPick={(e) => { close(); insertEmoji(e); }} />}
+            trigger={({ toggle, open }) => (
+              <IconButton icon="emoji" label={t('emoji.picker')} active={open} aria-haspopup="dialog" aria-expanded={open} onClick={toggle} />
+            )}
+          />
+          <IconButton icon="warning" label={t('compose.contentWarning')} active={s.spoilerOn} aria-pressed={s.spoilerOn} onClick={() => update((st) => ({ spoilerOn: !st.spoilerOn }))} />
           {languages.length > 0 && (
             <DropdownMenu
               align="start"
