@@ -9,7 +9,7 @@ export const messages = {
   'column.list': 'Custom feed',
   'nav.publicFeeds': 'Live feeds',
   'layout.pinHint': 'Hashtags and custom feeds can be pinned from that column’s “Display settings”.',
-  'layout.composeModal': 'Open in the middle of the screen when you press “New post”',
+  'layout.composeModal': 'Open as a pop-up',
   'bookmarks.empty': 'You have not saved any posts yet.',
   'favourites.empty': 'You have not liked any posts yet.',
   'lists.newPlaceholder': 'New custom feed name',

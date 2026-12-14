@@ -2,12 +2,13 @@
 // 言い換える：お気に入り→いいね、ブックマーク→保存、リスト→カスタムフィード、「新規投稿」。
 // 訳語は独自のもの。
 export const messages = {
+  'nav.publicFeeds': 'リアルタイムフィード',
   'column.bookmarks': '保存した投稿',
   'column.favourites': 'いいねした投稿',
   'column.lists': 'カスタムフィード',
   'column.list': 'カスタムフィード',
   'layout.pinHint': 'ハッシュタグとカスタムフィードは、そのカラムの「表示設定」から固定できます。',
-  'layout.composeModal': '「新規投稿」を押したときに画面中央に開く',
+  'layout.composeModal': 'ポップアップで開く',
   'bookmarks.empty': '保存した投稿はまだありません。',
   'favourites.empty': 'いいねした投稿はまだありません。',
   'lists.newPlaceholder': '新しいカスタムフィードの名前',
