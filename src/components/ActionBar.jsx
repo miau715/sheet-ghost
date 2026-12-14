@@ -20,15 +20,20 @@ function run(promise) {
 
 /**
  * Reply / boost / favourite / bookmark / more buttons under a post.
- * variant: timeline | detail (larger, spread out)
+ * variant: timeline | detail (larger)
+ * arrangement: spread (buttons spaced across the bar)
+ *            | grouped (reply / boost / favourite with counts on the left, the rest on the right)
  */
-export function ActionBar({ status, variant = 'timeline' }) {
+export function ActionBar({ status, variant = 'timeline', arrangement = 'spread' }) {
   const me = useStore(sessionStore, (s) => s.me);
   const isOwn = me && status.account.id === me.id;
   const canBoost = status.visibility === 'public' || status.visibility === 'unlisted' || (isOwn && status.visibility === 'private');
   const remote = status.url && !status.url.startsWith(sessionStore.get().client.origin);
   const size = variant === 'detail' ? 'lg' : 'md';
-  const showCounts = variant !== 'detail';
+  const grouped = arrangement === 'grouped';
+  const showCounts = grouped || variant !== 'detail';
+  // Grouped bars show every count, zero included; spread bars hide empty boost/favourite counts.
+  const count = (n) => (grouped ? shortNumber(n || 0) : n ? shortNumber(n) : undefined);
 
   const boostLabel = !canBoost
     ? (status.visibility === 'direct' ? t('status.cannotBoostDirect') : t('status.cannotBoostPrivate'))
@@ -92,12 +97,12 @@ export function ActionBar({ status, variant = 'timeline' }) {
   ];
 
   return (
-    <div class={`action-bar action-bar--${variant}`}>
+    <div class={`action-bar action-bar--${variant} action-bar--${arrangement}`}>
       <IconButton
         icon={status.in_reply_to_id ? 'reply_all' : 'reply'}
         label={t('status.reply')}
         size={size}
-        counter={showCounts ? obfuscatedCount(status.replies_count) : undefined}
+        counter={showCounts ? (grouped ? count(status.replies_count) : obfuscatedCount(status.replies_count)) : undefined}
         onClick={() => startReply(status)}
       />
       <IconButton
@@ -109,7 +114,7 @@ export function ActionBar({ status, variant = 'timeline' }) {
         filledWhenActive={false}
         disabled={!canBoost}
         aria-pressed={!!status.reblogged}
-        counter={showCounts && status.reblogs_count ? shortNumber(status.reblogs_count) : undefined}
+        counter={showCounts ? count(status.reblogs_count) : undefined}
         onClick={() => run(toggleStatus(status.id, 'reblog', !status.reblogged ? { visibility: 'public' } : undefined))}
       />
       <IconButton
@@ -119,9 +124,10 @@ export function ActionBar({ status, variant = 'timeline' }) {
         size={size}
         active={status.favourited}
         aria-pressed={!!status.favourited}
-        counter={showCounts && status.favourites_count ? shortNumber(status.favourites_count) : undefined}
+        counter={showCounts ? count(status.favourites_count) : undefined}
         onClick={() => run(toggleStatus(status.id, 'favourite'))}
       />
+      {grouped && <span class="action-bar__spacer" />}
       <IconButton
         icon="bookmark"
         label={status.bookmarked ? t('status.unbookmark') : t('status.bookmark')}

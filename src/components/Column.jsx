@@ -3,6 +3,8 @@ import { useContext, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Icon } from './Icon.jsx';
 import { IconButton } from './Button.jsx';
 import { t } from '../lib/i18n.js';
+import { useStore } from '../lib/store.js';
+import { appearanceStore } from '../store/appearance.js';
 import './Column.css';
 
 /** Lets content inside a column know about its scroll container. */
@@ -29,16 +31,19 @@ export function Column({ icon, title, onBack, settings, headerActions, layout, c
     scrollRef.current = pageScroll ? document.scrollingElement : bodyRef.current;
   }, [pageScroll]);
   const [showSettings, setShowSettings] = useState(false);
+  const headerAlign = useStore(appearanceStore, (a) => a.columnHeader); // start | center
   const hasPanel = settings || layout;
 
   const scrollTop = () => scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
 
   return (
-    <section class={`column${pageScroll ? ' column--page-scroll' : ''}`} aria-label={label || title}>
+    <section class={`column column--header-${headerAlign}${pageScroll ? ' column--page-scroll' : ''}`} aria-label={label || title}>
       <header class="column__header">
-        {onBack && <IconButton icon="back" label={t('column.back')} onClick={onBack} size="lg" />}
+        <div class="column__header-start">
+          {onBack && <IconButton icon="back" label={t('column.back')} onClick={onBack} size="lg" />}
+        </div>
         <button type="button" class="column__title" onClick={scrollTop}>
-          {icon && !onBack && <Icon name={icon} className="icon--lg" />}
+          {icon && !onBack && headerAlign === 'start' && <Icon name={icon} className="icon--lg" />}
           <span class="column__title-text">{title}</span>
         </button>
         <div class="column__header-actions">

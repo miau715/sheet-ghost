@@ -36,6 +36,14 @@
   text-align: left;
   cursor: pointer;
 }
+.column__header-start { display: flex; flex: none; align-items: center; }
+.column__header-start:empty { display: none; }
+
+/* Centred title: back button | title | actions, with the title in the middle of the column. */
+.column--header-center .column__header { display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; }
+.column--header-center .column__header-start:empty { display: flex; }
+.column--header-center .column__title { justify-content: center; font-weight: var(--font-weight-bold); }
+.column--header-center .column__header-actions { justify-self: end; }
 .column__title-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .column__header-actions { display: flex; flex: none; align-items: center; gap: var(--space-1); }

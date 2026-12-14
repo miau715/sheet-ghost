@@ -81,3 +81,21 @@
 .status__detail-meta a { color: inherit; }
 .status__detail-counts { display: flex; gap: var(--space-7); width: 100%; margin-top: var(--space-4); color: var(--color-text-secondary); }
 .status__detail-counts strong { color: var(--color-text); }
+
+/* ---- Indented layout: avatar in its own column, everything else beside it ---- */
+.status--indented {
+  display: grid;
+  grid-template-columns: var(--size-avatar-md) minmax(0, 1fr);
+  column-gap: var(--space-5);
+  row-gap: var(--space-4);
+}
+.status--indented > * { grid-column: 2; }
+.status--indented > .status__header { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: start; }
+.status--indented > .status__prepend { margin-left: 0; }
+.status--indented.status--detail > :not(.status__header):not(.status__prepend) { grid-column: 1 / -1; }
+
+.status__avatar { display: inline-flex; border-radius: var(--radius-avatar); }
+.status__byline { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.status__name-line { display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; }
+.status--indented .status__time { gap: var(--space-2); }
+.status--indented .status__time::before { content: '•'; color: var(--color-text-muted); }

@@ -12,3 +12,8 @@
   border-top: 1px solid var(--color-border);
   border-bottom: 1px solid var(--color-border);
 }
+
+/* Grouped: counts on the left, bookmark and more on the right. */
+.action-bar--grouped { justify-content: flex-start; gap: var(--space-4); max-width: none; }
+.action-bar--grouped.action-bar--detail { justify-content: flex-start; padding: var(--space-2) 0; }
+.action-bar__spacer { flex: 1; }

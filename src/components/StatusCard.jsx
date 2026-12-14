@@ -14,6 +14,7 @@ import { navigate, statusPath, accountPath } from '../lib/router.js';
 import { useStore } from '../lib/store.js';
 import { useStatus } from '../store/entities.js';
 import { sessionStore } from '../store/session.js';
+import { appearanceStore } from '../store/appearance.js';
 import { translateStatus } from '../store/actions.js';
 import './StatusCard.css';
 
@@ -34,11 +35,14 @@ function matchFilter(status, context) {
  *   variant   timeline | detail | embedded (compact copy inside a notification)
  *   context   filter context: home | notifications | public | thread | account
  *   prepend   extra line above the post (notifications use this)
+ * The "post layout" appearance option picks classic (text under the avatar, full width) or
+ * indented (name · time on one line, text in the same column as the name).
  */
 export function StatusCard({ id, variant = 'timeline', context, prepend, unread = false }) {
   const wrapper = useStatus(id);
   const inner = useStatus(wrapper?.reblog?.id);
   const prefs = useStore(sessionStore, (s) => s.preferences);
+  const cardLayout = useStore(appearanceStore, (a) => a.card);
   const status = wrapper?.reblog ? inner || wrapper.reblog : wrapper;
 
   const [expanded, setExpanded] = useState(() => !!prefs['reading:expand:spoilers']);
@@ -64,6 +68,7 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
 
   const isDetail = variant === 'detail';
   const isEmbedded = variant === 'embedded';
+  const indented = cardLayout === 'indented' && !isEmbedded;
   const mediaPref = prefs['reading:expand:media'];
   const mediaVisible = mediaPref === 'show_all' ? true : mediaPref === 'hide_all' ? false : !status.sensitive;
   const translation = showTranslation && status.translation;
@@ -95,6 +100,14 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
       navigate(a.getAttribute('href').slice(1));
     }
   };
+
+  const time = (
+    <a class="status__time" href={`#${statusPath(status)}`} title={fullDate(status.created_at)}>
+      {status.visibility !== 'public' && <Icon name={VIS_ICON[status.visibility]} className="icon--sm" label={t(`visibility.${status.visibility}`)} />}
+      <time datetime={status.created_at}>{relativeTime(status.created_at)}</time>
+      {status.edited_at && <span class="status__edited">*</span>}
+    </a>
+  );
 
   const body = (
     <>
@@ -128,7 +141,7 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
 
   return (
     <article
-      class={`status status--${variant}${unread ? ' is-unread' : ''}`}
+      class={`status status--${variant}${indented ? ' status--indented' : ''}${unread ? ' is-unread' : ''}`}
       onClick={onClick}
       tabIndex={isDetail ? -1 : 0}
       aria-label={`${status.account.display_name || status.account.username}: ${status.spoiler_text || ''}`}
@@ -151,23 +164,36 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
         </div>
       )}
 
-      <header class="status__header">
-        <a class="status__account" href={`#${accountPath(status.account)}`}>
-          <Avatar
-            account={status.account}
-            size={isEmbedded ? 'xs' : 'md'}
-            overlay={wrapper.reblog && !isEmbedded ? wrapper.account : undefined}
-          />
-          <DisplayName account={status.account} layout={isEmbedded ? 'inline' : 'stacked'} />
-        </a>
-        {!isDetail && !isEmbedded && (
-          <a class="status__time" href={`#${statusPath(status)}`} title={fullDate(status.created_at)}>
-            {status.visibility !== 'public' && <Icon name={VIS_ICON[status.visibility]} className="icon--sm" label={t(`visibility.${status.visibility}`)} />}
-            <time datetime={status.created_at}>{relativeTime(status.created_at)}</time>
-            {status.edited_at && <span class="status__edited">*</span>}
+      {indented ? (
+        <header class="status__header">
+          <a class="status__avatar" href={`#${accountPath(status.account)}`} tabIndex={-1} aria-hidden="true">
+            <Avatar account={status.account} size="md" overlay={wrapper.reblog ? wrapper.account : undefined} />
           </a>
-        )}
-      </header>
+          <div class="status__byline">
+            <div class="status__name-line">
+              <a class="status__account" href={`#${accountPath(status.account)}`}>
+                <DisplayName account={status.account} part="name" />
+              </a>
+              {!isDetail && time}
+            </div>
+            <a class="status__account" href={`#${accountPath(status.account)}`} tabIndex={-1}>
+              <DisplayName account={status.account} part="acct" />
+            </a>
+          </div>
+        </header>
+      ) : (
+        <header class="status__header">
+          <a class="status__account" href={`#${accountPath(status.account)}`}>
+            <Avatar
+              account={status.account}
+              size={isEmbedded ? 'xs' : 'md'}
+              overlay={wrapper.reblog && !isEmbedded ? wrapper.account : undefined}
+            />
+            <DisplayName account={status.account} layout={isEmbedded ? 'inline' : 'stacked'} />
+          </a>
+          {!isDetail && !isEmbedded && time}
+        </header>
+      )}
 
       {status.spoiler_text ? (
         <ContentWarning spoilerHtml={spoilerHtml} expanded={expanded} onToggle={() => setExpanded((v) => !v)}>
@@ -191,7 +217,7 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
         </div>
       )}
 
-      {!isEmbedded && <ActionBar status={status} variant={isDetail ? 'detail' : 'timeline'} />}
+      {!isEmbedded && <ActionBar status={status} variant={isDetail ? 'detail' : 'timeline'} arrangement={indented ? 'grouped' : 'spread'} />}
     </article>
   );
 }
