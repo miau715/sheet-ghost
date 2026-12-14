@@ -1,0 +1,22 @@
+.column-resize-handle {
+  position: relative;
+  cursor: col-resize;
+  touch-action: none;
+}
+/* A thin line in the middle that shows on hover, focus and while dragging. */
+.column-resize-handle::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: var(--border-width-thick);
+  transform: translateX(-50%);
+  background: var(--color-accent);
+  opacity: 0;
+  transition: opacity var(--duration-fast);
+}
+.column-resize-handle:hover::after,
+.column-resize-handle:active::after,
+.column-resize-handle:focus-visible::after { opacity: 1; }
+.column-resize-handle:focus-visible { outline: none; }

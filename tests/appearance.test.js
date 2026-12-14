@@ -36,3 +36,25 @@ describe('wording', () => {
     expect(t('column.bookmarks')).toBe('書籤');
   });
 });
+
+describe('column widths', () => {
+  it('keeps a dragged width within the limits and drops invalid ones', async () => {
+    const { sanitizeLayout, COLUMN_WIDTH_MIN, COLUMN_WIDTH_MAX } = await import('../src/store/layout.js');
+    const l = sanitizeLayout({ columns: [
+      { id: 'a', type: 'home', width: 420.4 },
+      { id: 'b', type: 'notifications', width: 50 },
+      { id: 'c', type: 'local', width: 5000 },
+      { id: 'd', type: 'federated', width: 'wide' },
+    ] });
+    expect(l.columns.map((c) => c.width)).toEqual([420, COLUMN_WIDTH_MIN, COLUMN_WIDTH_MAX, undefined]);
+  });
+
+  it('resets to the default width', async () => {
+    const { layoutStore, setColumnWidth } = await import('../src/store/layout.js');
+    layoutStore.set({ version: 1, mode: 'advanced', compose: 'modal', columns: [{ id: 'a', type: 'home', params: {} }] });
+    setColumnWidth('a', 500);
+    expect(layoutStore.get().columns[0].width).toBe(500);
+    setColumnWidth('a', null);
+    expect('width' in layoutStore.get().columns[0]).toBe(false);
+  });
+});

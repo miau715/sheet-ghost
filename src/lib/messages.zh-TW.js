@@ -67,6 +67,7 @@ export const messages = {
   'column.blocks': '已封鎖的使用者',
   'column.mutes': '已靜音的使用者',
   'column.followedTags': '已跟隨的主題標籤',
+  'column.resize': '調整「{name}」欄位寬度（左右方向鍵調整，Enter 恢復預設）',
   'column.back': '返回',
   'column.settings': '顯示設定',
   'column.pin': '釘選欄位',

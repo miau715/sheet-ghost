@@ -10,7 +10,8 @@ import { viewportKind } from '../lib/viewport.js';
 import { t, setWording } from '../lib/i18n.js';
 import { sessionStore, startSession } from '../store/session.js';
 import { appearanceStore } from '../store/appearance.js';
-import { layoutStore, addColumn, removeColumn, moveColumn, sameColumn } from '../store/layout.js';
+import { layoutStore, addColumn, removeColumn, moveColumn, sameColumn, setColumnWidth, COLUMN_WIDTH_MIN, COLUMN_WIDTH_MAX } from '../store/layout.js';
+import { ColumnResizeHandle } from '../components/ColumnResizeHandle.jsx';
 import { notificationsUnread, watchNotifications } from '../store/notifications.js';
 import { completeLoginIfCallback, loadSession } from '../api/auth.js';
 import { COLUMN_TYPES, ROUTES } from './columns.js';
@@ -115,6 +116,7 @@ function AdvancedLayout({ path }) {
   const pinnedMatch = layout.columns.find((c) => sameColumn(c, routed));
   const showRouted = !pinnedMatch && routed.type !== 'home' && routed.type !== 'start';
   const containerRef = useRef(null);
+  const [preview, setPreview] = useState(null); // { id, width } while a column edge is being dragged
 
   // Bring the column for the current route into view.
   useEffect(() => {
@@ -136,21 +138,41 @@ function AdvancedLayout({ path }) {
           </ComposePanel>
         )}
       </div>
-      {layout.columns.map((c, i) => (
-        <div key={c.id} class="layout-advanced__column" data-column-id={c.id}>
-          <RenderColumn
-            column={c}
-            frame={{
-              layout: {
-                pinned: true,
-                onRemove: () => removeColumn(c.id),
-                onMoveLeft: i > 0 ? () => moveColumn(c.id, -1) : undefined,
-                onMoveRight: i < layout.columns.length - 1 ? () => moveColumn(c.id, 1) : undefined,
-              },
-            }}
-          />
-        </div>
-      ))}
+      {layout.columns.map((c, i) => {
+        const width = preview?.id === c.id ? preview.width : c.width;
+        return (
+          <div key={c.id} class="layout-advanced__slot">
+            <div
+              class="layout-advanced__column"
+              data-column-id={c.id}
+              // A width the user dragged to is only known at run time.
+              style={width ? { width: `${width}px` } : undefined}
+            >
+              <RenderColumn
+                column={c}
+                frame={{
+                  layout: {
+                    pinned: true,
+                    onRemove: () => removeColumn(c.id),
+                    onMoveLeft: i > 0 ? () => moveColumn(c.id, -1) : undefined,
+                    onMoveRight: i < layout.columns.length - 1 ? () => moveColumn(c.id, 1) : undefined,
+                  },
+                }}
+              />
+            </div>
+            <ColumnResizeHandle
+              value={width}
+              min={COLUMN_WIDTH_MIN}
+              max={COLUMN_WIDTH_MAX}
+              label={t('column.resize', { name: COLUMN_TYPES[c.type]?.title(c.params) || '' })}
+              measure={() => containerRef.current?.querySelector(`[data-column-id="${c.id}"]`)?.offsetWidth || COLUMN_WIDTH_MIN}
+              onPreview={(w) => setPreview({ id: c.id, width: w })}
+              onCommit={(w) => { setPreview(null); setColumnWidth(c.id, w); }}
+              onReset={() => { setPreview(null); setColumnWidth(c.id, null); }}
+            />
+          </div>
+        );
+      })}
       {showRouted && (
         <div class="layout-advanced__column" data-column-id="routed">
           <RenderColumn

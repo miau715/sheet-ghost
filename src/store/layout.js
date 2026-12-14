@@ -15,13 +15,23 @@ export const DEFAULT_LAYOUT = {
   ],
 };
 
+/** Limits for a column width set by dragging (multi-column layout only), in px. */
+export const COLUMN_WIDTH_MIN = 280;
+export const COLUMN_WIDTH_MAX = 800;
+export const clampColumnWidth = (w) => Math.round(Math.min(COLUMN_WIDTH_MAX, Math.max(COLUMN_WIDTH_MIN, w)));
+
 export function sanitizeLayout(raw) {
   if (!raw || typeof raw !== 'object') return structuredClone(DEFAULT_LAYOUT);
   const mode = raw.mode === 'advanced' ? 'advanced' : 'single';
   const columns = Array.isArray(raw.columns)
     ? raw.columns
         .filter((c) => c && typeof c.type === 'string')
-        .map((c) => ({ id: String(c.id || newId()), type: c.type, params: c.params && typeof c.params === 'object' ? c.params : {} }))
+        .map((c) => {
+          const col = { id: String(c.id || newId()), type: c.type, params: c.params && typeof c.params === 'object' ? c.params : {} };
+          // width: px set by dragging; absent = the default width of the current appearance.
+          if (Number.isFinite(c.width)) col.width = clampColumnWidth(c.width);
+          return col;
+        })
     : structuredClone(DEFAULT_LAYOUT.columns);
   const compose = raw.compose === 'panel' ? 'panel' : 'modal';
   return { version: 1, mode, compose, columns };
@@ -78,5 +88,17 @@ export function updateColumnParams(id, patch) {
   layoutStore.set((s) => ({
     ...s,
     columns: s.columns.map((c) => (c.id === id ? { ...c, params: { ...c.params, ...patch } } : c)),
+  }));
+}
+
+/** Set a pinned column's width in px, or null to go back to the default width. */
+export function setColumnWidth(id, width) {
+  layoutStore.set((s) => ({
+    ...s,
+    columns: s.columns.map((c) => {
+      if (c.id !== id) return c;
+      const { width: _old, ...rest } = c;
+      return width == null ? rest : { ...rest, width: clampColumnWidth(width) };
+    }),
   }));
 }
