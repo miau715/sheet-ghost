@@ -81,7 +81,7 @@ export function DropdownMenu({ trigger, items = [], content, align = 'end', labe
           style={pos ? { top: `${pos.top}px`, left: `${pos.left}px` } : { visibility: 'hidden' }}
         >
           {content && content({ close })}
-          {!content && items.filter((i) => i !== undefined && i !== false).map((item, idx) =>
+          {!content && tidyItems(items).map((item, idx) =>
             item === null ? (
               <div key={`sep${idx}`} class="dropdown-menu__separator" role="separator" />
             ) : item.href ? (
@@ -106,6 +106,21 @@ export function DropdownMenu({ trigger, items = [], content, align = 'end', labe
       )}
     </span>
   );
+}
+
+/**
+ * Drop hidden entries (false / undefined / '') and collapse separators (null) so there is never
+ * a separator at the start, at the end or twice in a row, e.g. when `cond && item` yields null.
+ */
+export function tidyItems(items) {
+  const out = [];
+  items.forEach((item) => {
+    if (item === undefined || item === false || item === '') return;
+    if (item === null && (out.length === 0 || out[out.length - 1] === null)) return;
+    out.push(item);
+  });
+  if (out[out.length - 1] === null) out.pop();
+  return out;
 }
 
 function MenuItemBody({ item }) {

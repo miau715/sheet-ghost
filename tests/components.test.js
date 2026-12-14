@@ -25,3 +25,13 @@ describe('emoji picker groups', () => {
     ]);
   });
 });
+
+import { tidyItems } from '../src/components/DropdownMenu.jsx';
+
+describe('dropdown menu items', () => {
+  it('collapses repeated, leading and trailing separators and drops hidden items', () => {
+    const a = { label: 'a' };
+    const b = { label: 'b' };
+    expect(tidyItems([null, a, false, null, null, undefined, b, null])).toEqual([a, null, b]);
+  });
+});
