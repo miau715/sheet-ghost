@@ -11,6 +11,7 @@ import { statuses, putStatus } from '../store/entities.js';
 import { api, sessionStore } from '../store/session.js';
 import { updateColumnParams } from '../store/layout.js';
 import { prefillHashtag } from '../store/compose.js';
+import { setTagFollowed } from '../store/followedTags.js';
 import { navigate } from '../lib/router.js';
 import { t } from '../lib/i18n.js';
 import './columns.css';
@@ -109,6 +110,7 @@ export function HashtagColumn({ column, frame }) {
     try {
       const res = await api().post(`/api/v1/tags/${encodeURIComponent(tag)}/${info.following ? 'unfollow' : 'follow'}`);
       setInfo(res);
+      setTagFollowed(res, res.following);
     } catch (e) { toast(e.message, 'error'); }
   };
   return (

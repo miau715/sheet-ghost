@@ -30,6 +30,11 @@ export const messages = {
   'nav.logout': '登出',
   'nav.logoutConfirm': '確定要登出嗎？',
   'nav.unread': '{count} 則未讀',
+  'nav.expand': '展開{name}',
+  'nav.collapse': '收合{name}',
+  'nav.viewAll': '查看全部',
+  'nav.moderation': '站務',
+  'nav.administration': '管理介面',
 
   // columns
   'column.home': '首頁',

@@ -67,6 +67,7 @@ import i_hourglass from "@material-symbols/svg-400/outlined/hourglass_empty.svg?
 import i_chat from "@material-symbols/svg-400/outlined/chat.svg?raw";
 import i_bookmarks from "@material-symbols/svg-400/outlined/bookmarks.svg?raw";
 import i_emoji from "@material-symbols/svg-400/outlined/mood.svg?raw";
+import i_gavel from "@material-symbols/svg-400/outlined/gavel.svg?raw";
 import i_group from "@material-symbols/svg-400/outlined/group.svg?raw";
 import i_admin from "@material-symbols/svg-400/outlined/shield_person.svg?raw";
 
@@ -138,6 +139,7 @@ export const ICONS = {
   chat: i_chat,
   bookmarks: i_bookmarks,
   emoji: i_emoji,
+  gavel: i_gavel,
   group: i_group,
   admin: i_admin,
 };

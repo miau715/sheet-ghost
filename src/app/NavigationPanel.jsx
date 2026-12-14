@@ -8,6 +8,8 @@ import { sessionStore, api } from '../store/session.js';
 import { notificationsUnread } from '../store/notifications.js';
 import { LayoutDialog } from './LayoutDialog.jsx';
 import { signOut } from './session-actions.js';
+import { followedTags, loadFollowedTags } from '../store/followedTags.js';
+import { canModerate, canAdminister } from '../lib/permissions.js';
 import './NavigationPanel.css';
 
 function NavLink({ href, icon, label, active, badge, external, onClick }) {
@@ -30,6 +32,37 @@ function NavLink({ href, icon, label, active, badge, external, onClick }) {
   );
 }
 
+const COLLAPSED_KEY = 'sg.navCollapsed';
+const readCollapsed = () => {
+  try { return JSON.parse(localStorage.getItem(COLLAPSED_KEY)) || {}; } catch { return {}; }
+};
+
+/** A nav link with a chevron that shows / hides the items under it. Open state is remembered. */
+function NavSection({ id, href, icon, label, active, children, count }) {
+  const [open, setOpen] = useState(() => !readCollapsed()[id]);
+  const toggle = () => {
+    const next = !open;
+    setOpen(next);
+    try { localStorage.setItem(COLLAPSED_KEY, JSON.stringify({ ...readCollapsed(), [id]: !next })); } catch { /* ignore */ }
+  };
+  return (
+    <div class="nav-panel__section">
+      <div class="nav-panel__section-head">
+        <NavLink href={href} icon={icon} label={label} active={active} />
+        {count > 0 && (
+          <button type="button" class="nav-panel__toggle" aria-expanded={open} aria-label={open ? t('nav.collapse', { name: label }) : t('nav.expand', { name: label })} onClick={toggle}>
+            <Icon name={open ? 'collapse' : 'expand'} />
+          </button>
+        )}
+      </div>
+      {open && count > 0 && <div class="nav-panel__section-items">{children}</div>}
+    </div>
+  );
+}
+
+/** How many followed hashtags the sidebar lists before "view all". */
+const MAX_SIDEBAR_TAGS = 8;
+
 export function NavigationPanel({ path }) {
   const me = useStore(sessionStore, (s) => s.me);
   const origin = useStore(sessionStore, (s) => s.client?.origin);
@@ -37,10 +70,12 @@ export function NavigationPanel({ path }) {
   const unread = useStore(notificationsUnread);
   const [requests, setRequests] = useState(0);
   const [lists, setLists] = useState([]);
+  const tags = useStore(followedTags);
 
   useEffect(() => {
     if (me?.locked) api().get('/api/v1/follow_requests', { limit: 40 }).then((r) => setRequests(r.length)).catch(() => {});
     api().get('/api/v1/lists').then(setLists).catch(() => {});
+    if (followedTags.get() === null) loadFollowedTags().catch(() => {});
   }, [me?.id]);
 
   const is = (prefix) => path === prefix || path.startsWith(`${prefix}/`) || path.startsWith(`${prefix}?`);
@@ -63,14 +98,23 @@ export function NavigationPanel({ path }) {
       <NavLink href="#/conversations" icon="mail" label={t('column.direct')} active={is('/conversations')} />
       <NavLink href="#/bookmarks" icon="bookmark" label={t('column.bookmarks')} active={is('/bookmarks')} />
       <NavLink href="#/favourites" icon="star" label={t('column.favourites')} active={is('/favourites')} />
-      <NavLink href="#/lists" icon="list" label={t('column.lists')} active={path === '/lists'} />
-      {lists.map((l) => (
-        <NavLink key={l.id} href={`#/lists/${l.id}`} icon="list" label={l.title} active={is(`/lists/${l.id}`)} />
-      ))}
+      <NavSection id="lists" href="#/lists" icon="list" label={t('column.lists')} active={path === '/lists'} count={lists.length}>
+        {lists.map((l) => (
+          <NavLink key={l.id} href={`#/lists/${l.id}`} icon="list" label={l.title} active={is(`/lists/${l.id}`)} />
+        ))}
+      </NavSection>
+      <NavSection id="tags" href="#/followed_tags" icon="hashtag" label={t('column.followedTags')} active={is('/followed_tags')} count={tags?.length || 0}>
+        {(tags || []).slice(0, MAX_SIDEBAR_TAGS).map((tag) => (
+          <NavLink key={tag.name} href={`#/tags/${encodeURIComponent(tag.name)}`} icon="hashtag" label={tag.name} active={path.toLowerCase() === `/tags/${tag.name.toLowerCase()}`} />
+        ))}
+        {tags?.length > MAX_SIDEBAR_TAGS && <a class="nav-panel__more" href="#/followed_tags">{t('nav.viewAll')}</a>}
+      </NavSection>
       {requests > 0 && <NavLink href="#/follow_requests" icon="requests" label={t('column.followRequests')} active={is('/follow_requests')} badge={requests} />}
       {me && <NavLink href={`#/@${me.acct}`} icon="person" label={t('nav.profile')} active={is(`/@${me.acct}`)} />}
 
       <hr class="nav-panel__separator" />
+      {canModerate(me) && <NavLink href={`${origin}/admin/reports`} icon="gavel" label={t('nav.moderation')} external />}
+      {canAdminister(me) && <NavLink href={`${origin}/admin/dashboard`} icon="admin" label={t('nav.administration')} external />}
       <NavLink icon="layout" label={t('nav.layout')} onClick={() => openModal((close) => <LayoutDialog onClose={close} />)} />
       <NavLink href={`${origin}/settings/preferences`} icon="settings" label={t('nav.preferences')} external />
       <NavLink icon="logout" label={t('nav.logout')} onClick={logout} />
