@@ -6,6 +6,7 @@ import { StatusCard } from '../components/StatusCard.jsx';
 import { api, streaming } from '../store/session.js';
 import { putStatus, statuses } from '../store/entities.js';
 import { t } from '../lib/i18n.js';
+import './StatusColumn.css';
 
 /** Order replies depth-first so conversations read top to bottom. */
 export function orderDescendants(rootId, list) {

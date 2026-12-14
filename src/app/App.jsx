@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { ModalHost } from '../components/Dialog.jsx';
 import { ToastHost } from '../components/Toast.jsx';
 import { Icon } from '../components/Icon.jsx';
@@ -49,8 +49,10 @@ function RenderColumn({ column, frame }) {
 function SingleLayout({ path, viewport }) {
   const column = routeToColumn(path);
   const def = COLUMN_TYPES[column.type];
-  const frame = { onBack: def?.back ? goBack : undefined };
+  const frame = { onBack: def?.back ? goBack : undefined, pageScroll: true };
   const key = `${column.type}:${JSON.stringify(column.params)}`;
+  // The page scrolls (like Mastodon 4), so a new page starts at the top.
+  useLayoutEffect(() => { window.scrollTo(0, 0); }, [key]);
   return (
     <div class={`layout-single layout-single--${viewport}`}>
       {viewport === 'desktop' && (

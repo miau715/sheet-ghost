@@ -70,6 +70,11 @@
   overscroll-behavior: contain;
 }
 
+/* Single-column layout: the page scrolls, the header sticks to the top of the window. */
+.column--page-scroll { flex: 1; height: auto; overflow: visible; }
+.column--page-scroll .column__header { position: sticky; top: 0; z-index: var(--z-header); }
+.column--page-scroll .column__body { overflow: visible; }
+
 .column__empty {
   padding: var(--space-10) var(--space-9);
   color: var(--color-text-muted);

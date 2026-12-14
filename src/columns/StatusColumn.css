@@ -1,0 +1,2 @@
+/* Keep the post clear of the sticky column header when the page scrolls to it. */
+.thread__main { scroll-margin-top: var(--size-header-height); }

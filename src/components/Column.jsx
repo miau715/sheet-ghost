@@ -1,5 +1,5 @@
 import { createContext } from 'preact';
-import { useContext, useRef, useState } from 'preact/hooks';
+import { useContext, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Icon } from './Icon.jsx';
 import { IconButton } from './Button.jsx';
 import { t } from '../lib/i18n.js';
@@ -18,17 +18,23 @@ export const useColumn = () => useContext(ColumnContext);
  *   settings          JSX shown in a collapsible settings panel
  *   headerActions     extra icon buttons in the header
  *   layout            { pinned, onPin, onRemove, onMoveLeft, onMoveRight } — column-layout controls
- *   bodyless          children render without the scroll container (they manage their own)
+ *   pageScroll        the whole page scrolls (single-column layout) instead of the column body;
+ *                     the header stays at the top of the window
  */
-export function Column({ icon, title, onBack, settings, headerActions, layout, children, label }) {
+export function Column({ icon, title, onBack, settings, headerActions, layout, children, label, pageScroll = false }) {
   const scrollRef = useRef(null);
+  const bodyRef = useRef(null);
+  // scrollRef always points at whatever scrolls: the column body, or the page itself.
+  useLayoutEffect(() => {
+    scrollRef.current = pageScroll ? document.scrollingElement : bodyRef.current;
+  }, [pageScroll]);
   const [showSettings, setShowSettings] = useState(false);
   const hasPanel = settings || layout;
 
   const scrollTop = () => scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
 
   return (
-    <section class="column" aria-label={label || title}>
+    <section class={`column${pageScroll ? ' column--page-scroll' : ''}`} aria-label={label || title}>
       <header class="column__header">
         {onBack && <IconButton icon="back" label={t('column.back')} onClick={onBack} size="lg" />}
         <button type="button" class="column__title" onClick={scrollTop}>
@@ -71,7 +77,7 @@ export function Column({ icon, title, onBack, settings, headerActions, layout, c
           )}
         </div>
       )}
-      <div class="column__body" ref={scrollRef}>
+      <div class="column__body" ref={bodyRef}>
         <ColumnContext.Provider value={{ scrollRef }}>{children}</ColumnContext.Provider>
       </div>
     </section>
