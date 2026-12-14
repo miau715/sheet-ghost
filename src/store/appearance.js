@@ -5,7 +5,7 @@
 // Visual options are applied as data-* attributes on <html>; the token files in
 // src/styles/appearance/ give the design variables different values for them.
 // Structural options (navigation link style, multi-column frame, post layout, column header,
-// wording, icons) are read by the components themselves through useStore(appearanceStore).
+// wording, icons, language) are read by the components themselves through useStore(appearanceStore).
 // What the side panels contain is part of the layout (src/store/layout.js); a preset fills those too.
 import { createStore } from '../lib/store.js';
 import { applyPanelPreset } from './layout.js';
@@ -28,10 +28,11 @@ export const APPEARANCE_OPTIONS = {
   columnHeader: ['start', 'center'],
   wording: ['m4', 'm5'],
   emojiSize: ['small', 'medium', 'large'], // emoji in the emoji picker
+  language: ['auto', 'zh-TW', 'en', 'ja'], // interface language; auto = the browser's
 };
 
 /** Personal options the presets leave as they are. */
-const NOT_IN_PRESETS = ['emojiSize'];
+const NOT_IN_PRESETS = ['emojiSize', 'language'];
 
 export const PRESETS = {
   m4: {
@@ -44,9 +45,9 @@ export const PRESETS = {
   },
 };
 
-export const DEFAULT_APPEARANCE = { ...PRESETS.m4, emojiSize: 'small' };
+export const DEFAULT_APPEARANCE = { ...PRESETS.m4, emojiSize: 'small', language: 'auto' };
 
-const VERSION = 5;
+const VERSION = 6;
 function upgrade(raw) {
   if (!raw || typeof raw !== 'object' || raw.v >= VERSION) return raw;
   const next = { ...raw };
@@ -62,6 +63,9 @@ function upgrade(raw) {
   // also the blue-grey of early Mastodon 4 releases.
   if (next.palette === 'graphite' || next.palette === 'bluegray') next.palette = 'tinted';
   // Before version 4 avatars followed the corner radius: round with large corners.
+  // Before version 6 the interface was only in Traditional Chinese: keep it for people who
+  // already had settings, instead of switching to the browser's language.
+  if (next.language === undefined) next.language = 'zh-TW';
   if (!(next.v >= 4) && next.avatar === undefined) next.avatar = next.shape === 'rounded' ? 'circle' : 'rounded';
   return next;
 }

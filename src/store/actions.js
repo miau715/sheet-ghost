@@ -2,6 +2,7 @@
 import { api } from './session.js';
 import { statuses, putStatus, putAccount, accounts } from './entities.js';
 import { createStore } from '../lib/store.js';
+import { locale } from '../lib/i18n.js';
 
 /** Relationships keyed by account id. */
 export const relationships = createStore({});
@@ -80,7 +81,9 @@ export async function refreshPoll(statusId, pollId) {
 }
 
 export async function translateStatus(id) {
-  const t = await api().post(`/api/v1/statuses/${id}/translate`);
+  // Into the interface language. For Traditional Chinese the server's own choice (the
+  // account's language) is kept, as translation services name that variant differently.
+  const t = await api().post(`/api/v1/statuses/${id}/translate`, locale === 'zh-TW' ? undefined : { lang: locale });
   statuses.update(id, () => ({ translation: t }));
 }
 

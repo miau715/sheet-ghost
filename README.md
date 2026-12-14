@@ -30,7 +30,7 @@ src/
   app/           app shell: layouts, side panels, compose form, login, dialogs
   api/           REST client, OAuth PKCE, streaming WebSocket
   store/         session, entity caches, compose state, saved layout and appearance
-  lib/           router, i18n (zh-TW strings), HTML sanitising, formatting
+  lib/           router, i18n (Traditional Chinese, English and Japanese strings), HTML sanitising, formatting
 tests/           unit tests
 ```
 
@@ -70,8 +70,12 @@ side panels; each can then be changed on its own.
   are modifier classes or props on the same shared components (`StatusCard`, `ActionBar`,
   `Column`, `SidePanel`).
 - Icon sets live in `src/components/icons/` under the same names; only the chosen set is
-  downloaded. Mastodon 5 wording overrides only the renamed terms
-  (`src/lib/messages.zh-TW.m5.js`).
+  downloaded.
+- Interface languages: Traditional Chinese (Taiwan), English and Japanese, in
+  `src/lib/messages.<lang>.js`; "auto" follows the browser (English when none of its
+  languages are available). Each language's Mastodon 5 file (`messages.<lang>.m5.js`)
+  overrides only the renamed terms. A `key.one` message is used when the count is 1.
+  A test checks that every language has every message with the same placeholders.
 
 ### Styling rules
 

@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { TextInput } from './Form.jsx';
 import { IconButton } from './Button.jsx';
-import { t } from '../lib/i18n.js';
+import { t, locale } from '../lib/i18n.js';
 import { loadNativeEmojis, searchNative, withTone, NATIVE_GROUPS, SKIN_TONES, TONE_SAMPLE } from '../lib/emoji-native.js';
 import { frequentCodes, loadUsage, recordUse, loadTone, saveTone } from '../store/emojiUsage.js';
 import './EmojiPicker.css';
@@ -58,7 +58,7 @@ export function EmojiPicker({ emojis, onPick }) {
 
   useEffect(() => {
     let live = true;
-    loadNativeEmojis().then((n) => live && setNative(n), () => live && setFailed(true));
+    loadNativeEmojis(locale).then((n) => live && setNative(n), () => live && setFailed(true));
     return () => { live = false; };
   }, []);
 

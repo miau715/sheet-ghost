@@ -7,7 +7,7 @@ import { Loading } from '../components/LoadMore.jsx';
 import { useStore } from '../lib/store.js';
 import { useRoute, matchRoute, navigate } from '../lib/router.js';
 import { viewportKind } from '../lib/viewport.js';
-import { t, setWording } from '../lib/i18n.js';
+import { t, setWording, setLanguage } from '../lib/i18n.js';
 import { sessionStore, startSession } from '../store/session.js';
 import { appearanceStore } from '../store/appearance.js';
 import { layoutStore, addColumn, removeColumn, moveColumn, sameColumn, setColumnWidth, COLUMN_WIDTH_MIN, COLUMN_WIDTH_MAX, chooseSinglePanel, mergePanels, panelHasCompose, panelIsEmpty } from '../store/layout.js';
@@ -228,7 +228,9 @@ export function App() {
   const mode = useStore(layoutStore, (l) => l.mode);
   const icons = useStore(appearanceStore, (a) => a.icons);
   const wording = useStore(appearanceStore, (a) => a.wording);
+  const language = useStore(appearanceStore, (a) => a.language);
   const [, setIconsLoaded] = useState(null);
+  setLanguage(language);
   setWording(wording);
 
   useEffect(() => {
@@ -270,11 +272,11 @@ export function App() {
     );
   }
 
-  // Icons and t() read the current icon set and wording directly, so the layout is
-  // rebuilt from scratch when either changes. Open dialogs stay open.
+  // Icons and t() read the current icon set, language and wording directly, so the layout
+  // is rebuilt from scratch when one changes. Open dialogs stay open.
   return (
     <>
-      <Fragment key={`${icons}:${wording}`}>
+      <Fragment key={`${icons}:${language}:${wording}`}>
         {mode === 'advanced' && viewport !== 'mobile' ? <AdvancedLayout path={path} /> : <SingleLayout path={path} viewport={viewport} />}
       </Fragment>
       <ModalHost />

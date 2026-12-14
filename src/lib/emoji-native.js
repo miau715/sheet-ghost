@@ -79,14 +79,26 @@ export function prepareNative(data, maxVersion = Infinity) {
   return { sections, byEmoji };
 }
 
-let loading = null;
-/** { sections, byEmoji }, loaded once. */
-export function loadNativeEmojis() {
-  loading ??= import('emojibase-data/zh-hant/data.json').then((m) => {
-    const data = m.default;
-    return prepareNative(data, supportedVersion(data));
-  });
-  return loading;
+// Names and keywords in each interface language (static imports, so each is its own chunk).
+const DATA = {
+  'zh-TW': () => import('emojibase-data/zh-hant/data.json'),
+  en: () => import('emojibase-data/en/data.json'),
+  ja: () => import('emojibase-data/ja/data.json'),
+};
+const loading = new Map();
+/** { sections, byEmoji } in the given language, loaded once per language. */
+export function loadNativeEmojis(lang) {
+  const key = DATA[lang] ? lang : 'en';
+  if (!loading.has(key)) {
+    loading.set(key, DATA[key]().then((m) => {
+      const data = m.default;
+      return prepareNative(data, supportedVersion(data));
+    }).catch((e) => {
+      loading.delete(key); // try again next time
+      throw e;
+    }));
+  }
+  return loading.get(key);
 }
 
 /** The emoji to insert for an item with the chosen skin tone. */

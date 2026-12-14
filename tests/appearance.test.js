@@ -3,7 +3,7 @@ import { applyToDocument, matchingPreset, PRESETS, sanitizeAppearance, DEFAULT_A
 
 describe('appearance options', () => {
   it('falls back to the default for missing or unknown values', () => {
-    expect(sanitizeAppearance(null)).toEqual({ ...DEFAULT_APPEARANCE, v: 5 });
+    expect(sanitizeAppearance(null)).toEqual({ ...DEFAULT_APPEARANCE, v: 6 });
     const a = sanitizeAppearance({ accent: 'pink', font: 'comic-sans' });
     expect(a.accent).toBe('pink');
     expect(a.font).toBe(DEFAULT_APPEARANCE.font);
@@ -11,7 +11,7 @@ describe('appearance options', () => {
 
   it('moves settings saved before version 2 to the Mastodon 4.7 palette and font', () => {
     const a = sanitizeAppearance({ palette: 'bluegray', font: 'system', accent: 'pink' });
-    expect(a).toMatchObject({ palette: 'tinted', font: 'roboto', accent: 'pink', v: 5 });
+    expect(a).toMatchObject({ palette: 'tinted', font: 'roboto', accent: 'pink', v: 6 });
     expect(sanitizeAppearance({ v: 2, palette: 'neutral', font: 'system' })).toMatchObject({ palette: 'neutral', font: 'system' });
   });
 

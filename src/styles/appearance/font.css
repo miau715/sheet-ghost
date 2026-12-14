@@ -1,6 +1,6 @@
 /* Typeface (appearance option "font"). Roboto and Inter (both SIL OFL 1.1) are bundled; the
  * browser only downloads a font when it is used. Chinese and Japanese text falls back to
- * system fonts. */
+ * system fonts, chosen by the interface language (--font-family-cjk). */
 @import '@fontsource/roboto/latin-400.css';
 @import '@fontsource/roboto/latin-500.css';
 @import '@fontsource/roboto/latin-700.css';
@@ -9,9 +9,14 @@
 @import '@fontsource/inter/latin-700.css';
 
 :root[data-font='inter'] {
-  --font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  --font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', var(--font-family-cjk), sans-serif;
 }
 
 :root[data-font='roboto'] {
-  --font-family: 'Roboto', system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  --font-family: 'Roboto', system-ui, -apple-system, 'Segoe UI', var(--font-family-cjk), sans-serif;
+}
+
+/* Japanese interface: Japanese glyph shapes for Han characters. */
+:root:lang(ja) {
+  --font-family-cjk: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', 'Meiryo';
 }

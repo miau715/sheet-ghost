@@ -212,8 +212,8 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
           <span>· <Icon name={VIS_ICON[status.visibility]} className="icon--sm" label={t(`visibility.${status.visibility}`)} /></span>
           {status.application?.name && <span>· {status.application.name}</span>}
           <span class="status__detail-counts">
-            <span><strong>{shortNumber(status.reblogs_count)}</strong> {t('status.boostsCount')}</span>
-            <span><strong>{shortNumber(status.favourites_count)}</strong> {t('status.favouritesCount')}</span>
+            <span><strong>{shortNumber(status.reblogs_count)}</strong> {t('status.boostsCount', { count: status.reblogs_count })}</span>
+            <span><strong>{shortNumber(status.favourites_count)}</strong> {t('status.favouritesCount', { count: status.favourites_count })}</span>
           </span>
         </div>
       )}
