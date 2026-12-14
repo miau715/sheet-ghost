@@ -3,14 +3,14 @@
 // multi-column mode; only the ones the current mode uses are listed, each edited in its own
 // dialog), and which columns are pinned (multi-column mode only).
 import { Dialog, openModal } from '../components/Dialog.jsx';
-import { Button, IconButton } from '../components/Button.jsx';
+import { Button } from '../components/Button.jsx';
 import { Check, Select } from '../components/Form.jsx';
 import { ReorderableList } from '../components/ReorderableList.jsx';
 import { useStore } from '../lib/store.js';
 import { t } from '../lib/i18n.js';
 import {
   layoutStore, setMode, setComposeMode, addColumn, removeColumn, moveColumnTo, sameColumn, DEFAULT_LAYOUT,
-  PANEL_BLOCK_TYPES, BOTTOM_AREA, addPanelBlock, removePanelBlock, movePanelBlockTo, transferPanelBlock, setPanelBottom,
+  PANEL_BLOCK_TYPES, BOTTOM_AREA, addPanelBlock, removePanelBlock, movePanelBlockTo, setPanelBottom,
 } from '../store/layout.js';
 import { COLUMN_TYPES } from './columns.js';
 import { AppearanceSettings } from './AppearanceSettings.jsx';
@@ -24,12 +24,12 @@ const blockLabel = (type) => t(PANEL_BLOCK_INFO[type][1]);
 // Separators have their own button; the bottom area is turned on with its checkbox.
 const ADDABLE_BLOCKS = PANEL_BLOCK_TYPES.filter((type) => type !== 'separator' && type !== BOTTOM_AREA);
 
-/** Dialog for one side panel's blocks. other: the panel blocks can be sent to, if any. */
-function PanelDialog({ panel, other, onClose }) {
+/** Dialog for one side panel's blocks. */
+function PanelDialog({ panel, onClose }) {
   const blocks = useStore(layoutStore, (l) => l.panels[panel]);
   const hasBottom = blocks.some((b) => b.type === BOTTOM_AREA);
   const items = blocks.map((b) => (b.type === BOTTOM_AREA
-    ? { id: b.id, label: t('layout.panel.bottomDivider'), divider: true }
+    ? { id: b.id, label: t('layout.panel.bottomDivider'), divider: true, emptyText: t('layout.panel.bottomEmpty') }
     : { id: b.id, icon: PANEL_BLOCK_INFO[b.type][0], label: blockLabel(b.type), muted: b.type === 'separator' }));
   return (
     <Dialog
@@ -46,9 +46,6 @@ function PanelDialog({ panel, other, onClose }) {
           onRemove={(id) => removePanelBlock(panel, id)}
           removeLabel={t('layout.panel.remove')}
           empty={t('layout.panel.empty')}
-          actions={other && ((item) => (
-            <IconButton icon={other === 'right' ? 'right' : 'left'} label={t(`layout.panel.moveTo.${other}`)} onClick={() => transferPanelBlock(panel, other, item.id)} />
-          ))}
         />
         <div class="layout-dialog__add">
           <Select
@@ -68,14 +65,14 @@ function PanelDialog({ panel, other, onClose }) {
 }
 
 /** One line in the layout dialog: the panel's name, what it holds, and a button to edit it. */
-function PanelSummary({ panel, other }) {
+function PanelSummary({ panel }) {
   const blocks = useStore(layoutStore, (l) => l.panels[panel]);
   const names = blocks.filter((b) => b.type !== 'separator' && b.type !== BOTTOM_AREA).map((b) => blockLabel(b.type));
   return (
     <div class="layout-dialog__panel">
       <span class="layout-dialog__panel-name">{t(`layout.panel.${panel}`)}</span>
       <span class="layout-dialog__panel-contents">{names.length ? names.join('、') : t('layout.panel.emptyShort')}</span>
-      <Button size="sm" variant="secondary" icon="edit" onClick={() => openModal((close) => <PanelDialog panel={panel} other={other} onClose={close} />)}>
+      <Button size="sm" variant="secondary" icon="edit" onClick={() => openModal((close) => <PanelDialog panel={panel} onClose={close} />)}>
         {t(`layout.panel.edit.${panel}`)}
       </Button>
     </div>
@@ -105,8 +102,8 @@ export function LayoutDialog({ onClose }) {
           <legend class="dialog-form__legend">{t('layout.panels')}</legend>
           {layout.mode === 'single' ? (
             <>
-              <PanelSummary panel="left" other="right" />
-              <PanelSummary panel="right" other="left" />
+              <PanelSummary panel="left" />
+              <PanelSummary panel="right" />
               <p class="dialog-form__hint">{t('layout.panelsHint')}</p>
             </>
           ) : (

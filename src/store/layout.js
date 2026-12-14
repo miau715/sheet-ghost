@@ -268,12 +268,3 @@ export function setPanelBottom(panel, on) {
     return [...list.filter((b) => b.type !== 'footer'), { id: newId(), type: BOTTOM_AREA }, ...list.filter((b) => b.type === 'footer')];
   });
 }
-
-/** Move a block to the end of the upper part of another panel. */
-export function transferPanelBlock(from, to, id) {
-  layoutStore.set((s) => {
-    const block = s.panels[from].find((b) => b.id === id);
-    if (!block || from === to || block.type === BOTTOM_AREA) return s;
-    return { ...s, panels: { ...s.panels, [from]: s.panels[from].filter((b) => b.id !== id), [to]: insertTop(s.panels[to], { ...block, id: newId() }) } };
-  });
-}

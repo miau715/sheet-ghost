@@ -5,6 +5,8 @@
 //            muted   = drawn quieter (e.g. a separator)
 //            divider = a fixed row that splits the list into parts (no handle, cannot be
 //                      removed); items move across it by being dragged past it
+//            emptyText (on a divider) = shown in a faint row while the part after it is empty,
+//                      so there is room to drop something there
 //   onMove(id, to)   put the item at index `to` (counted with the item taken out of the list)
 //   onRemove(id), removeLabel
 //   actions: (item) => JSX   extra buttons, placed before "remove"
@@ -34,7 +36,8 @@ export function ReorderableList({ items, onMove, onRemove, removeLabel, actions,
 
   // Where the dragged row would go: the number of other rows whose middle is above the pointer.
   const targetIndex = (id) => {
-    const rows = [...listRef.current.children].filter((li) => li.dataset.id !== id);
+    // The "empty part" row is no item, so it does not count.
+    const rows = [...listRef.current.children].filter((li) => li.dataset.id && li.dataset.id !== id);
     return rows.filter((li) => {
       const r = li.getBoundingClientRect();
       return r.top + r.height / 2 < pointerY.current;
@@ -105,14 +108,20 @@ export function ReorderableList({ items, onMove, onRemove, removeLabel, actions,
 
   return (
     <ol class={`reorderable-list${drag ? ' is-dragging' : ''}`} ref={listRef}>
-      {rows.map((item) => {
+      {rows.map((item, row) => {
         const index = items.indexOf(item);
         if (item.divider) {
+          const next = rows[row + 1];
           return (
-            <li key={item.id} data-id={item.id} class="reorderable-list__divider">
-              {item.icon && <Icon name={item.icon} />}
-              <span class="reorderable-list__label">{item.label}</span>
-            </li>
+            <>
+              <li key={item.id} data-id={item.id} class="reorderable-list__divider">
+                {item.icon && <Icon name={item.icon} />}
+                <span class="reorderable-list__label">{item.label}</span>
+              </li>
+              {item.emptyText && (!next || next.divider) && (
+                <li key={`${item.id}-empty`} class="reorderable-list__placeholder">{item.emptyText}</li>
+              )}
+            </>
           );
         }
         return (

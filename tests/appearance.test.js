@@ -112,7 +112,7 @@ describe('side panels', () => {
   });
 
   it('edits a panel', async () => {
-    const { layoutStore, panelPreset, addPanelBlock, movePanelBlockTo, removePanelBlock, transferPanelBlock, setPanelBottom } = await import('../src/store/layout.js');
+    const { layoutStore, panelPreset, addPanelBlock, movePanelBlockTo, removePanelBlock } = await import('../src/store/layout.js');
     const types = (p) => layoutStore.get().panels[p].map((b) => b.type);
     layoutStore.set((s) => ({ ...s, panels: { ...panelPreset('m4'), left: blocks('search', 'compose'), right: blocks('home', 'bottomArea', 'footer') } }));
     addPanelBlock('left', 'separator');
@@ -123,11 +123,10 @@ describe('side panels', () => {
     expect(types('left')).toEqual(['compose', 'search', 'separator']);
     movePanelBlockTo('left', '1', 2);
     expect(types('left')).toEqual(['search', 'separator', 'compose']);
-    transferPanelBlock('left', 'right', '0');
-    expect(types('left')).toEqual(['separator', 'compose']);
+    addPanelBlock('right', 'search');
     expect(types('right')).toEqual(['home', 'search', 'bottomArea', 'footer']); // above the bottom area
     removePanelBlock('left', '1');
-    expect(types('left')).toEqual(['separator']);
+    expect(types('left')).toEqual(['search', 'separator']);
   });
 
   it('turns the bottom area on with the footer links in it, and off keeping its blocks', async () => {

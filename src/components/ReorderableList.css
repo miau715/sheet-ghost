@@ -53,3 +53,12 @@
 .reorderable-list__divider .reorderable-list__label { color: var(--color-text-secondary); font-weight: var(--font-weight-medium); white-space: normal; }
 
 .reorderable-list__empty { margin: 0; padding: var(--space-5); border: 1px dashed var(--color-border); border-radius: var(--radius-surface); color: var(--color-text-muted); }
+
+/* Stands in for the empty part after a divider; a place to drop items */
+.reorderable-list__placeholder {
+  padding: var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
