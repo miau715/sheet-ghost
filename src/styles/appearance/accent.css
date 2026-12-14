@@ -14,6 +14,7 @@
   --swatch-pink: #ffb3d7;
   --swatch-cyan: #93e2f0;
   --accent-on: #15151b; /* text on the soft dark-tone tints */
+  --accent: var(--swatch-mastodon); /* the chosen accent; the tinted palette takes its hue */
 }
 :root[data-tone='light'] {
   --swatch-indigo: #6753cb;

@@ -3,7 +3,7 @@ import { Button } from '../components/Button.jsx';
 import { Field, Select } from '../components/Form.jsx';
 import { ColorSwatchPicker } from '../components/ColorSwatchPicker.jsx';
 import { useStore } from '../lib/store.js';
-import { t } from '../lib/i18n.js';
+import { t, hasMessage } from '../lib/i18n.js';
 import { appearanceStore, APPEARANCE_OPTIONS, applyPreset, matchingPreset, setAppearance } from '../store/appearance.js';
 import './AppearanceSettings.css';
 
@@ -15,7 +15,7 @@ const SELECTS = ['scheme', 'palette', 'contrast', 'font', 'icons', 'shape', 'ava
 export function AppearanceSelect({ option }) {
   const value = useStore(appearanceStore, (a) => a[option]);
   return (
-    <Field id={`appearance-${option}`} label={t(`appearance.${option}`)}>
+    <Field id={`appearance-${option}`} label={t(`appearance.${option}`)} hint={hasMessage(`appearance.${option}.hint`) ? t(`appearance.${option}.hint`) : undefined}>
       <Select
         id={`appearance-${option}`}
         value={value}

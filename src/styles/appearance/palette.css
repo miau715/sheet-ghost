@@ -1,14 +1,18 @@
 /*
  * Base colours (appearance option "palette") for each tone (dark / light).
- * The graphite dark palette is the default in tokens.css. Graphite (dark) was measured from a
+ * The tinted dark palette is the default in tokens.css. Tinted (dark) was measured from a
  * Mastodon 4.7 screenshot and neutral from Mastodon 5 screenshots, not copied from their CSS.
- * Blue-grey is the look of the early Mastodon 4 releases; the light graphite values are our own.
+ * Blue-grey is the look of the early Mastodon 4 releases; the light tinted values are our own.
+ *
+ * Tinted is grey with a little of the accent's hue: Mastodon 4.7's grey has the hue of its
+ * purple. The fixed values are that look; where the browser can take the hue from a colour
+ * (relative colour syntax), the same lightness and chroma are used with the chosen accent's hue.
  */
 
 :root[data-tone='light'] { color-scheme: light; }
 
-/* ---- Graphite, light ---- */
-:root[data-palette='graphite'][data-tone='light'] {
+/* ---- Tinted, light ---- */
+:root[data-palette='tinted'][data-tone='light'] {
   --color-bg-page: #f2f2f6;
   --color-bg-column: #ffffff;
   --color-bg-column-header: #ffffff;
@@ -33,6 +37,44 @@
   --color-unread-dot: var(--color-accent);
   --shadow-menu: 0 4px 16px rgba(0, 0, 0, 0.15);
   --shadow-dialog: 0 8px 40px rgba(0, 0, 0, 0.25);
+}
+
+/* ---- Tinted, in the accent's hue ---- */
+@supports (color: oklch(from red l c h)) {
+  :root[data-palette='tinted'][data-tone='dark'] {
+    --color-bg-page: oklch(from var(--accent) 0.2074 0.0118 h);
+    --color-bg-column: oklch(from var(--accent) 0.2074 0.0118 h);
+    --color-bg-column-header: oklch(from var(--accent) 0.2074 0.0118 h);
+    --color-bg-raised: oklch(from var(--accent) 0.2391 0.0171 h);
+    --color-bg-input: oklch(from var(--accent) 0.2391 0.0171 h);
+    --color-bg-hover: oklch(from var(--accent) 0.2391 0.0171 h);
+    --color-bg-cw: oklch(from var(--accent) 0.2391 0.0171 h);
+    --color-bg-bar-track: oklch(from var(--accent) 0.3289 0.0317 h);
+    --color-bg-bar-fill-muted: oklch(from var(--accent) 0.4941 0.0222 h);
+    --color-border: oklch(from var(--accent) 0.3289 0.0317 h);
+    --color-border-strong: oklch(from var(--accent) 0.4171 0.0331 h);
+    --color-border-column: oklch(from var(--accent) 0.3289 0.0317 h);
+    --color-text: oklch(from var(--accent) 0.9406 0.0096 h);
+    --color-text-secondary: oklch(from var(--accent) 0.8385 0.0221 h);
+    --color-text-muted: oklch(from var(--accent) 0.7399 0.0329 h);
+  }
+  :root[data-palette='tinted'][data-tone='light'] {
+    --color-bg-page: oklch(from var(--accent) 0.9623 0.0053 h);
+    --color-bg-raised: oklch(from var(--accent) 0.9623 0.0053 h);
+    --color-bg-hover: oklch(from var(--accent) 0.9448 0.008 h);
+    --color-bg-cw: oklch(from var(--accent) 0.9448 0.008 h);
+    --color-bg-menu: oklch(from var(--accent) 0.2811 0.0183 h);
+    --color-bg-bar-track: oklch(from var(--accent) 0.9131 0.0122 h);
+    --color-bg-bar-fill-muted: oklch(from var(--accent) 0.7399 0.0329 h);
+    --color-border: oklch(from var(--accent) 0.9131 0.0122 h);
+    --color-border-strong: oklch(from var(--accent) 0.8194 0.0208 h);
+    --color-border-column: oklch(from var(--accent) 0.9131 0.0122 h);
+    --color-text: oklch(from var(--accent) 0.2074 0.0118 h);
+    --color-text-secondary: oklch(from var(--accent) 0.3641 0.0291 h);
+    --color-text-muted: oklch(from var(--accent) 0.4915 0.0365 h);
+    --color-text-on-menu: oklch(from var(--accent) 0.9406 0.0096 h);
+    --color-text-on-menu-muted: oklch(from var(--accent) 0.7399 0.0329 h);
+  }
 }
 
 /* ---- Blue-grey, dark (early Mastodon 4) ---- */

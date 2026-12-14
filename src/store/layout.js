@@ -69,14 +69,14 @@ const isEmpty = (blocks) => !blocks.some((b) => b.type !== 'separator' && b.type
 
 /**
  * Which side panel to show when only one fits (tablet width): the one with the compose block
- * (left if both have it); otherwise the right one, or the left one when the right one is empty.
+ * (left if both have it); otherwise the left one, or the right one when the left one is empty.
  * null when both are empty.
  */
 export function chooseSinglePanel({ left, right }) {
   if (hasCompose(left)) return 'left';
   if (hasCompose(right)) return 'right';
-  if (!isEmpty(right)) return 'right';
   if (!isEmpty(left)) return 'left';
+  if (!isEmpty(right)) return 'right';
   return null;
 }
 export const panelHasCompose = hasCompose;

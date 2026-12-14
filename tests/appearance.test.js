@@ -3,7 +3,7 @@ import { applyToDocument, matchingPreset, PRESETS, sanitizeAppearance, DEFAULT_A
 
 describe('appearance options', () => {
   it('falls back to the default for missing or unknown values', () => {
-    expect(sanitizeAppearance(null)).toEqual({ ...DEFAULT_APPEARANCE, v: 4 });
+    expect(sanitizeAppearance(null)).toEqual({ ...DEFAULT_APPEARANCE, v: 5 });
     const a = sanitizeAppearance({ accent: 'pink', font: 'comic-sans' });
     expect(a.accent).toBe('pink');
     expect(a.font).toBe(DEFAULT_APPEARANCE.font);
@@ -11,7 +11,7 @@ describe('appearance options', () => {
 
   it('moves settings saved before version 2 to the Mastodon 4.7 palette and font', () => {
     const a = sanitizeAppearance({ palette: 'bluegray', font: 'system', accent: 'pink' });
-    expect(a).toMatchObject({ palette: 'graphite', font: 'roboto', accent: 'pink', v: 4 });
+    expect(a).toMatchObject({ palette: 'tinted', font: 'roboto', accent: 'pink', v: 5 });
     expect(sanitizeAppearance({ v: 2, palette: 'bluegray', font: 'system' })).toMatchObject({ palette: 'bluegray', font: 'system' });
   });
 
@@ -19,6 +19,10 @@ describe('appearance options', () => {
     expect(sanitizeAppearance({ v: 2, nav: 'sidebar' })).toMatchObject({ navStyle: 'compact', deck: 'flush' });
     expect(sanitizeAppearance({ v: 2, nav: 'split' })).toMatchObject({ navStyle: 'large', deck: 'spaced' });
     expect('nav' in sanitizeAppearance({ v: 2, nav: 'sidebar' })).toBe(false);
+  });
+
+  it('renames the graphite palette', () => {
+    expect(sanitizeAppearance({ v: 4, palette: 'graphite' }).palette).toBe('tinted');
   });
 
   it('gives older settings an avatar shape that matches their corner radius', () => {
@@ -124,8 +128,8 @@ describe('side panels', () => {
     expect(chooseSinglePanel({ left: blocks('compose'), right: blocks('home') })).toBe('left');
     expect(chooseSinglePanel({ left: blocks('home'), right: blocks('compose') })).toBe('right');
     expect(chooseSinglePanel({ left: blocks('compose'), right: blocks('compose') })).toBe('left');
-    expect(chooseSinglePanel({ left: blocks('search'), right: blocks('home') })).toBe('right');
-    expect(chooseSinglePanel({ left: blocks('search'), right: blocks('separator') })).toBe('left');
+    expect(chooseSinglePanel({ left: blocks('search'), right: blocks('home') })).toBe('left');
+    expect(chooseSinglePanel({ left: blocks('separator'), right: blocks('home') })).toBe('right');
     expect(chooseSinglePanel({ left: [], right: [] })).toBe(null);
     expect(chooseSinglePanel({ left: blocks('search'), right: blocks('bottomArea', 'separator') })).toBe('left');
   });

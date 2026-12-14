@@ -11,15 +11,15 @@ import { applyPanelPreset } from './layout.js';
 
 const KEY = 'sg.appearance';
 
-/** Every option and its allowed values; the first value is the fallback. */
+/** Every option and its allowed values, in the order the settings list them. */
 export const APPEARANCE_OPTIONS = {
   scheme: ['dark', 'light', 'auto'], // auto = follow the system setting
-  palette: ['graphite', 'bluegray', 'neutral'], // base colours of the surfaces
+  palette: ['tinted', 'bluegray', 'neutral'], // base colours of the surfaces; tinted = grey in the accent's hue
   contrast: ['normal', 'high'],
   accent: ['mastodon', 'indigo', 'orange', 'lime', 'pink', 'cyan'],
   font: ['system', 'roboto', 'inter'],
   icons: ['material', 'phosphor'],
-  shape: ['compact', 'rounded', 'none'], // corner radius
+  shape: ['rounded', 'compact', 'none'], // corner radius: large, small, none
   avatar: ['rounded', 'circle', 'square'], // avatar shape
   navStyle: ['large', 'compact'], // side panel links: large (Mastodon 4) | compact (Mastodon 5)
   deck: ['spaced', 'flush'], // multi-column frame: gaps all round | wider columns down to the bottom edge
@@ -30,7 +30,7 @@ export const APPEARANCE_OPTIONS = {
 
 export const PRESETS = {
   m4: {
-    scheme: 'dark', palette: 'graphite', contrast: 'normal', accent: 'mastodon', font: 'roboto',
+    scheme: 'dark', palette: 'tinted', contrast: 'normal', accent: 'mastodon', font: 'roboto',
     icons: 'material', shape: 'compact', avatar: 'rounded', navStyle: 'large', deck: 'spaced', card: 'classic', columnHeader: 'start', wording: 'm4',
   },
   m5: {
@@ -41,7 +41,7 @@ export const PRESETS = {
 
 export const DEFAULT_APPEARANCE = PRESETS.m4;
 
-const VERSION = 4;
+const VERSION = 5;
 function upgrade(raw) {
   if (!raw || typeof raw !== 'object' || raw.v >= VERSION) return raw;
   const next = { ...raw };
@@ -53,6 +53,8 @@ function upgrade(raw) {
   // Version 2 had one "navigation" option; its sidebar value became these two (the panel
   // contents themselves are migrated by the layout store).
   if (next.nav === 'sidebar') Object.assign(next, { navStyle: 'compact', deck: 'flush' });
+  // Before version 5 the tinted palette was a fixed grey called graphite.
+  if (next.palette === 'graphite') next.palette = 'tinted';
   // Before version 4 avatars followed the corner radius: round with large corners.
   if (!(next.v >= 4) && next.avatar === undefined) next.avatar = next.shape === 'rounded' ? 'circle' : 'rounded';
   return next;
