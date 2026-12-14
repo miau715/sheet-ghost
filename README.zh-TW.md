@@ -37,6 +37,8 @@ npm run build      # 靜態網站輸出到 dist/
 
 `dist/` 可以放在任何靜態網站主機上，也可以放在子路徑底下：檔案路徑都是相對路徑，頁面切換用網址的 # 後段，所以不需要設定伺服器的轉址規則。登入時會用網頁所在的網址，所以每個架設的副本會在每個伺服器上各自註冊應用程式。
 
+要發布到 GitHub Pages，可以使用專案附的自動部署設定（`.github/workflows/deploy.yml`）：在儲存庫的 **Settings → Pages** 把 **Source** 設成 **GitHub Actions**，之後每次推送到 `main` 都會自動測試、建置並發布。
+
 ## 開發
 
 ```sh

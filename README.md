@@ -58,6 +58,10 @@ npm run build      # static site in dist/
 pages use the URL hash, so no server rules are needed. Sign-in uses the address the page
 is served from, so each copy registers its own app on each server.
 
+To publish on GitHub Pages, use the included workflow (`.github/workflows/deploy.yml`): in
+the repository's **Settings → Pages**, set **Source** to **GitHub Actions**. Every push to
+`main` is then tested, built and published.
+
 ## Development
 
 ```sh
