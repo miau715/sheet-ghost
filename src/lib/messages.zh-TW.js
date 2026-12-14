@@ -178,7 +178,7 @@ export const messages = {
   'layout.pinHint': '主題標籤和列表可以在該欄位的「顯示設定」裡釘選。',
   'layout.reset': '恢復預設排版',
   'backup.title': '匯入與匯出',
-  'backup.hint': '把外觀、排版、桌面通知的種類和表情使用紀錄存成檔案，可以帶到其他瀏覽器使用。檔案裡不含登入資訊。',
+  'backup.hint': '把外觀、排版、桌面通知的種類和表情使用記錄存成檔案，可以帶到其他瀏覽器使用。檔案裡不含登入資訊。',
   'backup.export': '匯出設定',
   'backup.import': '匯入設定',
   'backup.importAction': '匯入',
