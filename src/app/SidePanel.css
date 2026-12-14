@@ -9,6 +9,17 @@
   padding: var(--space-4) var(--space-5) var(--space-7);
 }
 .side-panel--compact { gap: var(--space-6); padding-top: var(--space-9); }
+
+/* A panel that starts with the server name: the name lines up with the column headers next
+ * to it (same top and height, text centred the same way). */
+.side-panel:has(> :first-child > .nav-panel__server:first-child, > .nav-panel__server:first-child) {
+  padding-top: calc(var(--layout-main-top, var(--space-4)) + 1px); /* + the column's top border */
+}
+.side-panel > :first-child > .nav-panel__server:first-child,
+.side-panel > .nav-panel__server:first-child {
+  min-height: var(--size-header-height);
+  padding-block: 0;
+}
 .side-panel > .nav-panel,
 .side-panel__bottom > .nav-panel { padding: 0; }
 

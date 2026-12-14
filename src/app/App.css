@@ -11,6 +11,7 @@
 .layout-single {
   --layout-start-min: 0px;
   --layout-end-min: 0px;
+  --layout-main-top: var(--space-4); /* gap above the column; side panels line up with it */
   display: grid;
   grid-template-columns: minmax(var(--layout-start-min), 1fr) minmax(0, var(--size-single-column-max)) minmax(var(--layout-end-min), 1fr);
   min-height: 100%;
@@ -23,9 +24,9 @@
   flex-direction: column;
   grid-column: 2;
   min-width: 0;
-  padding-top: var(--space-4); /* gap above the column */
+  padding-top: var(--layout-main-top);
 }
-.layout-single--nav-compact .layout-single__main { padding-top: var(--space-2); } /* smaller gap, like Mastodon 5 */
+.layout-single--nav-compact { --layout-main-top: var(--space-2); } /* smaller gap, like Mastodon 5 */
 .layout-single__side {
   position: sticky;
   top: 0;
