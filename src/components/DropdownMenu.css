@@ -52,3 +52,7 @@
   background: var(--color-bg-raised);
   color: var(--color-text);
 }
+
+.dropdown-menu__heading { padding: var(--space-4) var(--space-6) var(--space-2); color: var(--color-text-on-menu-muted); font-size: var(--font-size-sm); }
+.dropdown-menu__item--account { align-items: center; }
+.dropdown-menu__account-name { font-weight: var(--font-weight-bold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

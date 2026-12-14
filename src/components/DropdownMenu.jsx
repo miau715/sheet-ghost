@@ -1,12 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { createPortal } from 'preact/compat';
 import { Icon } from './Icon.jsx';
+import { Avatar } from './Avatar.jsx';
+import { emojifyText } from '../lib/html.js';
 import './DropdownMenu.css';
 
 /**
  * Menu that opens from a trigger. Rendered in a portal so it is never clipped by a column.
  *   trigger: ({ open, toggle, ref }) => JSX    the element that opens the menu
  *   items:   [{ label, icon, description, onClick, href, danger, active } | null]   null = separator
+ *            { heading }          a small section title
+ *            { account, href }    an account card (avatar, name, handle) that links somewhere
  *   content: ({ close }) => JSX   panel variant: free content (e.g. emoji picker) instead of items
  */
 export function DropdownMenu({ trigger, items = [], content, align = 'end', label }) {
@@ -84,6 +88,16 @@ export function DropdownMenu({ trigger, items = [], content, align = 'end', labe
           {!content && tidyItems(items).map((item, idx) =>
             item === null ? (
               <div key={`sep${idx}`} class="dropdown-menu__separator" role="separator" />
+            ) : item.heading ? (
+              <div key={`h${idx}`} class="dropdown-menu__heading" role="presentation">{item.heading}</div>
+            ) : item.account ? (
+              <a key={idx} class="dropdown-menu__item dropdown-menu__item--account" role="menuitem" href={item.href} onClick={close}>
+                <Avatar account={item.account} size="md" />
+                <span class="dropdown-menu__text">
+                  <bdi class="dropdown-menu__label dropdown-menu__account-name" dangerouslySetInnerHTML={{ __html: emojifyText(item.account.display_name || item.account.username, item.account.emojis) }} />
+                  <span class="dropdown-menu__description">@{item.account.acct}</span>
+                </span>
+              </a>
             ) : item.href ? (
               <a key={idx} class="dropdown-menu__item" role="menuitem" href={item.href} target={item.external ? '_blank' : undefined} rel={item.external ? 'noopener noreferrer' : undefined} onClick={close}>
                 <MenuItemBody item={item} />

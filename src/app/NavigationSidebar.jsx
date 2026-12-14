@@ -1,7 +1,8 @@
 // Left sidebar for the single-column layout when the "navigation" appearance option is
 // "sidebar" (the Mastodon 5 arrangement): server name, a row of icon links, the compose
 // button, the remaining links, collapsible custom feeds and followed hashtags, and the
-// server / Mastodon links. Account links live in the menu under your avatar.
+// server / Mastodon links. Account links live in the menu under your avatar; moderation and
+// administration links (for those with the permissions) stay in the list.
 import { Avatar } from '../components/Avatar.jsx';
 import { Button } from '../components/Button.jsx';
 import { DropdownMenu } from '../components/DropdownMenu.jsx';
@@ -21,18 +22,24 @@ export function NavigationSidebar({ path }) {
   const { me, origin, instance, unread, requests, lists, tags, is, logout, openLayout } = useNavData(path);
   const composeMode = useStore(layoutStore, (l) => l.compose);
 
-  const accountMenu = [
-    me && { label: t('nav.profile'), icon: 'person', href: `#/@${me.acct}` },
+  // Same arrangement as the Mastodon 5 account menu, plus our own appearance & layout settings.
+  const accountMenu = me ? [
+    { account: me, href: `#/@${me.acct}` },
+    { label: t('nav.viewProfile'), icon: 'person', href: `#/@${me.acct}` },
+    { label: t('nav.settings'), icon: 'settings', href: `${origin}/settings/preferences`, external: true },
+    { label: t('nav.layout'), icon: 'layout', onClick: openLayout },
+    null,
     { label: t('column.favourites'), icon: 'star', href: '#/favourites' },
     requests > 0 && { label: `${t('column.followRequests')} (${requests})`, icon: 'requests', href: '#/follow_requests' },
     null,
-    canModerate(me) && { label: t('nav.moderation'), icon: 'gavel', href: `${origin}/admin/reports`, external: true },
-    canAdminister(me) && { label: t('nav.administration'), icon: 'admin', href: `${origin}/admin/dashboard`, external: true },
-    { label: t('nav.layout'), icon: 'layout', onClick: openLayout },
-    { label: t('nav.preferences'), icon: 'settings', href: `${origin}/settings/preferences`, external: true },
+    { heading: t('nav.relationships') },
+    { label: t('nav.followers'), icon: 'follow', href: `#/@${me.acct}/followers` },
+    { label: t('nav.following'), icon: 'group', href: `#/@${me.acct}/following` },
+    { label: t('nav.mutes'), icon: 'mute', href: '#/mutes' },
+    { label: t('nav.blocks'), icon: 'block', href: '#/blocks' },
     null,
     { label: t('nav.logout'), icon: 'logout', onClick: logout },
-  ];
+  ] : [];
 
   return (
     <div class="nav-sidebar">
@@ -70,6 +77,8 @@ export function NavigationSidebar({ path }) {
         <NavLink href="#/trending" icon="trending" label={t('column.trending')} active={is('/trending')} />
         <NavLink href="#/public/local" icon="local" label={t('nav.publicFeeds')} active={is('/public')} />
         <NavLink href="#/bookmarks" icon="bookmark" label={t('column.bookmarks')} active={is('/bookmarks')} />
+        {canModerate(me) && <NavLink href={`${origin}/admin/reports`} icon="gavel" label={t('nav.moderation')} external />}
+        {canAdminister(me) && <NavLink href={`${origin}/admin/dashboard`} icon="admin" label={t('nav.administration')} external />}
 
         <hr class="nav-panel__separator" />
         <NavSection id="lists" label={t('column.lists')} count={lists.length} alwaysToggle>

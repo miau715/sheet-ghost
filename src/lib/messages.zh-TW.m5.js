@@ -1,12 +1,13 @@
 // Mastodon 5 wording (appearance option "wording"). Only the terms Mastodon 5 renamed are
 // here; everything else comes from messages.zh-TW.js. Terms follow what the official
 // Mastodon 5 web interface shows in Traditional Chinese where we have seen it (自訂時間軸,
-// 已儲存嘟文, 新增嘟文, 發表嘟文, 嘟出去, 推播通知, 公開時間軸, 已跟隨主題標籤, 個喜歡);
+// 已儲存嘟文, 新增嘟文, 發表嘟文, 嘟出去, 推播通知, 公開時間軸, 已跟隨主題標籤, 個喜歡,
+// 最愛嘟文 — the official translation keeps 最愛 for the list of liked posts);
 // the rest are our own wording in the same style.
 export const messages = {
   'column.notifications': '推播通知',
   'column.bookmarks': '已儲存嘟文',
-  'column.favourites': '喜歡的嘟文',
+  'column.favourites': '最愛嘟文',
   'column.lists': '自訂時間軸',
   'column.list': '自訂時間軸',
   'column.followedTags': '已跟隨主題標籤',
