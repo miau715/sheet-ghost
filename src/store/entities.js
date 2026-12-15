@@ -57,10 +57,11 @@ export function accountIdByAcct(acct) {
   return acctToId.get((acct || '').toLowerCase());
 }
 
-/** Store a status (and its reblog, accounts) and return its id. */
+/** Store a status (and its reblog, the post it quotes, accounts) and return its id. */
 export function putStatus(status) {
   if (!status) return null;
   if (status.reblog) putStatus(status.reblog);
+  if (status.quote?.quoted_status) putStatus(status.quote.quoted_status);
   putAccount(status.account);
   statuses.put(status);
   return status.id;

@@ -17,3 +17,5 @@
 .rich-text ul,
 .rich-text ol { margin: 0 0 var(--space-7); padding-left: var(--space-9); }
 .rich-text--compact p { margin-bottom: var(--space-4); }
+/* The "RE: link" a quoting post carries for clients that cannot show quotes; the quote is shown instead. */
+.rich-text .quote-inline { display: none; }

@@ -129,3 +129,21 @@
 }
 .status--thread-next::before { top: calc(var(--space-7) + var(--size-avatar-md) + var(--space-2)); bottom: 0; }
 .status--thread-prev::after { top: 0; height: calc(var(--space-7) - var(--space-2)); }
+
+/* ---- A quoted post inside another one ---- */
+.status--quote {
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-6);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-surface);
+}
+.status--quote:hover { background: var(--color-bg-hover); }
+.status--quote .status__header { justify-content: flex-start; align-items: center; gap: var(--space-2); }
+.status--quote .status__time::before { content: '•'; }
+.status__quote-unavailable {
+  padding: var(--space-5) var(--space-6);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-surface);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-md);
+}

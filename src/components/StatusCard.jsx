@@ -29,10 +29,30 @@ function matchFilter(status, context) {
   return hide ? { action: 'hide' } : { action: 'warn', title: hits.map((r) => r.filter.title).join(', ') };
 }
 
+// Quote states (Mastodon 4.5) that leave nothing to show, grouped by the message they get.
+const QUOTE_MESSAGE = {
+  pending: 'pending',
+  rejected: 'removed',
+  revoked: 'removed',
+  deleted: 'deleted',
+  unauthorized: 'unauthorized',
+  blocked_account: 'hidden',
+  blocked_domain: 'hidden',
+  muted_account: 'hidden',
+};
+
+/** The post a status quotes, or why it cannot be shown. */
+function QuotedPost({ quote }) {
+  const id = quote.state === 'accepted' ? quote.quoted_status?.id : null;
+  if (id) return <StatusCard id={id} variant="quote" />;
+  return <div class="status__quote-unavailable">{t(`quote.${QUOTE_MESSAGE[quote.state] || 'unauthorized'}`)}</div>;
+}
+
 /**
  * A post. Reads the status from the shared cache so interactions in other columns stay in sync.
  *   id        status id (may be a boost wrapper)
  *   variant   timeline | detail | embedded (compact copy inside a notification)
+ *             | quote (the post another one quotes, shown inside it)
  *   context   filter context: home | notifications | public | thread | account
  *   prepend   extra line above the post (notifications use this)
  *   thread    { prev, next }: in a thread, joined by a line to the post above / below it
@@ -68,7 +88,8 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
   }
 
   const isDetail = variant === 'detail';
-  const isEmbedded = variant === 'embedded';
+  const isQuote = variant === 'quote';
+  const isEmbedded = variant === 'embedded' || isQuote;
   const indented = cardLayout === 'indented' && !isEmbedded;
   // Media shown at first, by the account's setting. With the default one, sensitive media
   // (always the case behind a content warning) stays covered after the warning is opened,
@@ -96,6 +117,7 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
     if (interactive) return;
     if (window.getSelection()?.toString()) return;
     navigate(statusPath(status));
+    e.preventDefault(); // a quoted post sits inside another one, which must not open too
   };
   const onContentClick = (e) => {
     const a = e.target.closest('a[data-internal]');
@@ -108,7 +130,7 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
   const time = (
     <a class="status__time" href={`#${statusPath(status)}`} title={fullDate(status.created_at)}>
       {/* Classic layout shows the visibility icon on every post, like Mastodon 4; the indented one names it in words instead. */}
-      {!indented && <Icon name={VIS_ICON[status.visibility]} className="icon--sm" label={t(`visibility.${status.visibility}`)} />}
+      {!indented && !isQuote && <Icon name={VIS_ICON[status.visibility]} className="icon--sm" label={t(`visibility.${status.visibility}`)} />}
       <time datetime={status.created_at}>{relativeTime(status.created_at)}</time>
       {status.edited_at && <span class="status__edited">*</span>}
     </a>
@@ -131,16 +153,20 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
         </div>
       )}
       {status.poll && <Poll poll={status.poll} statusId={status.id} isOwn={status.account.id === sessionStore.get().me?.id} />}
-      {isEmbedded && status.media_attachments?.length > 0 && (
+      {variant === 'embedded' && status.media_attachments?.length > 0 && (
         <div class="status__attachments">
           <Icon name="media" className="icon--sm" /> {t('status.attachments', { count: status.media_attachments.length })}
         </div>
       )}
-      {!isEmbedded && status.media_attachments?.length > 0 && (
+      {variant !== 'embedded' && status.media_attachments?.length > 0 && (
         // Opening a content warning also reveals its media, like Mastodon.
         <MediaGallery media={status.media_attachments} sensitive={status.sensitive} defaultVisible={mediaVisible} />
       )}
-      {!isEmbedded && !status.media_attachments?.length && !status.poll && status.card && <PreviewCard card={status.card} large={isDetail} />}
+      {!isEmbedded && !status.media_attachments?.length && !status.poll && !status.quote && status.card && <PreviewCard card={status.card} large={isDetail} />}
+      {/* A quote inside a quote is only mentioned, as in Mastodon. */}
+      {status.quote && (isEmbedded
+        ? <div class="status__quote-unavailable">{t('quote.nested')}</div>
+        : <QuotedPost quote={status.quote} />)}
     </>
   );
 
@@ -148,7 +174,7 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
     <article
       class={`status status--${variant}${indented ? ' status--indented' : ''}${unread ? ' is-unread' : ''}${thread?.prev ? ' status--thread-prev' : ''}${thread?.next ? ' status--thread-next' : ''}`}
       onClick={onClick}
-      tabIndex={isDetail ? -1 : 0}
+      tabIndex={isDetail || isQuote ? -1 : 0}
       data-status-id={status.id}
       aria-label={`${status.account.display_name || status.account.username}: ${status.spoiler_text || ''}`}
       onKeyDown={(e) => { if (e.key === 'Enter' && e.target === e.currentTarget) navigate(statusPath(status)); }}
@@ -203,7 +229,7 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
             />
             <DisplayName account={status.account} layout={isEmbedded ? 'inline' : 'stacked'} />
           </a>
-          {!isDetail && !isEmbedded && time}
+          {!isDetail && (!isEmbedded || isQuote) && time}
         </header>
       )}
 
