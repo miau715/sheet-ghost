@@ -15,7 +15,7 @@ import { DropdownMenu } from '../components/DropdownMenu.jsx';
 import { Icon } from '../components/Icon.jsx';
 import { NavIconBar } from '../components/NavIconBar.jsx';
 import { SearchForm } from '../components/SearchForm.jsx';
-import { useStore } from '../lib/store.js';
+import { useStore, createStore } from '../lib/store.js';
 import { t } from '../lib/i18n.js';
 import { canModerate, canAdminister } from '../lib/permissions.js';
 import { appearanceStore } from '../store/appearance.js';
@@ -102,7 +102,11 @@ function accountMenu({ me, origin, requests, logout, openLayout }) {
   ];
 }
 
+/** Whether the side panel's icon bar has turned into a search box. */
+const sidePanelSearch = createStore(false);
+
 function Block({ type, nav, path, compact, composeMode }) {
+  const searching = useStore(sidePanelSearch);
   const { me, origin, instance, unread, requests, lists, tags, is, logout, openLayout } = nav;
   const serverName = instance?.domain || instance?.uri || origin;
   switch (type) {
@@ -113,12 +117,14 @@ function Block({ type, nav, path, compact, composeMode }) {
         </a>
       );
     case 'iconBar':
+      // Mastodon 5: the search button turns the bar into a search box until it is closed.
+      if (searching) return <SearchForm inPanel autoFocus onClose={() => sidePanelSearch.set(false)} />;
       return (
         <NavIconBar
           label={t('nav.label')}
           items={[
             { href: '#/home', icon: 'home', label: t('column.home'), active: is('/home') },
-            { href: '#/search', icon: 'search', label: t('column.search'), active: is('/search') },
+            { onClick: () => sidePanelSearch.set(true), icon: 'search', label: t('column.search'), active: is('/search') },
             { href: '#/conversations', icon: 'mail', label: t('column.direct'), active: is('/conversations') },
             { href: '#/notifications', icon: 'notifications', label: t('column.notifications'), active: is('/notifications'), badge: unread },
           ]}

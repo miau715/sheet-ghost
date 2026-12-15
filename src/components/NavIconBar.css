@@ -10,7 +10,12 @@
   height: var(--size-input-height);
 }
 .nav-icon-bar__item {
+  padding: 0;
+  border: 0;
   border-radius: var(--radius-control);
+  background: none;
+  font: inherit;
+  cursor: pointer;
   color: var(--color-text);
   text-decoration: none;
 }
