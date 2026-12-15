@@ -358,6 +358,7 @@ export const messages = {
   'embed.hint': '埋め込んだ投稿はページに表示され、内容はサーバーから読み込まれます。',
   'embed.copy': 'コードをコピー',
   'embed.copied': 'コードをコピーしました',
+  'thread.end': '会話の終わりです。',
   'status.editHistory': '編集履歴',
   'status.pin': 'プロフィールに固定',
   'status.unpin': 'プロフィールへの固定を解除',

@@ -33,6 +33,22 @@ export function orderDescendants(rootId, list) {
   return out;
 }
 
+/**
+ * Which posts of a thread are joined by a line: a post and the one right after it when that one
+ * answers it. Nothing leaves the open post, whose details sit under its buttons.
+ * Returns Map(id → { prev, next }).
+ */
+export function threadLinks(order, mainId, parentOf) {
+  const links = new Map(order.map((id) => [id, { prev: false, next: false }]));
+  for (let i = 0; i + 1 < order.length; i++) {
+    if (order[i] !== mainId && parentOf(order[i + 1]) === order[i]) {
+      links.get(order[i]).next = true;
+      links.get(order[i + 1]).prev = true;
+    }
+  }
+  return links;
+}
+
 export function StatusColumn({ column, frame }) {
   const { statusId } = column.params;
   const [state, setState] = useState({ loading: true, ancestors: [], descendants: [], error: null });
@@ -88,17 +104,19 @@ export function StatusColumn({ column, frame }) {
       <StatusMenu status={status} variant="detail" size="lg" />
     </>
   );
+  const links = threadLinks([...state.ancestors, statusId, ...state.descendants], statusId, (id) => statuses.get(id)?.in_reply_to_id);
   return (
     <Column {...frame} icon="chat" title={title} label={t('column.thread')} headerActions={headerActions}>
       {state.loading && <Loading />}
       {state.error && <ColumnEmpty>{state.error.status === 404 ? t('status.notFound') : t('error.loadFailed')}</ColumnEmpty>}
       {!state.loading && !state.error && exists && (
         <div class="thread">
-          {state.ancestors.map((id) => <StatusCard key={id} id={id} context="thread" />)}
+          {state.ancestors.map((id) => <StatusCard key={id} id={id} context="thread" thread={links.get(id)} />)}
           <div ref={mainRef} class="thread__main">
-            <StatusCard id={statusId} variant="detail" context="thread" />
+            <StatusCard id={statusId} variant="detail" context="thread" thread={links.get(statusId)} />
           </div>
-          {state.descendants.map((id) => <StatusCard key={id} id={id} context="thread" />)}
+          {state.descendants.map((id) => <StatusCard key={id} id={id} context="thread" thread={links.get(id)} />)}
+          <p class="thread__end">{t('thread.end')}</p>
         </div>
       )}
     </Column>

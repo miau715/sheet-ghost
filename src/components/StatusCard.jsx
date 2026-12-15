@@ -35,10 +35,11 @@ function matchFilter(status, context) {
  *   variant   timeline | detail | embedded (compact copy inside a notification)
  *   context   filter context: home | notifications | public | thread | account
  *   prepend   extra line above the post (notifications use this)
+ *   thread    { prev, next }: in a thread, joined by a line to the post above / below it
  * The "post layout" appearance option picks classic (text under the avatar, full width) or
  * indented (name · time on one line, text in the same column as the name).
  */
-export function StatusCard({ id, variant = 'timeline', context, prepend, unread = false }) {
+export function StatusCard({ id, variant = 'timeline', context, prepend, unread = false, thread }) {
   const wrapper = useStatus(id);
   const inner = useStatus(wrapper?.reblog?.id);
   const prefs = useStore(sessionStore, (s) => s.preferences);
@@ -145,7 +146,7 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
 
   return (
     <article
-      class={`status status--${variant}${indented ? ' status--indented' : ''}${unread ? ' is-unread' : ''}`}
+      class={`status status--${variant}${indented ? ' status--indented' : ''}${unread ? ' is-unread' : ''}${thread?.prev ? ' status--thread-prev' : ''}${thread?.next ? ' status--thread-next' : ''}`}
       onClick={onClick}
       tabIndex={isDetail ? -1 : 0}
       data-status-id={status.id}

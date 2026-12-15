@@ -114,3 +114,18 @@
 .status__detail-info a { color: inherit; }
 .status__detail-line { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2); }
 .status__detail-line > * + *::before { content: '•'; margin-right: var(--space-2); }
+
+/* ---- Thread: a line under the avatar joins a post to the reply right after it ---- */
+.status--thread-prev,
+.status--thread-next { position: relative; }
+.status--thread-next { border-bottom: 0; }
+.status--thread-next::before,
+.status--thread-prev::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--space-7) + (var(--size-avatar-md) - var(--size-thread-line)) / 2);
+  width: var(--size-thread-line);
+  background: var(--color-border-strong);
+}
+.status--thread-next::before { top: calc(var(--space-7) + var(--size-avatar-md) + var(--space-2)); bottom: 0; }
+.status--thread-prev::after { top: 0; height: calc(var(--space-7) - var(--space-2)); }

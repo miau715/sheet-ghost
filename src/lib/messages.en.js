@@ -365,6 +365,7 @@ export const messages = {
   'embed.hint': 'The embedded post appears on your page; the server provides its content.',
   'embed.copy': 'Copy code',
   'embed.copied': 'Code copied',
+  'thread.end': 'You have reached the end of the conversation.',
   'status.editHistory': 'Edit history',
   'status.pin': 'Pin on profile',
   'status.unpin': 'Unpin from profile',

@@ -1,2 +1,4 @@
 /* Keep the post clear of the sticky column header when the page scrolls to it. */
 .thread__main { scroll-margin-top: var(--size-header-height); }
+
+.thread__end { margin: 0; padding: var(--space-10) var(--space-7); color: var(--color-text-muted); font-size: var(--font-size-sm); text-align: center; }

@@ -358,6 +358,7 @@ export const messages = {
   'embed.hint': '嵌入的嘟文會顯示在你的網頁上，內容由伺服器提供。',
   'embed.copy': '複製程式碼',
   'embed.copied': '已複製程式碼',
+  'thread.end': '您已達到對話尾聲。',
   'status.editHistory': '編輯記錄',
   'status.pin': '釘選到個人檔案',
   'status.unpin': '從個人檔案取消釘選',

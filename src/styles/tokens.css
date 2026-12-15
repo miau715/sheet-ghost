@@ -123,8 +123,9 @@
   --size-header-image-height: 160px;
   --size-menu-min-width: 180px;
   --size-logo: 40px; /* the app icon next to the name on the sign-in page */
-  --size-popover-width: 360px;
-  --size-shortcut-keys: 140px; /* the keys column of the keyboard shortcut list */ /* a menu-like panel of explanation, e.g. what a handle is */
+  --size-popover-width: 360px; /* a menu-like panel of explanation, e.g. what a handle is */
+  --size-shortcut-keys: 140px; /* the keys column of the keyboard shortcut list */
+  --size-thread-line: 2px; /* the line joining a reply to the post above it in a thread */
   --size-poll-bar-height: 6px;
   --size-card-thumb: 120px;
   --size-badge: 8px;
