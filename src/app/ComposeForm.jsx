@@ -172,6 +172,16 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
     }
   };
 
+  // Pasting copied images (a screenshot, "Copy image" in a browser) attaches them like the
+  // media button does; pasted text is left to the browser. Not while a poll is set, which
+  // cannot go with media.
+  const onPaste = (e) => {
+    const files = [...(e.clipboardData?.files || [])].filter((f) => /^(image|video|audio)\//.test(f.type));
+    if (!files.length || s.poll) return;
+    e.preventDefault();
+    addFiles(files);
+  };
+
   const describe = (media) => openModal((close) => (
     <MediaDescriptionDialog
       media={media}
@@ -270,6 +280,7 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
             value={s.text}
             onInput={onTextInput}
             onKeyDown={onKeyDown}
+            onPaste={onPaste}
             onBlur={() => setTimeout(() => setToken(null), 150)}
             placeholder={s.visibility === 'direct' ? t('compose.placeholderDirect') : t('compose.placeholder')}
             aria-label={t('compose.placeholder')}
