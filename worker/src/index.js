@@ -13,6 +13,27 @@ import { allowedOrigins, parseReport, rawEmail, reportText } from './feedback.js
 
 const TURNSTILE_VERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
+const BODY_MAX = 20000; // bytes
+
+/** The request body as text, or null once it passes BODY_MAX (whatever Content-Length says). */
+async function readBody(request) {
+  if (!request.body) return '';
+  const reader = request.body.getReader();
+  const chunks = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > BODY_MAX) { await reader.cancel(); return null; }
+    chunks.push(value);
+  }
+  const all = new Uint8Array(size);
+  let at = 0;
+  for (const c of chunks) { all.set(c, at); at += c.byteLength; }
+  return new TextDecoder().decode(all);
+}
+
 function respond(status, origin, body = null) {
   const headers = { 'Content-Type': 'application/json', Vary: 'Origin' };
   if (origin) {
@@ -42,8 +63,12 @@ export default {
     if (request.method === 'OPTIONS') return respond(204, allowed);
     if (request.method !== 'POST') return respond(405, allowed, { error: 'method' });
 
-    if (Number(request.headers.get('Content-Length') || 0) > 20000) return respond(413, allowed, { error: 'size' });
-    const report = parseReport(await request.json().catch(() => null));
+    if (Number(request.headers.get('Content-Length') || 0) > BODY_MAX) return respond(413, allowed, { error: 'size' });
+    const text = await readBody(request);
+    if (text === null) return respond(413, allowed, { error: 'size' });
+    let json = null;
+    try { json = JSON.parse(text); } catch { /* not JSON: invalid below */ }
+    const report = parseReport(json);
     if (!report) return respond(400, allowed, { error: 'invalid' });
 
     if (!(await verifyTurnstile(report.token, request.headers.get('CF-Connecting-IP'), env.TURNSTILE_SECRET))) {
