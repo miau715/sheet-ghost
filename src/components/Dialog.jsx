@@ -53,9 +53,6 @@ export function openModal(render) {
   return close;
 }
 
-/** How many dialogs openModal() has open (for things drawn above them, like messages). */
-export const useOpenModalCount = () => useStore(modals, (list) => list.length);
-
 export function ModalHost() {
   const list = useStore(modals);
   return <>{list.map((m) => <div key={m.id}>{m.render(m.close)}</div>)}</>;

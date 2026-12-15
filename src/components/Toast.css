@@ -26,18 +26,4 @@
   font-size: var(--font-size-md);
   box-shadow: var(--shadow-menu);
 }
-.toast:has(.toast__action) { display: flex; align-items: center; gap: var(--space-6); }
-/* Drawn on the toast's own colours, which no button variant uses. */
-.toast__action {
-  flex: none;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-weight: var(--font-weight-bold);
-  text-decoration: underline;
-  cursor: pointer;
-  pointer-events: auto; /* the message area lets clicks through */
-}
 .toast--error { background: var(--color-danger); color: var(--color-text-on-accent); }
