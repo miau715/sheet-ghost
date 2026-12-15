@@ -30,7 +30,6 @@ export const messages = {
   'lists.noMembers': '這個自訂時間軸還沒有成員。',
   'lists.mustFollow': '只能把你跟隨的人加入自訂時間軸。',
   'notifications.filter.favourite': '喜歡',
-  'desktopNotifications.type.favourite': '喜歡',
   'status.favourite': '喜歡',
   'status.unfavourite': '取消喜歡',
   'status.bookmark': '儲存嘟文',
@@ -48,4 +47,8 @@ export const messages = {
   'footer.source': '原始碼',
   'shortcuts.favourite': '喜歡或取消喜歡',
   'shortcuts.bookmark': '儲存或取消儲存嘟文',
+  'notificationSettings.title': '推播通知設定',
+  'notificationSettings.policy': '管理推播通知來自…',
+  'notificationSettings.column': '顯示在推播通知欄',
+  'notificationSettings.type.favourite': '喜歡',
 };

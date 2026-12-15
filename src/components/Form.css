@@ -124,3 +124,4 @@
 .toggle__control:checked + .toggle__track { background: var(--color-accent); }
 .toggle__control:checked + .toggle__track .toggle__thumb { transform: translateX(var(--size-icon-md)); }
 .toggle__control:focus-visible + .toggle__track { box-shadow: var(--shadow-focus); }
+.toggle.is-disabled { opacity: 0.5; cursor: default; }

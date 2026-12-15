@@ -9,7 +9,7 @@ import { navigate, accountPath, statusPath } from '../lib/router.js';
 const KEY = 'sg.desktopNotifications';
 
 /** Kinds of notification that can pop up, in the order the settings list them. */
-export const DESKTOP_TYPES = ['mention', 'status', 'reblog', 'favourite', 'follow', 'follow_request', 'poll', 'update'];
+export const DESKTOP_TYPES = ['follow', 'follow_request', 'favourite', 'mention', 'reblog', 'quote', 'poll', 'status', 'update', 'admin.sign_up', 'admin.report'];
 
 const BODY_MAX = 140;
 
@@ -48,6 +48,25 @@ export function setDesktopType(type, on) {
   desktopNotifications.set((s) => ({ ...s, types: { ...s.types, [type]: on } }));
 }
 
+/** Whether one kind pops up, as the per-kind switch shows it. */
+export const desktopTypeOn = (type, s = desktopNotifications.get()) => s.enabled && s.types[type] !== false;
+
+/**
+ * The per-kind switch, as in Mastodon's settings: turning one on while pop-ups are off asks the
+ * browser for permission and turns on only that kind. Returns the permission.
+ */
+export async function setDesktopTypeOn(type, on) {
+  if (!on) { setDesktopType(type, false); return desktopPermission(); }
+  const wasEnabled = desktopNotifications.get().enabled;
+  const permission = await setDesktopEnabled(true);
+  if (permission !== 'granted') return permission;
+  desktopNotifications.set((s) => ({
+    ...s,
+    types: wasEnabled ? { ...s.types, [type]: true } : Object.fromEntries(DESKTOP_TYPES.map((x) => [x, x === type])),
+  }));
+  return permission;
+}
+
 const MESSAGE_KEYS = {
   mention: 'notification.mention',
   status: 'notification.status',
@@ -57,6 +76,10 @@ const MESSAGE_KEYS = {
   follow_request: 'notification.followRequest',
   poll: 'notification.poll',
   update: 'notification.update',
+  quote: 'notification.quote',
+  quoted_update: 'notification.quotedUpdate',
+  'admin.sign_up': 'notification.signUp',
+  'admin.report': 'notification.report',
 };
 
 /** A display name as plain text: custom emoji shortcodes are left out (pop-ups show no images). */
@@ -83,7 +106,7 @@ export function desktopNotificationContent(n) {
 
 /** Whether a notification should pop up now. */
 export function shouldPopUp(n, settings = desktopNotifications.get()) {
-  if (!settings.enabled || !settings.types[n.type]) return false;
+  if (!settings.enabled || !settings.types[n.type === 'quoted_update' ? 'quote' : n.type]) return false;
   if (desktopPermission() !== 'granted') return false;
   return document.visibilityState === 'hidden' || !document.hasFocus();
 }

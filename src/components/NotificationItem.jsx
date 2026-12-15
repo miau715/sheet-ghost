@@ -23,6 +23,8 @@ const KIND = {
   poll: { icon: 'poll', tone: 'accent', key: 'notification.poll' },
   status: { icon: 'notifications', tone: 'accent', key: 'notification.status' },
   update: { icon: 'edit', tone: 'accent', key: 'notification.update' },
+  quote: { icon: 'quote', tone: 'accent', key: 'notification.quote' },
+  quoted_update: { icon: 'edit', tone: 'accent', key: 'notification.quotedUpdate' },
   'admin.sign_up': { icon: 'person', tone: 'accent', key: 'notification.signUp', groupKey: 'notification.signUpGroup' },
   'admin.report': { icon: 'flag', tone: 'danger', key: 'notification.report' },
   severed_relationships: { icon: 'unfollow', tone: 'danger', key: 'notification.severed' },
@@ -72,7 +74,7 @@ export function NotificationItem({ group, unread }) {
     </time>
   );
 
-  if (group.type === 'status' || group.type === 'update') {
+  if (group.type === 'status' || group.type === 'update' || group.type === 'quote' || group.type === 'quoted_update') {
     const prepend = (
       <div class="notification-item__line">
         <Icon name={kind.icon} filled className={`icon--lg notification-item__icon--${kind.tone}`} />

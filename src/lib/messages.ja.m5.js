@@ -24,7 +24,6 @@ export const messages = {
   'lists.noMembers': 'このカスタムフィードにはまだメンバーがいません。',
   'lists.mustFollow': 'カスタムフィードに追加できるのはフォロー中の人だけです。',
   'notifications.filter.favourite': 'いいね',
-  'desktopNotifications.type.favourite': 'いいね',
   'notification.favourite': '{name}さんがあなたの投稿にいいねしました',
   'notification.favouriteGroup': '{name}さんとほか {count} 人があなたの投稿にいいねしました',
   'status.favourite': 'いいね',
@@ -41,4 +40,5 @@ export const messages = {
   'footer.source': 'ソースコード',
   'shortcuts.favourite': 'いいね／取り消し',
   'shortcuts.bookmark': '投稿を保存／保存を取り消す',
+  'notificationSettings.type.favourite': 'いいね',
 };

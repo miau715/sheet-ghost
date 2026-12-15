@@ -25,7 +25,6 @@ export const messages = {
   'lists.noMembers': 'This custom feed has no members yet.',
   'lists.mustFollow': 'You can only add people you follow to a custom feed.',
   'notifications.filter.favourite': 'Likes',
-  'desktopNotifications.type.favourite': 'Likes',
   'notification.favourite': '{name} liked your post',
   'notification.favouriteGroup': '{name} and {count} others liked your post',
   'notification.favouriteGroup.one': '{name} and 1 other liked your post',
@@ -45,4 +44,5 @@ export const messages = {
   'footer.source': 'Source code',
   'shortcuts.favourite': 'Like or unlike',
   'shortcuts.bookmark': 'Save or unsave the post',
+  'notificationSettings.type.favourite': 'Likes',
 };

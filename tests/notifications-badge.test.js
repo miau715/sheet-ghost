@@ -18,7 +18,7 @@ describe('unread badge on start', () => {
   it('uses the server count', async () => {
     get.mockResolvedValueOnce({ count: 7 });
     await loadUnreadCount();
-    expect(get).toHaveBeenCalledWith('/api/v2/notifications/unread_count', { limit: 100 });
+    expect(get).toHaveBeenCalledWith('/api/v2/notifications/unread_count', { limit: 100, exclude_types: [] });
     expect(notificationsUnread.get()).toBe(7);
   });
 
@@ -27,7 +27,7 @@ describe('unread badge on start', () => {
       .mockResolvedValueOnce({ notifications: { last_read_id: '5' } })
       .mockResolvedValueOnce([{ id: '8' }, { id: '7' }, { id: '6' }]);
     await loadUnreadCount();
-    expect(get).toHaveBeenLastCalledWith('/api/v1/notifications', { since_id: '5', limit: 40 });
+    expect(get).toHaveBeenLastCalledWith('/api/v1/notifications', { since_id: '5', limit: 40, exclude_types: [] });
     expect(notificationsUnread.get()).toBe(3);
   });
 

@@ -4,6 +4,8 @@
 import { createStore } from '../lib/store.js';
 import { api, streaming } from './session.js';
 import { showDesktopNotification } from './desktopNotifications.js';
+import { hiddenTypes, showsInColumn, playsSound } from './notificationSettings.js';
+import { playChime } from '../lib/sound.js';
 
 export const notificationsUnread = createStore(0);
 /** Number of notification columns currently mounted. */
@@ -17,14 +19,14 @@ const FALLBACK_LIMIT = 40;
 async function countUnread() {
   try {
     // Mastodon 4.3+
-    const { count } = await api().get('/api/v2/notifications/unread_count', { limit: COUNT_LIMIT });
+    const { count } = await api().get('/api/v2/notifications/unread_count', { limit: COUNT_LIMIT, exclude_types: hiddenTypes() });
     return count;
   } catch {
     // Older servers: count what came after the read marker.
     const markers = await api().get('/api/v1/markers', { timeline: ['notifications'] });
     const since = markers.notifications?.last_read_id;
     if (!since) return 0;
-    const newer = await api().get('/api/v1/notifications', { since_id: since, limit: FALLBACK_LIMIT });
+    const newer = await api().get('/api/v1/notifications', { since_id: since, limit: FALLBACK_LIMIT, exclude_types: hiddenTypes() });
     return newer.length;
   }
 }
@@ -45,7 +47,12 @@ export function watchNotifications() {
   document.addEventListener('visibilitychange', onVisible);
   const unsubscribe = streaming().subscribe('user', {}, (event, payload) => {
     if (event !== 'notification') return;
-    if (notificationsOpen.get() === 0) notificationsUnread.set((n) => n + 1);
+    // Kinds kept out of the column are not counted and make no sound; desktop pop-ups have
+    // their own per-kind switches.
+    if (showsInColumn(payload.type)) {
+      if (notificationsOpen.get() === 0) notificationsUnread.set((n) => n + 1);
+      if (playsSound(payload.type)) playChime();
+    }
     showDesktopNotification(payload);
   });
   return () => {

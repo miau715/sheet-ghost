@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'preact/hooks';
 import { Column } from '../components/Column.jsx';
 import { Tabs } from '../components/Tabs.jsx';
-import { Button } from '../components/Button.jsx';
-import { confirmDialog } from '../components/Dialog.jsx';
+import { Button, IconButton } from '../components/Button.jsx';
+import { confirmDialog, openModal } from '../components/Dialog.jsx';
+import { NotificationSettingsDialog } from '../app/NotificationSettingsDialog.jsx';
+import { useStore } from '../lib/store.js';
+import { notificationSettings, hiddenTypes, showsInColumn } from '../store/notificationSettings.js';
 import { NotificationList } from './Lists.jsx';
 import { FilteredNotificationsLink } from './NotificationRequests.jsx';
-import { DesktopNotificationSettings } from './DesktopNotificationSettings.jsx';
 import { usePagedList } from './usePagedList.js';
 import { api, sessionStore } from '../store/session.js';
-import { extractV2, groupFromV2, normalizeV1, mergeOlder, mergeNewer } from '../store/notificationGroups.js';
+import { extractV2, groupFromV2, normalizeV1, mergeOlder, mergeNewer, groupedTypes } from '../store/notificationGroups.js';
 import { notificationsUnread, notificationsOpen } from '../store/notifications.js';
 import { updateColumnParams } from '../store/layout.js';
 import { t } from '../lib/i18n.js';
@@ -22,10 +24,15 @@ const FILTERS = {
   status: ['status', 'update'],
   follow: ['follow', 'follow_request'],
 };
+/** Tabs shown unless the settings ask for every category, like Mastodon's quick filter bar. */
+const BASIC_FILTERS = ['all', 'mention'];
 
 export function NotificationsColumn({ column, frame }) {
   const [localFilter, setLocalFilter] = useState('all');
-  const filter = column.id ? column.params.filter || 'all' : localFilter;
+  const settings = useStore(notificationSettings);
+  const filterKeys = settings.allCategories ? Object.keys(FILTERS) : BASIC_FILTERS;
+  const chosen = column.id ? column.params.filter || 'all' : localFilter;
+  const filter = filterKeys.includes(chosen) ? chosen : 'all';
   const setFilter = (v) => (column.id ? updateColumnParams(column.id, { filter: v }) : setLocalFilter(v));
   const [lastRead, setLastRead] = useState(null);
   const types = FILTERS[filter];
@@ -34,7 +41,12 @@ export function NotificationsColumn({ column, frame }) {
   const v2 = (sessionStore.get().instance?.api_versions?.mastodon ?? 0) >= 2;
   const list = usePagedList({
     path: v2 ? '/api/v2/notifications' : '/api/v1/notifications',
-    params: { types: types || undefined },
+    params: {
+      types: types || undefined,
+      exclude_types: hiddenTypes(settings),
+      // v2 groups on the server; follows stay apart when the settings say so.
+      grouped_types: v2 ? [...groupedTypes(settings), 'admin.sign_up'] : undefined,
+    },
     extract: v2 ? extractV2 : undefined,
     normalize: v2 ? groupFromV2 : normalizeV1,
     normalizeLive: normalizeV1, // streaming always sends v1 notifications
@@ -43,7 +55,7 @@ export function NotificationsColumn({ column, frame }) {
     stream: {
       name: 'user',
       params: {},
-      accept: (event, payload) => (event === 'notification' && (!types || types.includes(payload.type)) ? payload : null),
+      accept: (event, payload) => (event === 'notification' && (!types || types.includes(payload.type)) && showsInColumn(payload.type) ? payload : null),
     },
   });
 
@@ -77,9 +89,11 @@ export function NotificationsColumn({ column, frame }) {
       {...frame}
       icon="notifications"
       title={t('column.notifications')}
+      headerActions={(
+        <IconButton icon="settings" size="lg" label={t('notificationSettings.title')} onClick={() => openModal((close) => <NotificationSettingsDialog onClose={close} />)} />
+      )}
       settings={
         <>
-          <DesktopNotificationSettings />
           <div>
             <Button size="sm" variant="danger" icon="delete" onClick={clearAll}>{t('notifications.clear')}</Button>
           </div>
@@ -90,10 +104,10 @@ export function NotificationsColumn({ column, frame }) {
         label={t('notifications.filter')}
         value={filter}
         onChange={setFilter}
-        tabs={Object.keys(FILTERS).map((k) => ({ value: k, label: t(`notifications.filter.${k}`) }))}
+        tabs={filterKeys.map((k) => ({ value: k, label: t(`notifications.filter.${k}`) }))}
       />
       <FilteredNotificationsLink />
-      <NotificationList list={list} lastReadId={lastRead} />
+      <NotificationList list={list} lastReadId={settings.highlightUnread ? lastRead : null} />
     </Column>
   );
 }

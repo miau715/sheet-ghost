@@ -73,10 +73,10 @@ export function Check({ type = 'checkbox', checked, onChange, label, hint, name,
 }
 
 /** On/off switch with label (column settings). */
-export function Toggle({ checked, onChange, label }) {
+export function Toggle({ checked, onChange, label, disabled = false }) {
   return (
-    <label class="toggle">
-      <input class="toggle__control" type="checkbox" role="switch" checked={checked} onChange={(e) => onChange?.(e.currentTarget.checked)} />
+    <label class={`toggle${disabled ? ' is-disabled' : ''}`}>
+      <input class="toggle__control" type="checkbox" role="switch" checked={checked} disabled={disabled} onChange={(e) => onChange?.(e.currentTarget.checked)} />
       <span class="toggle__track" aria-hidden="true"><span class="toggle__thumb" /></span>
       <span class="toggle__label">{label}</span>
     </label>

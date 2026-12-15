@@ -3,12 +3,20 @@
 // is built here from v1 notifications. Streamed notifications are merged in client-side.
 import { putAccount, putStatus, putNotification } from './entities.js';
 
+import { notificationSettings } from './notificationSettings.js';
+
 /** Types Mastodon groups by default. */
 export const GROUPED_TYPES = ['favourite', 'reblog', 'follow'];
 
+/** Grouped types as the settings have them (follows can be left ungrouped). */
+export function groupedTypes(s = notificationSettings.get()) {
+  return s.groupFollows ? GROUPED_TYPES : GROUPED_TYPES.filter((type) => type !== 'follow');
+}
+
 export function groupKeyFor(n) {
-  if (n.group_key) return n.group_key;
-  if (!GROUPED_TYPES.includes(n.type)) return `ungrouped-${n.id}`;
+  // The server's key (streaming) groups follows even when the settings leave them ungrouped.
+  if (n.group_key && (n.type !== 'follow' || groupedTypes().includes('follow'))) return n.group_key;
+  if (!groupedTypes().includes(n.type)) return `ungrouped-${n.id}`;
   if (n.type === 'follow') return `follow-${String(n.created_at).slice(0, 10)}`;
   return `${n.type}-${n.status?.id}`;
 }

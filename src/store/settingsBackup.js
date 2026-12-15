@@ -4,6 +4,7 @@
 import { appearanceStore, sanitizeAppearance } from './appearance.js';
 import { layoutStore, sanitizeLayout } from './layout.js';
 import { desktopNotifications, sanitizeDesktop } from './desktopNotifications.js';
+import { notificationSettings, sanitizeNotificationSettings } from './notificationSettings.js';
 import { loadUsage, saveUsage, loadTone, saveTone, sanitizeUsage, sanitizeTone } from './emojiUsage.js';
 
 export const BACKUP_FORMAT = 'sheet-ghost-settings';
@@ -19,6 +20,7 @@ export function collectSettings(now = new Date()) {
     layout: layoutStore.get(),
     // Only which kinds pop up: turning pop-ups on needs each browser's own permission.
     desktopNotifications: { types: desktopNotifications.get().types },
+    notifications: notificationSettings.get(),
     emoji: { usage: loadUsage(), tone: loadTone() },
   };
 }
@@ -35,6 +37,7 @@ export function parseSettings(text) {
   if (data.appearance && typeof data.appearance === 'object') out.appearance = sanitizeAppearance(data.appearance);
   if (data.layout && typeof data.layout === 'object') out.layout = sanitizeLayout(data.layout);
   if (data.desktopNotifications && typeof data.desktopNotifications === 'object') out.desktopTypes = sanitizeDesktop(data.desktopNotifications).types;
+  if (data.notifications && typeof data.notifications === 'object') out.notifications = sanitizeNotificationSettings(data.notifications);
   if (data.emoji && typeof data.emoji === 'object') {
     out.emojiUsage = sanitizeUsage(data.emoji.usage);
     out.emojiTone = sanitizeTone(data.emoji.tone);
@@ -48,6 +51,7 @@ export function applySettings(parts) {
   if (parts.appearance) appearanceStore.set(parts.appearance);
   if (parts.layout) layoutStore.set(parts.layout);
   if (parts.desktopTypes) desktopNotifications.set((s) => ({ ...s, types: parts.desktopTypes }));
+  if (parts.notifications) notificationSettings.set(parts.notifications);
   if (parts.emojiUsage) saveUsage(parts.emojiUsage);
   if (parts.emojiTone !== undefined) saveTone(parts.emojiTone);
 }
