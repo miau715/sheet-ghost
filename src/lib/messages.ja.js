@@ -536,6 +536,8 @@ export const messages = {
   'compose.posted': '投稿しました',
   'compose.originalUrl': '元の投稿のURLに変更しました',
   'compose.undoOriginalUrl': '元に戻す',
+  'compose.trackingFound': '貼り付けたリンクにトラッキング用のパラメータが含まれています。削除しますか？',
+  'compose.removeTracking': '削除',
   'compose.edited': '変更を保存しました',
 
   // account

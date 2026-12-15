@@ -5,6 +5,7 @@ import { serverOrigin, pathServerHost, originalUrl, postOfAppUrl } from '../lib/
 import { httpUrl } from '../lib/html.js';
 import { api, isGuest, readInstance } from './session.js';
 import { statuses } from './entities.js';
+import { urlsIn } from '../lib/compose-utils.js';
 
 const publicClient = (origin) => createClient({ origin });
 
@@ -39,15 +40,8 @@ export async function originalUrlOf(post) {
   return httpUrl(status?.url) || null;
 }
 
-// Addresses in typed text; closing punctuation right after one is not part of it.
-const URL_IN_TEXT = /https?:\/\/[^\s<>"]+/g;
-const TRAILING = /[.,;:!?'")\]}」』）、。，！？]+$/;
-
 /** This app's post addresses in a text, each once. */
-export function appPostUrlsIn(text) {
-  const found = (text || '').match(URL_IN_TEXT) || [];
-  return [...new Set(found.map((u) => u.replace(TRAILING, '')).filter((u) => postOfAppUrl(u)))];
-}
+export const appPostUrlsIn = (text) => urlsIn(text).filter((u) => postOfAppUrl(u));
 
 /**
  * Put each post's original address in place of this app's address for it. Addresses in keep

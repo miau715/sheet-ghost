@@ -13,7 +13,8 @@ import { toast } from '../components/Toast.jsx';
 import { useStore } from '../lib/store.js';
 import { t } from '../lib/i18n.js';
 import { htmlToText } from '../lib/html.js';
-import { countChars, tokenAtCaret, insertSuggestion, insertAtCaret, POLL_DURATIONS } from '../lib/compose-utils.js';
+import { countChars, tokenAtCaret, insertSuggestion, insertAtCaret, POLL_DURATIONS, urlsIn } from '../lib/compose-utils.js';
+import { withoutTracking } from '../lib/tracking.js';
 import { EmojiPicker } from '../components/EmojiPicker.jsx';
 import { composeStore, resetCompose } from '../store/compose.js';
 import { appearanceStore } from '../store/appearance.js';
@@ -236,7 +237,22 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
       addFiles(files);
       return;
     }
-    swapPastedPostUrls(e.clipboardData?.getData('text') || '');
+    const pasted = e.clipboardData?.getData('text') || '';
+    swapPastedPostUrls(pasted);
+    offerTrackingCleanup(pasted);
+  };
+
+  // Pasted links with tracking parameters (Facebook's share links, utm_… and the like): offer
+  // to remove them. Nothing changes unless the writer agrees.
+  const offerTrackingCleanup = (pasted) => {
+    const pairs = urlsIn(pasted).map((u) => [u, withoutTracking(u)]).filter(([u, clean]) => clean !== u);
+    if (!pairs.length) return;
+    toast(t('compose.trackingFound'), 'info', {
+      action: {
+        label: t('compose.removeTracking'),
+        onClick: () => update((st) => ({ text: pairs.reduce((acc, [u, clean]) => acc.split(u).join(clean), st.text) })),
+      },
+    });
   };
 
   // An address of this app pasted for a post is pasted as it is, then, once the post's original

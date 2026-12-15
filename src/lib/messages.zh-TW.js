@@ -536,6 +536,8 @@ export const messages = {
   'compose.posted': '已發嘟',
   'compose.originalUrl': '已改成原嘟網址',
   'compose.undoOriginalUrl': '復原',
+  'compose.trackingFound': '貼上的網址帶有追蹤用的參數，要清除嗎？',
+  'compose.removeTracking': '清除',
   'compose.edited': '已儲存變更',
 
   // account

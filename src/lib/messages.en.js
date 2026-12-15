@@ -554,6 +554,8 @@ export const messages = {
   'compose.posted': 'Posted',
   'compose.originalUrl': 'Changed to the post’s original address',
   'compose.undoOriginalUrl': 'Undo',
+  'compose.trackingFound': 'The pasted link has tracking parameters. Remove them?',
+  'compose.removeTracking': 'Remove',
   'compose.edited': 'Changes saved',
 
   // account

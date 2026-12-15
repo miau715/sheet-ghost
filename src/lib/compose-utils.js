@@ -44,3 +44,15 @@ export function insertAtCaret(text, start, end, insert, { pad = true } = {}) {
 }
 
 export const POLL_DURATIONS = [300, 1800, 3600, 21600, 86400, 259200, 604800];
+
+// Addresses in typed text. Full-width punctuation never appears as such in an address, so it
+// ends one (Chinese text often follows a link without a space); closing punctuation right after
+// one is not part of it either.
+const URL_IN_TEXT = /https?:\/\/[^\s<>"。，、！？；：（）「」『』【】]+/g;
+const TRAILING = /[.,;:!?'")\]}」』）、。，！？]+$/;
+
+/** The web addresses in a text, each once. */
+export function urlsIn(text) {
+  const found = (text || '').match(URL_IN_TEXT) || [];
+  return [...new Set(found.map((u) => u.replace(TRAILING, '')))];
+}
