@@ -125,6 +125,7 @@
   --size-badge: 8px;
   --size-emoji-picker-item: 32px;
   --size-emoji-picker-height: 280px;
+  --size-code-preview-max: 200px; /* scrolling preview of data, e.g. the feedback debug info */
 
   /* ---- Radius ---- */
   /* Scale */

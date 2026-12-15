@@ -1,18 +1,21 @@
 // Links at the bottom of the left panel: the server's own pages, then Mastodon's, with the
-// server's version. Server pages open on the server itself.
+// server's version, then Sheet Ghost's feedback form. Server pages open on the server itself.
 // layout: inline (Mastodon 4: "label: a · b · c") | stacked (Mastodon 5: label above the links)
 import { Fragment } from 'preact';
 import { useStore } from '../lib/store.js';
 import { sessionStore } from '../store/session.js';
 import { t } from '../lib/i18n.js';
+import { feedbackEnabled } from '../store/feedback.js';
+import { openFeedback } from './FeedbackDialog.jsx';
 import './LinkFooter.css';
 
 const MASTODON_SOURCE = 'https://github.com/mastodon/mastodon';
 
+/** links: [href, text] opens a page; [onClick, text] (a function) runs it. */
 function Links({ label, links, version, stacked }) {
-  const anchors = links.map(([href, text]) => (
-    <a key={href} class="link-footer__link" href={href} target="_blank" rel="noopener noreferrer">{text}</a>
-  ));
+  const anchors = links.map(([target, text]) => (typeof target === 'function'
+    ? <button key={text} type="button" class="link-footer__link link-footer__button" onClick={target}>{text}</button>
+    : <a key={target} class="link-footer__link" href={target} target="_blank" rel="noopener noreferrer">{text}</a>));
   if (stacked) {
     return (
       <div class="link-footer__group">
@@ -57,6 +60,7 @@ export function LinkFooter({ layout = 'inline' }) {
         ]}
         version={instance?.version}
       />
+      {feedbackEnabled() && <Links stacked={stacked} label="Sheet Ghost" links={[[openFeedback, t('feedback.open')]]} />}
     </footer>
   );
 }

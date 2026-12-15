@@ -12,7 +12,7 @@ export const messages = {
   'dialog.done': '完成',
 
   // login
-  'login.tagline': '這只是一個用 Mastodon 公開 API 做成、可以自由調整外觀的介面。我們沒有自己的伺服器，不會收集或保存你的任何資料：你的帳號、嘟文都只在你的瀏覽器和你的 Mastodon 伺服器之間傳送，設定也只存在你自己的瀏覽器裡。',
+  'login.tagline': '這只是一個用 Mastodon 公開 API 做成、可以自由調整外觀的介面。我們沒有自己的伺服器，不會收集或保存你的任何資料：你的帳號、嘟文都只在你的瀏覽器和你的 Mastodon 伺服器之間傳送，設定也只存在你自己的瀏覽器裡。只有你主動送出意見回饋時，那份內容才會寄給我們。',
   'login.feature.layout': '單欄或多欄排版，側欄要放哪些項目、怎麼排列都能自己決定',
   'login.feature.appearance': '主題色、字型、圖示、圓角等外觀選項，也能一次套用 Mastodon 4 或 5 的樣子',
   'login.feature.backup': '設定存在瀏覽器裡，可以匯出成檔案，帶到其他瀏覽器使用',
@@ -498,6 +498,29 @@ export const messages = {
   'report.forward': '同時轉寄匿名副本給 {domain}',
   'report.submit': '送出檢舉',
   'report.sent': '已送出檢舉，謝謝你。',
+
+  // feedback
+  'feedback.title': '意見回饋',
+  'feedback.open': '回報問題或許願',
+  'feedback.hint': '遇到問題或希望加入什麼功能，都可以告訴我們。',
+  'feedback.type': '類型',
+  'feedback.type.bug': '問題回報',
+  'feedback.type.wish': '許願',
+  'feedback.message': '內容',
+  'feedback.messageHint.bug': '發生了什麼事？你原本預期會怎樣？如果能重現，請寫下步驟。',
+  'feedback.messageHint.wish': '你希望 Sheet Ghost 能做到什麼？',
+  'feedback.contact': '聯絡方式（選填）',
+  'feedback.contactHint': '想收到回覆的話，留下 email 或 Mastodon 帳號。',
+  'feedback.debug': '附上除錯資訊',
+  'feedback.debugHint': '瀏覽器、視窗大小、介面語言、外觀與排版設定，不含你的帳號和伺服器。',
+  'feedback.debugShow': '查看內容',
+  'feedback.send': '送出',
+  'feedback.sending': '送出中…',
+  'feedback.sent': '已送出，謝謝你！',
+  'feedback.failed': '送出失敗，請稍後再試。',
+  'feedback.verifying': '正在確認你不是機器人…',
+  'feedback.verifyFailed': '無法完成驗證，請重新整理頁面後再試。',
+  'feedback.privacy': '送出的內容會寄到 Sheet Ghost 開發者的信箱，不會公開。',
 
   // emoji picker
   'emoji.picker': '插入表情',

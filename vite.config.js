@@ -1,4 +1,4 @@
-import { readdirSync, rmSync } from 'node:fs';
+import { readFileSync, readdirSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import preact from '@preact/preset-vite';
@@ -32,6 +32,11 @@ export default defineConfig({
     preact(),
     removeSystemFilesPlugin(),
   ],
+  // Shown in feedback reports: the package version and, when built by GitHub Actions, the commit.
+  define: {
+    __APP_VERSION__: JSON.stringify(JSON.parse(readFileSync(new URL('./package.json', import.meta.url))).version),
+    __APP_BUILD__: JSON.stringify(process.env.GITHUB_SHA?.slice(0, 7) || 'local'),
+  },
   css: { postcss: { plugins: [customMedia()] } },
   test: { environment: 'jsdom' },
 });

@@ -10,6 +10,7 @@
 .link-footer__label { font-weight: var(--font-weight-medium); }
 .link-footer__link { color: inherit; text-decoration: underline; }
 .link-footer__link:hover { color: var(--color-text); }
+.link-footer__button { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
 .link-footer__group { display: flex; flex-direction: column; gap: var(--space-1); }
 .link-footer__line--spaced { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
 .link-footer--stacked { padding: 0 var(--space-4); }

@@ -1,0 +1,64 @@
+// Checks and email formatting for the feedback Worker, kept free of Cloudflare-only imports
+// so they can be tested with the rest of the project.
+
+export const TYPES = ['bug', 'wish'];
+export const MESSAGE_MAX = 5000;
+export const CONTACT_MAX = 200;
+export const DEBUG_MAX = 4000; // characters of JSON
+
+/** The request body as a report, or null when it is not acceptable. */
+export function parseReport(body) {
+  if (!body || typeof body !== 'object') return null;
+  const { type, message, contact = '', debug = null, token } = body;
+  if (!TYPES.includes(type)) return null;
+  if (typeof message !== 'string' || !message.trim() || message.length > MESSAGE_MAX) return null;
+  if (typeof contact !== 'string' || contact.length > CONTACT_MAX) return null;
+  if (typeof token !== 'string' || !token) return null;
+  let debugText = '';
+  if (debug !== null) {
+    if (typeof debug !== 'object') return null;
+    debugText = JSON.stringify(debug, null, 2);
+    if (debugText.length > DEBUG_MAX) return null;
+  }
+  return { type, message: message.trim(), contact: contact.trim(), debugText, token };
+}
+
+/** Allowed browser origins from the comma-separated setting. */
+export const allowedOrigins = (setting = '') => setting.split(',').map((s) => s.trim()).filter(Boolean);
+
+const EMAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
+
+// Base64 of UTF-8 text, in lines of 76 characters as email requires.
+function base64(text) {
+  let bin = '';
+  for (const b of new TextEncoder().encode(text)) bin += String.fromCharCode(b);
+  return btoa(bin);
+}
+const wrap = (s) => s.match(/.{1,76}/g)?.join('\r\n') ?? '';
+const encodeHeader = (text) => `=?UTF-8?B?${base64(text)}?=`;
+
+/** Subject and body of the email. */
+export function reportText({ type, message, contact, debugText }) {
+  const label = type === 'bug' ? '問題回報' : '許願';
+  const firstLine = message.split('\n')[0].slice(0, 60);
+  const parts = [message, '', '—', `聯絡方式：${contact || '（未填）'}`];
+  if (debugText) parts.push('', '除錯資訊：', debugText);
+  return { subject: `[Sheet Ghost ${label}] ${firstLine}`, body: parts.join('\n') };
+}
+
+/** A complete plain-text email (RFC 5322 / MIME) for Cloudflare's send_email binding. */
+export function rawEmail({ from, to, subject, body, replyTo, date = new Date(), id = crypto.randomUUID() }) {
+  const domain = from.split('@')[1];
+  const headers = [
+    `From: ${encodeHeader('Sheet Ghost')} <${from}>`,
+    `To: <${to}>`,
+    ...(replyTo && EMAIL.test(replyTo) ? [`Reply-To: <${replyTo}>`] : []),
+    `Subject: ${encodeHeader(subject)}`,
+    `Message-ID: <${id}@${domain}>`,
+    `Date: ${date.toUTCString().replace('GMT', '+0000')}`,
+    'MIME-Version: 1.0',
+    'Content-Type: text/plain; charset=UTF-8',
+    'Content-Transfer-Encoding: base64',
+  ];
+  return `${headers.join('\r\n')}\r\n\r\n${wrap(base64(body))}\r\n`;
+}

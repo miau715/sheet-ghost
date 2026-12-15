@@ -46,6 +46,9 @@ Settings are under **Appearance and layout** in the navigation.
 - Your sign-in token and settings are stored in this browser's local storage. Signing out
   revokes the token on your server and removes it from the browser.
 - Desktop notifications are shown by your browser and need its permission.
+- Only feedback you choose to send through the feedback form reaches the developer: it is
+  emailed by a small Cloudflare Worker ([worker/](worker/README.md)) that stores nothing.
+  The spam check (Cloudflare Turnstile) loads only when you open the form.
 
 ## Hosting your own copy
 

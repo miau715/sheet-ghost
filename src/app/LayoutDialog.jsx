@@ -16,6 +16,8 @@ import { appearanceStore, basePreset } from '../store/appearance.js';
 import { COLUMN_TYPES } from './columns.js';
 import { AppearanceSettings, AppearanceSelect } from './AppearanceSettings.jsx';
 import { SettingsBackup } from './SettingsBackup.jsx';
+import { openFeedback } from './FeedbackDialog.jsx';
+import { feedbackEnabled } from '../store/feedback.js';
 import { cssPx } from '../lib/viewport.js';
 import { PANEL_BLOCK_INFO } from './SidePanel.jsx';
 import './dialogs.css';
@@ -168,6 +170,16 @@ export function LayoutDialog({ onClose }) {
         )}
 
         <SettingsBackup />
+
+        {feedbackEnabled() && (
+          <fieldset class="dialog-form__group">
+            <legend class="dialog-form__legend">{t('feedback.title')}</legend>
+            <p class="dialog-form__hint">{t('feedback.hint')}</p>
+            <div class="layout-dialog__add">
+              <Button size="sm" variant="secondary" icon="feedback" onClick={openFeedback}>{t('feedback.open')}</Button>
+            </div>
+          </fieldset>
+        )}
 
         <div>
           <Button variant="link" size="sm" onClick={() => resetLayout(basePreset(appearanceStore.get()))}>{t('layout.reset')}</Button>

@@ -12,7 +12,7 @@ export const messages = {
   'dialog.done': '完了',
 
   // login
-  'login.tagline': 'これは Mastodon の公開 API で作った、見た目を自由に調整できるインターフェースにすぎません。独自のサーバーはなく、あなたのデータを収集・保存することは一切ありません。アカウントや投稿はブラウザーとあなたの Mastodon サーバーの間だけでやり取りされ、設定もあなたのブラウザーの中だけに保存されます。',
+  'login.tagline': 'これは Mastodon の公開 API で作った、見た目を自由に調整できるインターフェースにすぎません。独自のサーバーはなく、あなたのデータを収集・保存することは一切ありません。アカウントや投稿はブラウザーとあなたの Mastodon サーバーの間だけでやり取りされ、設定もあなたのブラウザーの中だけに保存されます。こちらに届くのは、あなたが自分で送ったフィードバックだけです。',
   'login.feature.layout': 'シングルカラムとマルチカラム。サイドパネルに置く項目や順番も自由に決められます',
   'login.feature.appearance': 'テーマカラー、フォント、アイコン、角の丸みなどを調整でき、Mastodon 4 や 5 の見た目もワンクリックで適用できます',
   'login.feature.backup': '設定はブラウザーに保存され、ファイルにエクスポートしてほかのブラウザーでも使えます',
@@ -498,6 +498,29 @@ export const messages = {
   'report.forward': '{domain} にも匿名のコピーを転送する',
   'report.submit': '通報する',
   'report.sent': '通報しました。ありがとうございます。',
+
+  // feedback
+  'feedback.title': 'フィードバック',
+  'feedback.open': '不具合の報告・要望',
+  'feedback.hint': '問題や、ほしい機能があれば教えてください。',
+  'feedback.type': '種類',
+  'feedback.type.bug': '不具合の報告',
+  'feedback.type.wish': '要望',
+  'feedback.message': '内容',
+  'feedback.messageHint.bug': '何が起きましたか？本来はどうなるはずでしたか？再現できる場合は手順を書いてください。',
+  'feedback.messageHint.wish': 'Sheet Ghost にどんなことができてほしいですか？',
+  'feedback.contact': '連絡先（任意）',
+  'feedback.contactHint': '返信がほしい場合は、メールアドレスか Mastodon アカウントを書いてください。',
+  'feedback.debug': 'デバッグ情報を添付',
+  'feedback.debugHint': 'ブラウザー、ウィンドウの大きさ、表示言語、外観とレイアウトの設定。アカウントやサーバーは含みません。',
+  'feedback.debugShow': '内容を見る',
+  'feedback.send': '送信',
+  'feedback.sending': '送信中…',
+  'feedback.sent': '送信しました。ありがとうございます！',
+  'feedback.failed': '送信できませんでした。しばらくしてからお試しください。',
+  'feedback.verifying': 'ボットでないことを確認しています…',
+  'feedback.verifyFailed': '確認できませんでした。ページを再読み込みしてからお試しください。',
+  'feedback.privacy': '送信した内容は Sheet Ghost の開発者にメールで届き、公開されることはありません。',
 
   // emoji picker
   'emoji.picker': '絵文字を挿入',

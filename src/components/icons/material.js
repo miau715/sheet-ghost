@@ -73,6 +73,7 @@ import i_admin from "@material-symbols/svg-400/outlined/shield_person.svg?raw";
 import i_drag from "@material-symbols/svg-400/outlined/drag_indicator.svg?raw";
 import i_download from "@material-symbols/svg-400/outlined/download.svg?raw";
 import i_upload from "@material-symbols/svg-400/outlined/upload.svg?raw";
+import i_feedback from "@material-symbols/svg-400/outlined/feedback.svg?raw";
 import i_emojiFrequent from "@material-symbols/svg-400/outlined/schedule.svg?raw";
 import i_emojiCustom from "@material-symbols/svg-400/outlined/asterisk.svg?raw";
 import i_emojiSmileys from "@material-symbols/svg-400/outlined/mood.svg?raw";
@@ -158,6 +159,7 @@ const icons = {
   drag: i_drag,
   download: i_download,
   upload: i_upload,
+  feedback: i_feedback,
   emojiFrequent: i_emojiFrequent,
   emojiCustom: i_emojiCustom,
   emojiSmileys: i_emojiSmileys,

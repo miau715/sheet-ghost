@@ -13,7 +13,7 @@ export const messages = {
   'dialog.done': 'Done',
 
   // login
-  'login.tagline': 'This is just an interface built on Mastodon’s public API, with a look you can adjust freely. We have no server of our own and collect or keep none of your data: your account and posts travel only between your browser and your Mastodon server, and your settings stay in your own browser.',
+  'login.tagline': 'This is just an interface built on Mastodon’s public API, with a look you can adjust freely. We have no server of our own and collect or keep none of your data: your account and posts travel only between your browser and your Mastodon server, and your settings stay in your own browser. Only feedback you choose to send reaches us.',
   'login.feature.layout': 'Single or multi-column layout; choose what the side panels hold and in what order',
   'login.feature.appearance': 'Theme colour, font, icons, corners and more, or the look of Mastodon 4 or 5 in one click',
   'login.feature.backup': 'Settings are kept in your browser and can be exported to use in another browser',
@@ -512,6 +512,29 @@ export const messages = {
   'report.forward': 'Also send an anonymous copy to {domain}',
   'report.submit': 'Submit report',
   'report.sent': 'Report submitted. Thank you.',
+
+  // feedback
+  'feedback.title': 'Feedback',
+  'feedback.open': 'Report a problem or make a wish',
+  'feedback.hint': 'Tell us about a problem, or a feature you would like.',
+  'feedback.type': 'Type',
+  'feedback.type.bug': 'Problem',
+  'feedback.type.wish': 'Wish',
+  'feedback.message': 'Message',
+  'feedback.messageHint.bug': 'What happened, and what did you expect? If you can make it happen again, list the steps.',
+  'feedback.messageHint.wish': 'What would you like Sheet Ghost to do?',
+  'feedback.contact': 'Contact (optional)',
+  'feedback.contactHint': 'Leave an email address or Mastodon handle if you would like a reply.',
+  'feedback.debug': 'Include debug information',
+  'feedback.debugHint': 'Browser, window size, interface language, appearance and layout settings. Not your account or server.',
+  'feedback.debugShow': 'Show it',
+  'feedback.send': 'Send',
+  'feedback.sending': 'Sending…',
+  'feedback.sent': 'Sent. Thank you!',
+  'feedback.failed': 'Could not send. Please try again later.',
+  'feedback.verifying': 'Checking that you are not a bot…',
+  'feedback.verifyFailed': 'The check could not be completed. Reload the page and try again.',
+  'feedback.privacy': 'Your message is emailed to the Sheet Ghost developer and is not made public.',
 
   // emoji picker
   'emoji.picker': 'Insert emoji',

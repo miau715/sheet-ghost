@@ -1,0 +1,16 @@
+# Cloudflare Worker that emails Sheet Ghost feedback. Deploy steps: worker/README.md.
+name = "sheet-ghost-feedback"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Served at its own subdomain (Cloudflare creates the DNS record and certificate).
+routes = [{ pattern = "feedback.sksp.diy", custom_domain = true }]
+
+[vars]
+ALLOWED_ORIGINS = "https://sheet-ghost.sksp.diy,https://miau715.github.io"
+MAIL_FROM = "feedback@sksp.diy"
+MAIL_TO = "hello@sksp.diy"
+
+[[send_email]]
+name = "MAIL"
+destination_address = "hello@sksp.diy"
