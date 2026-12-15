@@ -6,6 +6,7 @@ import { openModal, confirmDialog } from '../components/Dialog.jsx';
 import { useStore } from '../lib/store.js';
 import { t } from '../lib/i18n.js';
 import { sessionStore, api } from '../store/session.js';
+import { CountBadge } from '../components/CountBadge.jsx';
 import { notificationsUnread } from '../store/notifications.js';
 import { LayoutDialog } from './LayoutDialog.jsx';
 import { signOut } from './session-actions.js';
@@ -18,8 +19,7 @@ export function NavLink({ href, icon, label, active, badge, external, onClick })
     <>
       {icon && (
         <span class="nav-panel__icon">
-          <Icon name={icon} filled={active} className="icon--lg" />
-          {badge > 0 && <span class="nav-panel__badge" aria-label={t('nav.unread', { count: badge })}>{badge > 99 ? '99+' : badge}</span>}
+          <CountBadge count={badge}><Icon name={icon} filled={active} className="icon--lg" /></CountBadge>
         </span>
       )}
       <span class="nav-panel__label">{label}</span>

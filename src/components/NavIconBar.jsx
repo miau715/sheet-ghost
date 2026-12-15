@@ -1,5 +1,5 @@
 import { Icon } from './Icon.jsx';
-import { t } from '../lib/i18n.js';
+import { CountBadge } from './CountBadge.jsx';
 import './NavIconBar.css';
 
 /**
@@ -19,8 +19,7 @@ export function NavIconBar({ items, trailing, label }) {
           aria-label={item.label}
           aria-current={item.active ? 'page' : undefined}
         >
-          <Icon name={item.icon} filled={item.active} />
-          {item.badge > 0 && <span class="nav-icon-bar__badge" aria-label={t('nav.unread', { count: item.badge })} />}
+          <CountBadge count={item.badge}><Icon name={item.icon} filled={item.active} /></CountBadge>
         </a>
       ))}
       {trailing && <span class="nav-icon-bar__trailing">{trailing}</span>}

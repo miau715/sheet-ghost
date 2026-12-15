@@ -46,7 +46,6 @@
   --color-boost: var(--accent-text);
   --color-bg-bar-fill: var(--accent-text);
   --color-bg-unread: color-mix(in srgb, var(--accent-text) 8%, transparent);
-  --color-unread-dot: var(--accent-text);
 }
 :root[data-tone='light'] {
   --swatch-indigo: #6753cb;
@@ -80,5 +79,4 @@
   --color-boost: var(--accent);
   --color-bg-bar-fill: var(--accent);
   --color-bg-unread: color-mix(in srgb, var(--accent) 8%, transparent);
-  --color-unread-dot: var(--accent);
 }

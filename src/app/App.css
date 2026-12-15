@@ -86,15 +86,6 @@
 .tab-bar__item:hover { color: var(--color-text); }
 .tab-bar__item.is-active { color: var(--color-link); }
 .tab-bar__icon { position: relative; display: inline-flex; }
-.tab-bar__badge {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: var(--size-badge);
-  height: var(--size-badge);
-  border-radius: var(--radius-pill);
-  background: var(--color-unread-dot);
-}
 
 /* ---- Advanced (multi-column) layout ---- */
 .layout-advanced {

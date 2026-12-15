@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { ModalHost } from '../components/Dialog.jsx';
 import { ToastHost } from '../components/Toast.jsx';
 import { HoverCardHost } from '../components/HoverCard.jsx';
+import { CountBadge } from '../components/CountBadge.jsx';
 import { installHotkeys } from './hotkeys.jsx';
 import { Icon, loadIconSet, iconSetReady } from '../components/Icon.jsx';
 import { Loading } from '../components/LoadMore.jsx';
@@ -130,8 +131,7 @@ function TabBar({ path }) {
   const tab = (href, icon, label, active, badge) => (
     <a class={`tab-bar__item${active ? ' is-active' : ''}`} href={href} aria-current={active ? 'page' : undefined} aria-label={label}>
       <span class="tab-bar__icon">
-        <Icon name={icon} filled={active} className="icon--lg" />
-        {badge > 0 && <span class="tab-bar__badge" />}
+        <CountBadge count={badge}><Icon name={icon} filled={active} className="icon--lg" /></CountBadge>
       </span>
     </a>
   );

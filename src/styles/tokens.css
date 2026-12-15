@@ -62,7 +62,6 @@
   --color-favourite: #ca8f04;
   --color-boost: #9aa1f8;
   --color-bookmark: #ff5050;
-  --color-unread-dot: #9aa1f8;
 
   /* ---- Typography ---- */
   /* Han characters: fonts for the interface language (Japanese below) */
@@ -128,7 +127,6 @@
   --size-thread-line: 2px; /* the line joining a reply to the post above it in a thread */
   --size-poll-bar-height: 6px;
   --size-card-thumb: 120px;
-  --size-badge: 8px;
   --size-emoji-picker-item: 32px;
   --size-emoji-picker-height: 280px;
   --size-code-preview-max: 200px; /* scrolling preview of data, e.g. the feedback debug info */

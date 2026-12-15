@@ -16,12 +16,3 @@
 }
 .nav-icon-bar__item:hover { background: var(--color-bg-hover); text-decoration: none; }
 .nav-icon-bar__item.is-active { background: var(--color-bg-nav-active); color: var(--color-text); }
-.nav-icon-bar__badge {
-  position: absolute;
-  top: var(--space-3);
-  right: var(--space-3);
-  width: var(--size-badge);
-  height: var(--size-badge);
-  border-radius: var(--radius-pill);
-  background: var(--color-unread-dot);
-}

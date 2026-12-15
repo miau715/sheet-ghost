@@ -34,7 +34,6 @@
   --color-text-on-menu: #eceaf1;
   --color-text-on-menu-muted: #a9a8bf;
   --color-bg-unread: rgba(78, 50, 192, 0.05);
-  --color-unread-dot: var(--color-accent);
   --shadow-menu: 0 4px 16px rgba(0, 0, 0, 0.15);
   --shadow-dialog: 0 8px 40px rgba(0, 0, 0, 0.25);
 }
