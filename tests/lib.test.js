@@ -77,6 +77,9 @@ describe('html', () => {
     expect(html).toContain('href="#/@bob@x.y"');
     expect(html).toContain('href="#/tags/cats"');
     expect(html).toContain('target="_blank"');
+    const post = renderContent('<p><a href="https://x.y/@bob/123">x.y/@bob/123</a></p>');
+    expect(post).toContain('href="#/https://x.y/@bob/123"');
+    expect(post).not.toContain('target=');
   });
   it('drops javascript: links', () => {
     expect(renderContent('<a href="javascript:alert(1)">x</a>')).not.toContain('javascript');

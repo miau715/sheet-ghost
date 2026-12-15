@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { matchRoute, isServerHost, setPathServer, statusPath, accountPath, serverOrigin } from '../src/lib/router.js';
+import { matchRoute, isServerHost, setPathServer, statusPath, accountPath, serverOrigin, pathOfMastodonUrl, isMastodonPostUrl } from '../src/lib/router.js';
 import { ROUTES } from '../src/app/columns.js';
-import { localAccountPath, originalUrl, pathOfMastodonUrl } from '../src/columns/RemoteColumn.jsx';
+import { localAccountPath, originalUrl } from '../src/columns/RemoteColumn.jsx';
 
 afterEach(() => setPathServer(null));
 
@@ -56,5 +56,11 @@ describe('Mastodon web addresses', () => {
     expect(pathOfMastodonUrl('https://misskey.io/notes/9abc')).toBe(null);
     expect(pathOfMastodonUrl('https://other.net/@bob/media')).toBe(null);
     expect(pathOfMastodonUrl('javascript:alert(1)')).toBe(null);
+  });
+  it('tells links to posts from other links', () => {
+    expect(isMastodonPostUrl('https://other.net/@bob/123')).toBe(true);
+    expect(isMastodonPostUrl('https://other.net/users/bob/statuses/123')).toBe(true);
+    expect(isMastodonPostUrl('https://www.youtube.com/@channel')).toBe(false);
+    expect(isMastodonPostUrl('https://medium.com/@writer/a-story-1a2b3c')).toBe(false);
   });
 });

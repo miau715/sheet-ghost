@@ -89,3 +89,24 @@ const prefix = () => (pathServer ? `/${pathServer}` : '');
 /** Path of a profile; rest is a tab or list after it, like "/followers". */
 export const accountPath = (account, rest = '') => `${prefix()}/@${typeof account === 'string' ? account : account.acct}${rest}`;
 export const statusPath = (status) => `${prefix()}/@${status.account.acct}/${status.id}`;
+
+/**
+ * Path of a Mastodon web address ("https://x.y/@bob/123", "https://x.y/users/bob/statuses/123",
+ * "https://x.y/@bob") with its server in front, or null for other addresses. Lets a guest, who
+ * cannot search, open links to Mastodon servers.
+ */
+export function pathOfMastodonUrl(url) {
+  let u;
+  try { u = new URL(url); } catch { return null; }
+  if (!/^https?:$/.test(u.protocol)) return null;
+  const host = u.host.toLowerCase();
+  const m = /^\/@([^/]+)(?:\/(\d+))?\/?$/.exec(u.pathname) || /^\/users\/([^/]+)(?:\/statuses\/(\d+))?\/?$/.exec(u.pathname);
+  if (!m) return null;
+  let acct;
+  try { acct = decodeURIComponent(m[1]); } catch { return null; }
+  if (!/^[\w.-]+(@[\w.-]+(:\d+)?)?$/.test(acct)) return null;
+  return `/${host}/@${acct}${m[2] ? `/${m[2]}` : ''}`;
+}
+
+/** Whether a link is to a post on a Mastodon server, which this app can open itself. */
+export const isMastodonPostUrl = (url) => /\/\d+$/.test(pathOfMastodonUrl(url) || '');

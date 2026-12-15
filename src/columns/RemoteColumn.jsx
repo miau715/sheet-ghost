@@ -7,7 +7,7 @@ import { Button } from '../components/Button.jsx';
 import { api, isGuest } from '../store/session.js';
 import { createClient } from '../api/client.js';
 import { putStatus, putAccount } from '../store/entities.js';
-import { navigate, statusPath, accountPath, pathServerHost, serverOrigin } from '../lib/router.js';
+import { navigate, statusPath, accountPath, pathServerHost, serverOrigin, pathOfMastodonUrl } from '../lib/router.js';
 import { t } from '../lib/i18n.js';
 
 /**
@@ -34,24 +34,6 @@ async function searchOwnServer(q) {
   }
   if (r.accounts?.length) return accountPath(putAccount(r.accounts[0]));
   return null;
-}
-
-/**
- * Path of a Mastodon web address ("https://x.y/@bob/123", "https://x.y/users/bob/statuses/123",
- * "https://x.y/@bob") with its server in front, or null for other addresses. Lets a guest, who
- * cannot search, open links to Mastodon servers.
- */
-export function pathOfMastodonUrl(url) {
-  let u;
-  try { u = new URL(url); } catch { return null; }
-  if (!/^https?:$/.test(u.protocol)) return null;
-  const host = u.host.toLowerCase();
-  const m = /^\/@([^/]+)(?:\/(\d+))?\/?$/.exec(u.pathname) || /^\/users\/([^/]+)(?:\/statuses\/(\d+))?\/?$/.exec(u.pathname);
-  if (!m) return null;
-  let acct;
-  try { acct = decodeURIComponent(m[1]); } catch { return null; }
-  if (!/^[\w.-]+(@[\w.-]+(:\d+)?)?$/.test(acct)) return null;
-  return `/${host}/@${acct}${m[2] ? `/${m[2]}` : ''}`;
 }
 
 /** Path on the signed-in server for the target, or null when it cannot be found. */

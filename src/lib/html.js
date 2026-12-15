@@ -1,6 +1,6 @@
 // Turning server-provided HTML and text into safe markup.
 import DOMPurify from 'dompurify';
-import { accountPath } from './router.js';
+import { accountPath, isMastodonPostUrl } from './router.js';
 
 // What Mastodon puts in post and bio HTML. No <img>: posts never contain one, and from a
 // non-standard server it could only be a tracking image. Custom emoji are added afterwards.
@@ -87,7 +87,8 @@ function emojifyNodes(root, emojis) {
 
 /**
  * Status / bio HTML -> sanitised HTML.
- * Mentions and hashtags are rewritten to point inside this app; other links open in a new tab.
+ * Mentions, hashtags and links to Mastodon posts are rewritten to open inside this app; other
+ * links open in a new tab.
  */
 export function renderContent(html, { emojis = [], mentions = [], tags = [] } = {}) {
   const clean = DOMPurify.sanitize(html || '', { ALLOWED_TAGS, ALLOWED_ATTR });
@@ -116,9 +117,15 @@ export function renderContent(html, { emojis = [], mentions = [], tags = [] } = 
       a.removeAttribute('href');
       return;
     }
+    a.setAttribute('title', href);
+    if (isMastodonPostUrl(href)) {
+      // Looked up from the reader's own server (or read from the post's, for a guest).
+      a.setAttribute('href', `#/${href}`);
+      a.setAttribute('data-internal', '');
+      return;
+    }
     a.setAttribute('target', '_blank');
     a.setAttribute('rel', 'nofollow noopener noreferrer');
-    a.setAttribute('title', href);
   });
   emojifyNodes(root, emojis);
   return root.innerHTML;
