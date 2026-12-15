@@ -550,6 +550,7 @@ export const messages = {
   'compose.undoOriginalUrl': '元に戻す',
   'compose.trackingFound': '貼り付けたリンクにトラッキング用のパラメータが含まれています。削除しますか？',
   'compose.removeTracking': '削除',
+  'compose.dismissNotice': '閉じる',
   'compose.edited': '変更を保存しました',
 
   // account

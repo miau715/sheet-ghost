@@ -230,6 +230,12 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
   // Pasting copied images (a screenshot, "Copy image" in a browser) attaches them like the
   // media button does; pasted text is left to the browser. Not while a poll is set, which
   // cannot go with media.
+  // Notices about pasted links (original address, tracking parameters), shown right above the
+  // submit button until acted on, closed or the post is sent. One per kind: a new one replaces it.
+  const [notices, setNotices] = useState([]);
+  const dropNotice = (kind) => setNotices((list) => list.filter((n) => n.kind !== kind));
+  const addNotice = (notice) => setNotices((list) => [...list.filter((n) => n.kind !== notice.kind), notice]);
+
   const onPaste = (e) => {
     const files = [...(e.clipboardData?.files || [])].filter((f) => /^(image|video|audio)\//.test(f.type));
     if (files.length && !s.poll) {
@@ -247,11 +253,11 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
   const offerTrackingCleanup = (pasted) => {
     const pairs = urlsIn(pasted).map((u) => [u, withoutTracking(u)]).filter(([u, clean]) => clean !== u);
     if (!pairs.length) return;
-    toast(t('compose.trackingFound'), 'info', {
-      action: {
-        label: t('compose.removeTracking'),
-        onClick: () => update((st) => ({ text: pairs.reduce((acc, [u, clean]) => acc.split(u).join(clean), st.text) })),
-      },
+    addNotice({
+      kind: 'tracking',
+      message: t('compose.trackingFound'),
+      actionLabel: t('compose.removeTracking'),
+      onAction: () => update((st) => ({ text: pairs.reduce((acc, [u, clean]) => acc.split(u).join(clean), st.text) })),
     });
   };
 
@@ -277,11 +283,11 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
       const pos = Math.max(0, Math.min(text.length, caret + text.length - before.text.length));
       requestAnimationFrame(() => textRef.current?.setSelectionRange(pos, pos));
     }
-    toast(t('compose.originalUrl'), 'info', {
-      action: {
-        label: t('compose.undoOriginalUrl'),
-        onClick: () => update((st) => ({ text: swap(st.text, 1, 0), keepUrls: [...st.keepUrls, ...done.map(([u]) => u)] })),
-      },
+    addNotice({
+      kind: 'originalUrl',
+      message: t('compose.originalUrl'),
+      actionLabel: t('compose.undoOriginalUrl'),
+      onAction: () => update((st) => ({ text: swap(st.text, 1, 0), keepUrls: [...st.keepUrls, ...done.map(([u]) => u)] })),
     });
   };
 
@@ -339,6 +345,7 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
       }
       putStatus(status);
       resetCompose();
+      setNotices([]);
       toast(s.editId ? t('compose.edited') : t('compose.posted'));
       onPosted?.(status);
     } catch (err) {
@@ -405,6 +412,17 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
       disabled={s.media.length > 0}
       onClick={() => update((st) => ({ poll: st.poll ? null : { options: ['', ''], expires_in: 86400, multiple: false } }))}
     />
+  );
+  const noticeList = notices.length > 0 && (
+    <div class="compose-form__notices" role="status">
+      {notices.map((n) => (
+        <div key={n.kind} class="compose-form__notice">
+          <span class="compose-form__notice-text">{n.message}</span>
+          <Button variant="link" size="sm" onClick={() => { dropNotice(n.kind); n.onAction(); }}>{n.actionLabel}</Button>
+          <IconButton icon="close" size="sm" label={t('compose.dismissNotice')} onClick={() => dropNotice(n.kind)} />
+        </div>
+      ))}
+    </div>
   );
   const toolbar = (
     <div class="compose-form__toolbar">
@@ -557,6 +575,7 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
         {!header && toolbar}
       </div>
 
+      {noticeList}
       {header ? toolbar : (
         <div class="compose-form__submit">
           <Button type="submit" block disabled={!canPost}>{submitLabel}</Button>

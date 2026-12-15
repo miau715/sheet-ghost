@@ -568,6 +568,7 @@ export const messages = {
   'compose.undoOriginalUrl': 'Undo',
   'compose.trackingFound': 'The pasted link has tracking parameters. Remove them?',
   'compose.removeTracking': 'Remove',
+  'compose.dismissNotice': 'Dismiss',
   'compose.edited': 'Changes saved',
 
   // account

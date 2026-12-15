@@ -550,6 +550,7 @@ export const messages = {
   'compose.undoOriginalUrl': '復原',
   'compose.trackingFound': '貼上的網址帶有追蹤用的參數，要清除嗎？',
   'compose.removeTracking': '清除',
+  'compose.dismissNotice': '關閉提示',
   'compose.edited': '已儲存變更',
 
   // account
