@@ -116,21 +116,15 @@ export function AccountHeader({ account }) {
       <div class="account-header__info">
         <DisplayName account={account} size="lg" />
         <div class="account-header__badges">
-          {(account.roles || []).filter((r) => r?.name).map((r) => {
+          {(account.roles || []).filter((r) => r?.name).map((r) => (
             // A role the server shows on the profile (sponsor, moderator ...), with the server
-            // that gave it. Its colour is the server's own setting, hence the inline variable.
-            const color = /^#[0-9a-f]{3,8}$/i.test(r.color || '') ? r.color : null;
-            return (
-              <span
-                key={r.id || r.name}
-                class={`account-header__badge account-header__badge--role${color ? ' has-color' : ''}`}
-                style={color ? { '--role-color': color } : undefined}
-              >
-                <Icon name="person" className="icon--sm" />
-                {r.name} <span class="account-header__badge-domain">({domain || serverDomain})</span>
-              </span>
-            );
-          })}
+            // that gave it. Drawn like the other badges, as Mastodon 4.5 does, whatever colour
+            // the server gives the role.
+            <span key={r.id || r.name} class="account-header__badge">
+              <Icon name="person" className="icon--sm" />
+              {r.name} <span class="account-header__badge-domain">({domain || serverDomain})</span>
+            </span>
+          ))}
           {rel?.followed_by && <span class="account-header__badge">{t('account.followsYou')}</span>}
           {account.bot && <span class="account-header__badge">{t('account.bot')}</span>}
           {account.group && <span class="account-header__badge">{t('account.group')}</span>}
