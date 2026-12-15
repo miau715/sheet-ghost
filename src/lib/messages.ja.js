@@ -454,6 +454,7 @@ export const messages = {
   'column.threadBy': '{name}さんの投稿',
   'status.notFound': 'この投稿は見つかりません。削除された可能性があります。',
   'remote.notFound': 'あなたのサーバーからは見つかりませんでした。公開されていない、削除された、またはあなたのサーバーから元のサーバーに接続できない可能性があります。',
+  'remote.cannotOpen': 'このリンクはここでは開けません。元のサイトで見ることができます。',
   'remote.openOriginal': '元のサイトで見る',
   'guest.banner': 'ログインしていません。{server} の公開コンテンツを表示しています。返信・ブースト・お気に入りにはログインが必要です。',
   'guest.signIn': 'ログイン',

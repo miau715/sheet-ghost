@@ -70,7 +70,7 @@ export function RemoteColumn({ column, frame }) {
       {!failed && <Loading />}
       {failed && (
         <ColumnEmpty>
-          <p>{t('remote.notFound')}</p>
+          <p>{t(isGuest() ? 'remote.cannotOpen' : 'remote.notFound')}</p>
           <Button variant="secondary" icon="external" href={original} target="_blank" rel="noopener noreferrer">{t('remote.openOriginal')}</Button>
         </ColumnEmpty>
       )}

@@ -467,6 +467,7 @@ export const messages = {
   'column.threadBy': 'Post by {name}',
   'status.notFound': 'This post could not be found. It may have been deleted.',
   'remote.notFound': 'This could not be found from your server. It may not be public, may have been deleted, or your server cannot reach the server it is on.',
+  'remote.cannotOpen': 'This link cannot be opened here. You can view it on the original site.',
   'remote.openOriginal': 'View on the original site',
   'guest.banner': 'You are not signed in and are reading public posts on {server}. Sign in to reply, boost or favourite.',
   'guest.signIn': 'Sign in',

@@ -454,6 +454,7 @@ export const messages = {
   'column.threadBy': '由 {name} 發嘟',
   'status.notFound': '找不到這則嘟文，可能已被刪除。',
   'remote.notFound': '在你的伺服器上找不到這則內容。它可能不公開、已被刪除，或你的伺服器無法連到它所在的伺服器。',
+  'remote.cannotOpen': '這個連結沒辦法在這裡打開，可以到原站查看。',
   'remote.openOriginal': '到原站查看',
   'guest.banner': '你沒有登入，正在看 {server} 上的公開內容。登入後才能回覆、轉嘟或加入最愛。',
   'guest.signIn': '登入',
