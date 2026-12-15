@@ -16,6 +16,7 @@ import { appearanceStore } from '../store/appearance.js';
 import { layoutStore, addColumn, removeColumn, moveColumn, sameColumn, setColumnWidth, COLUMN_WIDTH_MIN, COLUMN_WIDTH_MAX, chooseSinglePanel, mergePanels, panelHasCompose, panelIsEmpty } from '../store/layout.js';
 import { ColumnResizeHandle } from '../components/ColumnResizeHandle.jsx';
 import { notificationsUnread, watchNotifications } from '../store/notifications.js';
+import { watchAnnouncements } from '../store/announcements.js';
 import { completeLoginIfCallback, loadSession } from '../api/auth.js';
 import { COLUMN_TYPES, ROUTES } from './columns.js';
 import { SidePanel, opensLayoutDialog } from './SidePanel.jsx';
@@ -258,8 +259,10 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (session.status === 'ready') return watchNotifications();
-    return undefined;
+    if (session.status !== 'ready') return undefined;
+    const stopNotifications = watchNotifications();
+    const stopAnnouncements = watchAnnouncements();
+    return () => { stopNotifications(); stopAnnouncements(); };
   }, [session.status]);
   useEffect(() => (session.status === 'ready' ? installHotkeys() : undefined), [session.status]);
 

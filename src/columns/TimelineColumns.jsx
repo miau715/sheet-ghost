@@ -5,7 +5,8 @@ import { Tabs } from '../components/Tabs.jsx';
 import { useStore } from '../lib/store.js';
 import { layoutStore } from '../store/layout.js';
 import { Toggle, TextInput, Select } from '../components/Form.jsx';
-import { Button } from '../components/Button.jsx';
+import { Button, IconButton } from '../components/Button.jsx';
+import { Announcements, useUnreadAnnouncements, useHasAnnouncements } from '../components/Announcements.jsx';
 import { confirmDialog } from '../components/Dialog.jsx';
 import { toast } from '../components/Toast.jsx';
 import { StatusList } from './Lists.jsx';
@@ -50,11 +51,27 @@ export function HomeColumn({ column, frame }) {
     }),
   }), [list, showReblogs, showReplies]);
 
+  // Server announcements behind a megaphone in the header, open while some are unread.
+  const unreadAnnouncements = useUnreadAnnouncements();
+  const hasAnnouncements = useHasAnnouncements();
+  const [showAnnouncements, setShowAnnouncements] = useState(false);
+  useEffect(() => { if (unreadAnnouncements > 0) setShowAnnouncements(true); }, [unreadAnnouncements > 0]);
+
   return (
     <Column
       {...frame}
       icon="home"
       title={t('column.home')}
+      headerActions={hasAnnouncements && (
+        <IconButton
+          icon="announcement"
+          size="lg"
+          label={showAnnouncements ? t('announcements.hide') : t('announcements.show')}
+          active={showAnnouncements}
+          aria-expanded={showAnnouncements}
+          onClick={() => setShowAnnouncements((v) => !v)}
+        />
+      )}
       settings={
         <>
           <Toggle checked={showReblogs} onChange={setShowReblogs} label={t('settings.showReblogs')} />
@@ -62,6 +79,7 @@ export function HomeColumn({ column, frame }) {
         </>
       }
     >
+      {showAnnouncements && <Announcements />}
       <StatusList list={visible} context="home" empty={t('timeline.homeEmpty')} />
     </Column>
   );
