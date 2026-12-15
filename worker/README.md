@@ -24,14 +24,21 @@ Cloudflare 後台左側 → **Turnstile** → **Add widget**：
 
 ## 3. 部署 Worker
 
-在終端機執行（第一次會開瀏覽器請你登入 Cloudflare 並授權）：
+在終端機依序執行下面的指令，每一行都**照原樣輸入**，不要替換其中的字：
 
 ```sh
 cd worker
 npx wrangler login
-npx wrangler secret put TURNSTILE_SECRET   # 貼上 Turnstile 的 Secret Key
+npx wrangler secret put TURNSTILE_SECRET
 npx wrangler deploy
 ```
+
+- `wrangler login`：第一次會開瀏覽器，請你登入 Cloudflare 並授權。
+- `wrangler secret put TURNSTILE_SECRET`：`TURNSTILE_SECRET` 是這筆機密的**名稱**，照打即可。
+  - 如果問你要不要建立名為 `sheet-ghost-feedback` 的新 Worker，回答 `y`。
+  - 接著出現輸入提示時，才貼上 Turnstile 的 **Secret Key**，按 Enter。貼上時畫面不會顯示任何字，這是正常的。
+  - **不要**把金鑰直接寫在指令裡：那樣金鑰會留在終端機的歷史記錄裡。
+- `wrangler deploy`：部署 Worker。
 
 部署時 Cloudflare 會自動建立 `feedback.sksp.diy` 的 DNS 記錄和憑證，不需要自己加。如果 DNS 裡已經有 `feedback` 這筆記錄，請先刪掉再部署。
 
