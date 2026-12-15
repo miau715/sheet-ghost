@@ -40,6 +40,8 @@ export function AccountHeader({ account }) {
   const me = useStore(sessionStore, (s) => s.me);
   const rel = useStore(relationships, (r) => r[account.id]);
   const isMe = me?.id === account.id;
+  const instance = sessionStore.get().instance;
+  const serverDomain = instance?.domain || instance?.uri || new URL(sessionStore.get().client.origin).host;
   const domain = account.acct.includes('@') ? account.acct.split('@')[1] : null;
   const run = (p) => p.then(() => toast(t('status.done'))).catch((e) => toast(e.message, 'error'));
 
@@ -114,6 +116,21 @@ export function AccountHeader({ account }) {
       <div class="account-header__info">
         <DisplayName account={account} size="lg" />
         <div class="account-header__badges">
+          {(account.roles || []).filter((r) => r?.name).map((r) => {
+            // A role the server shows on the profile (sponsor, moderator ...), with the server
+            // that gave it. Its colour is the server's own setting, hence the inline variable.
+            const color = /^#[0-9a-f]{3,8}$/i.test(r.color || '') ? r.color : null;
+            return (
+              <span
+                key={r.id || r.name}
+                class={`account-header__badge account-header__badge--role${color ? ' has-color' : ''}`}
+                style={color ? { '--role-color': color } : undefined}
+              >
+                <Icon name="person" className="icon--sm" />
+                {r.name} <span class="account-header__badge-domain">({domain || serverDomain})</span>
+              </span>
+            );
+          })}
           {rel?.followed_by && <span class="account-header__badge">{t('account.followsYou')}</span>}
           {account.bot && <span class="account-header__badge">{t('account.bot')}</span>}
           {account.group && <span class="account-header__badge">{t('account.group')}</span>}
