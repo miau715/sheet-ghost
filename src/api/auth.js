@@ -23,7 +23,12 @@ export async function pkceChallenge(verifier) {
   return base64Url(new Uint8Array(digest));
 }
 
-/** Turn what the user typed ("mastodon.social", "https://x.y/", "@me@x.y") into an origin. */
+const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
+
+/**
+ * Turn what the user typed ("mastodon.social", "https://x.y/", "@me@x.y") into an origin.
+ * Only https, so the token never travels in the clear; plain http only for this computer.
+ */
 export function normalizeServer(input) {
   let s = (input || '').trim();
   if (!s) return null;
@@ -31,6 +36,7 @@ export function normalizeServer(input) {
   if (!/^https?:\/\//i.test(s)) s = `https://${s}`;
   try {
     const url = new URL(s);
+    if (url.protocol !== 'https:' && !(url.protocol === 'http:' && LOCAL_HOSTS.includes(url.hostname))) return null;
     return url.origin;
   } catch {
     return null;
