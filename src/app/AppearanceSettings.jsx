@@ -14,15 +14,18 @@ const SELECTS = ['language', 'scheme', 'palette', 'contrast', 'font', 'icons', '
 /**
  * One appearance option as a labelled drop-down. hideLabel: no visible label (the label is
  * still given to screen readers), for places where the options speak for themselves.
+ * omit: values not offered here; while the saved value is one of them, `shown` is selected
+ * instead (for example the language actually in use in place of "same as the browser").
  */
-export function AppearanceSelect({ option, hideLabel = false }) {
-  const value = useStore(appearanceStore, (a) => a[option]);
+export function AppearanceSelect({ option, hideLabel = false, omit = [], shown }) {
+  const saved = useStore(appearanceStore, (a) => a[option]);
+  const value = omit.includes(saved) ? shown : saved;
   const select = (
     <Select
       id={`appearance-${option}`}
       value={value}
       onChange={(v) => setAppearance(option, v)}
-      options={APPEARANCE_OPTIONS[option].map((v) => ({ value: v, label: t(`appearance.${option}.${v}`) }))}
+      options={APPEARANCE_OPTIONS[option].filter((v) => !omit.includes(v)).map((v) => ({ value: v, label: t(`appearance.${option}.${v}`) }))}
       aria-label={hideLabel ? t(`appearance.${option}`) : undefined}
     />
   );
