@@ -80,6 +80,10 @@ describe('html', () => {
     const post = renderContent('<p><a href="https://x.y/@bob/123">x.y/@bob/123</a></p>');
     expect(post).toContain('href="#/https://x.y/@bob/123"');
     expect(post).not.toContain('target=');
+    const own = `${location.origin}${location.pathname}#/x.y/@bob/123`;
+    const app = renderContent(`<p><a href="${own}">link</a></p>`);
+    expect(app).toContain('href="#/x.y/@bob/123"');
+    expect(app).not.toContain('target=');
   });
   it('drops javascript: links', () => {
     expect(renderContent('<a href="javascript:alert(1)">x</a>')).not.toContain('javascript');

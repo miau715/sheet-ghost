@@ -118,6 +118,13 @@ export function renderContent(html, { emojis = [], mentions = [], tags = [] } = 
       return;
     }
     a.setAttribute('title', href);
+    // A link to a page of this app (a shared address): open it here, not in another tab.
+    const appBase = `${location.origin}${location.pathname}`;
+    if (href.startsWith(`${appBase}#/`)) {
+      a.setAttribute('href', href.slice(appBase.length));
+      a.setAttribute('data-internal', '');
+      return;
+    }
     if (isMastodonPostUrl(href)) {
       // Looked up from the reader's own server (or read from the post's, for a guest).
       a.setAttribute('href', `#/${href}`);
