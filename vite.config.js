@@ -25,12 +25,44 @@ function removeSystemFilesPlugin() {
   };
 }
 
+// Content Security Policy for the built site, as a <meta> tag (a static host such as GitHub
+// Pages cannot send it as a header). The sign-in token is kept in the browser, so the page
+// only runs its own scripts, plus Cloudflare Turnstile's for the feedback form. Posts, media
+// and API calls can come from any server over HTTPS, since the user picks the server.
+// Not added in development, where Vite needs inline scripts and its own WebSocket.
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'none'",
+  "script-src 'self' https://challenges.cloudflare.com",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self'",
+  "img-src 'self' https: data: blob:",
+  "media-src https: blob:",
+  "connect-src 'self' https: wss:",
+  "frame-src https://challenges.cloudflare.com",
+  "manifest-src 'self'",
+  "base-uri 'none'",
+  "form-action 'self'",
+].join('; ');
+
+function contentSecurityPolicyPlugin() {
+  return {
+    name: 'content-security-policy',
+    apply: 'build',
+    transformIndexHtml: () => [{
+      tag: 'meta',
+      attrs: { 'http-equiv': 'Content-Security-Policy', content: CONTENT_SECURITY_POLICY },
+      injectTo: 'head-prepend',
+    }],
+  };
+}
+
 export default defineConfig({
   // Relative base so the built site works from any sub-path on a static host.
   base: './',
   plugins: [
     preact(),
     removeSystemFilesPlugin(),
+    contentSecurityPolicyPlugin(),
   ],
   // Shown in feedback reports: the package version and, when built by GitHub Actions, the commit.
   define: {
