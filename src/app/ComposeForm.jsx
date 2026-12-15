@@ -369,7 +369,7 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
       {!header && <IconButton icon="warning" label={t('compose.contentWarning')} active={s.spoilerOn} aria-pressed={s.spoilerOn} onClick={() => update((st) => ({ spoilerOn: !st.spoilerOn }))} />}
       {!header && languageMenu}
       {counter}
-      {header && <Button type="submit" size="sm" disabled={!canPost}>{submitLabel}</Button>}
+      {header && <Button type="submit" disabled={!canPost}>{submitLabel}</Button>}
     </div>
   );
 
