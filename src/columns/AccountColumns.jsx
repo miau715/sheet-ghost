@@ -12,7 +12,7 @@ import { AccountHeader } from '../app/AccountHeader.jsx';
 import { StatusList, AccountList } from './Lists.jsx';
 import { usePagedList } from './usePagedList.js';
 import { putAccount, putStatus, accountIdByAcct, useAccount } from '../store/entities.js';
-import { api } from '../store/session.js';
+import { api, serverAtLeast } from '../store/session.js';
 import { lookupAccount, loadRelationships, accountAction, authorizeFollowRequest } from '../store/actions.js';
 import { t } from '../lib/i18n.js';
 import { emojifyText } from '../lib/html.js';
@@ -112,7 +112,9 @@ function AccountActivity({ account, initialReplies }) {
 /** "Featured" tab: the hashtags and accounts the person features on their profile. */
 function AccountFeatured({ account }) {
   const [tags, setTags] = useState(null);
-  const endorsed = usePagedList({ path: `/api/v1/accounts/${account.id}/endorsements`, normalize: putAccount });
+  // Other people's featured accounts can be read since Mastodon 4.4.
+  const canReadEndorsed = serverAtLeast('4.4');
+  const endorsed = usePagedList({ path: `/api/v1/accounts/${account.id}/endorsements`, normalize: putAccount, enabled: canReadEndorsed });
   useEffect(() => {
     api().get(`/api/v1/accounts/${account.id}/featured_tags`).then(setTags).catch(() => setTags([]));
   }, [account.id]);
@@ -120,7 +122,7 @@ function AccountFeatured({ account }) {
     if (endorsed.items.length) loadRelationships(endorsed.items.map((a) => a.id)).catch(() => {});
   }, [endorsed.items.length]);
   if (tags === null) return <Loading />;
-  const noAccounts = endorsed.loaded && endorsed.items.length === 0;
+  const noAccounts = !canReadEndorsed || (endorsed.loaded && endorsed.items.length === 0);
   if (tags.length === 0 && noAccounts) return <ColumnEmpty>{t('account.featuredEmpty')}</ColumnEmpty>;
   return (
     <>

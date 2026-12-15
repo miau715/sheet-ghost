@@ -80,3 +80,22 @@ a.account-header__stat:hover strong { text-decoration: underline; }
 .handle-info__parts .icon { flex: none; color: var(--color-text-secondary); }
 .handle-info__body { margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-md); }
 .handle-info .button { align-self: flex-start; }
+
+/* The private note about this account (only the signed-in user sees it); click to edit. */
+.account-header__private-note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-5);
+  border: 0;
+  border-radius: var(--radius-surface);
+  background: var(--color-bg-cw);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  text-align: start;
+  white-space: pre-wrap;
+  cursor: pointer;
+}
+.account-header__private-note:hover { background: var(--color-bg-hover); }
+.account-header__private-note-label { color: var(--color-text-secondary); font-weight: var(--font-weight-medium); }

@@ -58,3 +58,21 @@ export function instanceLimits() {
     charsPerUrl: cfg.statuses?.characters_reserved_per_url || 23,
   };
 }
+
+/**
+ * Whether the server runs at least this Mastodon version ('4.4', '4.3.0'). Anything after the
+ * numbers (forks, release candidates) is ignored; an unreadable version counts as new enough,
+ * and the feature's own request then decides.
+ */
+export function serverAtLeast(min) {
+  const m = /^(\d+)\.(\d+)(?:\.(\d+))?/.exec(sessionStore.get().instance?.version || '');
+  if (!m) return true;
+  const have = [m[1], m[2], m[3] || 0].map(Number);
+  const want = min.split('.').map(Number);
+  for (let i = 0; i < 3; i++) {
+    const a = have[i] || 0;
+    const b = want[i] || 0;
+    if (a !== b) return a > b;
+  }
+  return true;
+}

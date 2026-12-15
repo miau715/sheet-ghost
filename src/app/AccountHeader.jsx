@@ -13,11 +13,12 @@ import { t, locale } from '../lib/i18n.js';
 import { navigate } from '../lib/router.js';
 import { useStore } from '../lib/store.js';
 import { relationships, accountAction } from '../store/actions.js';
-import { sessionStore, api } from '../store/session.js';
+import { sessionStore, api, serverAtLeast } from '../store/session.js';
 import { appearanceStore } from '../store/appearance.js';
 import { startMention } from '../store/compose.js';
 import { ReportDialog } from './ReportDialog.jsx';
 import { AddToListDialog } from './AddToListDialog.jsx';
+import { AccountNoteDialog } from './AccountNoteDialog.jsx';
 import './AccountHeader.css';
 
 /**
@@ -81,6 +82,8 @@ export function AccountHeader({ account }) {
   const domain = account.acct.includes('@') ? account.acct.split('@')[1] : null;
   const run = (p) => p.then(() => toast(t('status.done'))).catch((e) => toast(e.message, 'error'));
 
+  const editNote = () => openModal((close) => <AccountNoteDialog account={account} note={rel?.note || ''} onClose={close} />);
+
   const confirmThen = async (action, titleKey, messageKey) => {
     const ok = await confirmDialog({ title: t(titleKey, { name: account.acct }), message: t(messageKey, { name: account.acct }), confirmLabel: t(titleKey, { name: '' }).trim() });
     if (ok) run(accountAction(account.id, action));
@@ -108,7 +111,14 @@ export function AccountHeader({ account }) {
           icon: 'notifications',
           onClick: () => run(accountAction(account.id, 'follow', { notify: !rel.notifying })),
         },
+        // Featuring followed accounts on one's own profile came with Mastodon 4.4.
+        rel?.following && serverAtLeast('4.4') && {
+          label: rel.endorsed ? t('account.unendorse') : t('account.endorse'),
+          icon: 'person',
+          onClick: () => run(accountAction(account.id, rel.endorsed ? 'unendorse' : 'endorse')),
+        },
         { label: t('account.addToList'), icon: 'list', onClick: () => openModal((close) => <AddToListDialog account={account} onClose={close} />) },
+        rel && { label: rel.note ? t('account.editNote') : t('account.addNote'), icon: 'edit', onClick: editNote },
         httpUrl(account.url) && { label: t('status.openOriginal'), icon: 'external', href: account.url, external: true },
         null,
         rel?.muting
@@ -201,6 +211,12 @@ export function AccountHeader({ account }) {
             }}
             dangerouslySetInnerHTML={{ __html: renderContent(account.note, { emojis: account.emojis }) }}
           />
+        )}
+        {!isMe && rel?.note && (
+          <button type="button" class="account-header__private-note" onClick={editNote} title={t('account.editNote')}>
+            <span class="account-header__private-note-label">{t('account.note')}</span>
+            <span class="account-header__private-note-text">{rel.note}</span>
+          </button>
         )}
         <AccountFields account={account} variant={summary ? 'cards' : 'boxed'} />
         {!summary && (
