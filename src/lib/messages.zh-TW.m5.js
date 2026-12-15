@@ -6,6 +6,7 @@
 // the rest are our own wording in the same style.
 export const messages = {
   'column.notifications': '推播通知',
+  'notificationRequests.title': '已過濾的推播通知',
   'column.bookmarks': '已儲存嘟文',
   'column.favourites': '最愛嘟文',
   'column.lists': '自訂時間軸',

@@ -57,6 +57,7 @@ import i_copy from "@phosphor-icons/core/assets/regular/copy.svg?raw";
 import i_translate from "@phosphor-icons/core/assets/regular/translate.svg?raw";
 import i_share from "@phosphor-icons/core/assets/regular/share-network.svg?raw";
 import i_code from "@phosphor-icons/core/assets/regular/code.svg?raw";
+import i_filter from "@phosphor-icons/core/assets/regular/funnel.svg?raw";
 import i_refresh from "@phosphor-icons/core/assets/regular/arrow-clockwise.svg?raw";
 import i_check from "@phosphor-icons/core/assets/regular/check.svg?raw";
 import i_info from "@phosphor-icons/core/assets/regular/info.svg?raw";
@@ -147,6 +148,7 @@ const icons = {
   translate: i_translate,
   share: i_share,
   code: i_code,
+  filter: i_filter,
   refresh: i_refresh,
   check: i_check,
   info: i_info,

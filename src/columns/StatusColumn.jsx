@@ -9,7 +9,7 @@ import { BookmarkButton, StatusMenu } from '../components/ActionBar.jsx';
 import { useStore } from '../lib/store.js';
 import { appearanceStore } from '../store/appearance.js';
 import { t } from '../lib/i18n.js';
-import { emojifyText } from '../lib/html.js';
+import { EmojiText } from '../components/DisplayName.jsx';
 import './StatusColumn.css';
 
 /** Order replies depth-first so conversations read top to bottom. */
@@ -96,7 +96,7 @@ export function StatusColumn({ column, frame }) {
   const centred = useStore(appearanceStore, (a) => a.columnHeader) === 'center';
   // The author's custom emoji are drawn in the title, as in their name elsewhere.
   const title = status
-    ? <bdi dangerouslySetInnerHTML={{ __html: emojifyText(t('column.threadBy', { name: status.account.display_name || status.account.username }), status.account.emojis) }} />
+    ? <EmojiText text={t('column.threadBy', { name: status.account.display_name || status.account.username })} emojis={status.account.emojis} />
     : t('column.thread');
   const headerActions = status && centred && (
     <>

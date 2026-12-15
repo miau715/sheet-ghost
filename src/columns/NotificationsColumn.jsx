@@ -4,6 +4,7 @@ import { Tabs } from '../components/Tabs.jsx';
 import { Button } from '../components/Button.jsx';
 import { confirmDialog } from '../components/Dialog.jsx';
 import { NotificationList } from './Lists.jsx';
+import { FilteredNotificationsLink } from './NotificationRequests.jsx';
 import { DesktopNotificationSettings } from './DesktopNotificationSettings.jsx';
 import { usePagedList } from './usePagedList.js';
 import { api, sessionStore } from '../store/session.js';
@@ -91,6 +92,7 @@ export function NotificationsColumn({ column, frame }) {
         onChange={setFilter}
         tabs={Object.keys(FILTERS).map((k) => ({ value: k, label: t(`notifications.filter.${k}`) }))}
       />
+      <FilteredNotificationsLink />
       <NotificationList list={list} lastReadId={lastRead} />
     </Column>
   );

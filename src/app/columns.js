@@ -2,6 +2,7 @@
 import { HomeColumn, PublicColumn, HashtagColumn, ListColumn, BookmarksColumn, FavouritesColumn, DirectColumn } from '../columns/TimelineColumns.jsx';
 import { NotificationsColumn } from '../columns/NotificationsColumn.jsx';
 import { StatusColumn } from '../columns/StatusColumn.jsx';
+import { NotificationRequestsColumn, NotificationRequestColumn } from '../columns/NotificationRequests.jsx';
 import { AccountColumn, FollowersColumn, FollowRequestsColumn, BlocksColumn, MutesColumn, FollowedTagsColumn } from '../columns/AccountColumns.jsx';
 import { ExploreColumn, TrendingColumn, SearchColumn, ListsColumn, ListMembersColumn } from '../columns/ExploreColumns.jsx';
 import { PublishColumn, StartColumn } from './MobileColumns.jsx';
@@ -26,6 +27,8 @@ export const COLUMN_TYPES = {
   account: { component: AccountColumn, pinnable: false, back: true },
   followers: { component: FollowersColumn, pinnable: false, back: true },
   status: { component: StatusColumn, pinnable: false, back: true },
+  notification_requests: { component: NotificationRequestsColumn, pinnable: false, back: true },
+  notification_request: { component: NotificationRequestColumn, pinnable: false, back: true },
   follow_requests: { component: FollowRequestsColumn, pinnable: false, back: true },
   blocks: { component: BlocksColumn, pinnable: false, back: true },
   mutes: { component: MutesColumn, pinnable: false, back: true },
@@ -38,6 +41,8 @@ export const COLUMN_TYPES = {
 export const ROUTES = [
   { path: '/home', type: 'home' },
   { path: '/notifications', type: 'notifications' },
+  { path: '/notifications/requests', type: 'notification_requests' },
+  { path: '/notifications/requests/:requestId', type: 'notification_request' },
   { path: '/public/local', type: 'local' },
   { path: '/public', type: 'federated' },
   { path: '/conversations', type: 'direct' },

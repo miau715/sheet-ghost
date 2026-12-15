@@ -35,10 +35,11 @@ export function StatusList({ list, context, empty, variantFor }) {
   );
 }
 
-export function AccountList({ list, empty, actionsFor }) {
+/** Accounts, or items that carry one (accountOf picks it out); noteFor adds a line under the name. */
+export function AccountList({ list, empty, actionsFor, noteFor, accountOf = (item) => item }) {
   return (
     <ListFrame list={list} empty={empty || t('accounts.empty')}>
-      {list.items.map((a) => <AccountRow key={a.id} account={a} actions={actionsFor?.(a)} />)}
+      {list.items.map((item) => <AccountRow key={item.id} account={accountOf(item)} note={noteFor?.(item)} actions={actionsFor?.(item)} />)}
     </ListFrame>
   );
 }

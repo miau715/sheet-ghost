@@ -16,3 +16,8 @@ export function DisplayName({ account, layout = 'stacked', showAcct = true, size
     </span>
   );
 }
+
+/** Plain text with an account's custom emoji drawn, e.g. a column title that contains a name. */
+export function EmojiText({ text, emojis }) {
+  return <bdi dangerouslySetInnerHTML={{ __html: emojifyText(text, emojis) }} />;
+}

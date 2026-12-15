@@ -56,6 +56,7 @@ import i_copy from "@material-symbols/svg-400/outlined/content_copy.svg?raw";
 import i_translate from "@material-symbols/svg-400/outlined/translate.svg?raw";
 import i_share from "@material-symbols/svg-400/outlined/share.svg?raw";
 import i_code from "@material-symbols/svg-400/outlined/code.svg?raw";
+import i_filter from "@material-symbols/svg-400/outlined/filter_list.svg?raw";
 import i_refresh from "@material-symbols/svg-400/outlined/refresh.svg?raw";
 import i_check from "@material-symbols/svg-400/outlined/check.svg?raw";
 import i_info from "@material-symbols/svg-400/outlined/info.svg?raw";
@@ -146,6 +147,7 @@ const icons = {
   translate: i_translate,
   share: i_share,
   code: i_code,
+  filter: i_filter,
   refresh: i_refresh,
   check: i_check,
   info: i_info,
