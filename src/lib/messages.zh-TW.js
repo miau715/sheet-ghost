@@ -478,8 +478,6 @@ export const messages = {
   'account.handleInfo.copy': '複製帳號',
   'account.handleInfo.copied': '已複製帳號',
   'account.tabs': '個人檔案內容',
-  'account.tabPosts': '嘟文',
-  'account.tabReplies': '嘟文與回覆',
   'account.tabMedia': '媒體',
   'account.tabActivity': '活動',
   'account.tabFeatured': '精選內容',

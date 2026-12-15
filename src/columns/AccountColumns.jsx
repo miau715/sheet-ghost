@@ -17,8 +17,6 @@ import { lookupAccount, loadRelationships, accountAction, authorizeFollowRequest
 import { t } from '../lib/i18n.js';
 import { emojifyText } from '../lib/html.js';
 import { shortNumber } from '../lib/format.js';
-import { useStore } from '../lib/store.js';
-import { appearanceStore } from '../store/appearance.js';
 import './AccountColumns.css';
 
 /** Resolve an @acct (local or remote) to an account id, cached. */
@@ -73,22 +71,13 @@ function PinnedStatuses({ accountId }) {
   return ids.map((id) => <StatusCard key={`pin-${id}`} id={id} context="account" />);
 }
 
-function AccountStatuses({ account, tab }) {
-  const params = {
-    exclude_replies: tab === 'posts' ? true : undefined,
-    only_media: tab === 'media' ? true : undefined,
-  };
-  const list = usePagedList({ path: `/api/v1/accounts/${account.id}/statuses`, params });
-  return (
-    <>
-      {tab === 'posts' && <PinnedStatuses accountId={account.id} />}
-      <StatusList list={list} context="account" empty={t('account.noPosts')} />
-    </>
-  );
+function AccountMedia({ account }) {
+  const list = usePagedList({ path: `/api/v1/accounts/${account.id}/statuses`, params: { only_media: true } });
+  return <StatusList list={list} context="account" empty={t('account.noPosts')} />;
 }
 
 /**
- * "Activity" tab of the summary profile (Mastodon 5): posts, with boosts and replies each
+ * "Activity" tab of a profile (Mastodon 5): posts, with boosts and replies each
  * shown or left out from a menu above the list. Pinned posts come first.
  */
 function AccountActivity({ account, initialReplies }) {
@@ -153,46 +142,28 @@ function AccountFeatured({ account }) {
 
 export function AccountColumn({ column, frame }) {
   const { acct, tab = 'posts' } = column.params;
-  const summary = useStore(appearanceStore, (a) => a.profile) === 'summary';
   return (
     <AccountFrame acct={acct} frame={frame}>
       {(account) => {
         const base = `#/@${account.acct}`;
-        // The summary profile (Mastodon 5) has Activity / Media / Featured; "with replies"
-        // links open Activity with replies shown.
-        const summaryTab = tab === 'media' || tab === 'featured' ? tab : 'activity';
+        // Activity / Media / Featured, as in Mastodon 5. "With replies" links open Activity
+        // with replies shown.
+        const current = tab === 'media' || tab === 'featured' ? tab : 'activity';
         return (
           <>
             <AccountHeader account={account} />
-            {summary ? (
-              <>
-                <Tabs
-                  label={t('account.tabs')}
-                  value={summaryTab}
-                  tabs={[
-                    { value: 'activity', label: t('account.tabActivity'), href: base },
-                    { value: 'media', label: t('account.tabMedia'), href: `${base}/media` },
-                    { value: 'featured', label: t('account.tabFeatured'), href: `${base}/featured` },
-                  ]}
-                />
-                {summaryTab === 'activity' && <AccountActivity key={`${account.id}-${tab}`} account={account} initialReplies={tab === 'with_replies'} />}
-                {summaryTab === 'media' && <AccountStatuses key={`${account.id}-media`} account={account} tab="media" />}
-                {summaryTab === 'featured' && <AccountFeatured key={account.id} account={account} />}
-              </>
-            ) : (
-              <>
-                <Tabs
-                  label={t('account.tabs')}
-                  value={tab === 'featured' ? 'posts' : tab}
-                  tabs={[
-                    { value: 'posts', label: t('account.tabPosts'), href: base },
-                    { value: 'with_replies', label: t('account.tabReplies'), href: `${base}/with_replies` },
-                    { value: 'media', label: t('account.tabMedia'), href: `${base}/media` },
-                  ]}
-                />
-                <AccountStatuses key={`${account.id}-${tab}`} account={account} tab={tab === 'featured' ? 'posts' : tab} />
-              </>
-            )}
+            <Tabs
+              label={t('account.tabs')}
+              value={current}
+              tabs={[
+                { value: 'activity', label: t('account.tabActivity'), href: base },
+                { value: 'media', label: t('account.tabMedia'), href: `${base}/media` },
+                { value: 'featured', label: t('account.tabFeatured'), href: `${base}/featured` },
+              ]}
+            />
+            {current === 'activity' && <AccountActivity key={`${account.id}-${tab}`} account={account} initialReplies={tab === 'with_replies'} />}
+            {current === 'media' && <AccountMedia key={account.id} account={account} />}
+            {current === 'featured' && <AccountFeatured key={account.id} account={account} />}
           </>
         );
       }}

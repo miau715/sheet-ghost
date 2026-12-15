@@ -1,4 +1,4 @@
-/* Profile tabs of the summary header (Mastodon 5). */
+/* Profile tabs (Mastodon 5): Activity / Media / Featured. */
 
 /* Menu above the activity list that shows or leaves out boosts and replies */
 .account-activity__bar { display: flex; padding: var(--space-5) var(--space-7); border-bottom: 1px solid var(--color-border); }

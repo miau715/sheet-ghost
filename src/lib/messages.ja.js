@@ -478,8 +478,6 @@ export const messages = {
   'account.handleInfo.copy': 'ユーザー ID をコピー',
   'account.handleInfo.copied': 'ユーザー ID をコピーしました',
   'account.tabs': 'プロフィールの内容',
-  'account.tabPosts': '投稿',
-  'account.tabReplies': '投稿と返信',
   'account.tabMedia': 'メディア',
   'account.tabActivity': 'アクティビティ',
   'account.tabFeatured': '注目',

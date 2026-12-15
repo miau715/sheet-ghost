@@ -492,8 +492,6 @@ export const messages = {
   'account.handleInfo.copy': 'Copy handle',
   'account.handleInfo.copied': 'Handle copied',
   'account.tabs': 'Profile contents',
-  'account.tabPosts': 'Posts',
-  'account.tabReplies': 'Posts and replies',
   'account.tabMedia': 'Media',
   'account.tabActivity': 'Activity',
   'account.tabFeatured': 'Featured',
