@@ -1,0 +1,8 @@
+.notifications__unread {
+  margin: 0;
+  padding: var(--space-5) var(--space-7);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+}

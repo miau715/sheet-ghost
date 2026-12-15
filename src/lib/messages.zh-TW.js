@@ -332,6 +332,7 @@ export const messages = {
   'notification.quotedUpdate': '{name} 編輯了引用你的嘟文',
   'desktopNotifications.denied': '瀏覽器已封鎖這個網站的通知，請到瀏覽器的網站設定裡改成允許。',
   'desktopNotifications.unsupported': '這個瀏覽器不支援桌面通知。',
+  'notifications.unreadCount': '{count} 則未讀',
   'notifications.clearTitle': '清除通知？',
   'notifications.clearConfirm': '確定要永久清除所有通知嗎？',
   'notification.mention': '{name} 提及了你',

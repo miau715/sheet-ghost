@@ -10,10 +10,11 @@ import { NotificationList } from './Lists.jsx';
 import { FilteredNotificationsLink } from './NotificationRequests.jsx';
 import { usePagedList } from './usePagedList.js';
 import { api, sessionStore } from '../store/session.js';
-import { extractV2, groupFromV2, normalizeV1, mergeOlder, mergeNewer, groupedTypes } from '../store/notificationGroups.js';
+import { extractV2, groupFromV2, normalizeV1, mergeOlder, mergeNewer, groupedTypes, isAfter } from '../store/notificationGroups.js';
 import { notificationsUnread, notificationsOpen } from '../store/notifications.js';
 import { updateColumnParams } from '../store/layout.js';
 import { t } from '../lib/i18n.js';
+import './NotificationsColumn.css';
 
 const FILTERS = {
   all: null,
@@ -34,7 +35,7 @@ export function NotificationsColumn({ column, frame }) {
   const chosen = column.id ? column.params.filter || 'all' : localFilter;
   const filter = filterKeys.includes(chosen) ? chosen : 'all';
   const setFilter = (v) => (column.id ? updateColumnParams(column.id, { filter: v }) : setLocalFilter(v));
-  const [lastRead, setLastRead] = useState(null);
+  const [lastRead, setLastRead] = useState(undefined); // undefined until the server's read marker arrives
   const types = FILTERS[filter];
 
   // Mastodon 4.3+ (API v2) groups notifications on the server; older servers are grouped here.
@@ -63,7 +64,7 @@ export function NotificationsColumn({ column, frame }) {
   useEffect(() => {
     api().get('/api/v1/markers', { timeline: ['notifications'] })
       .then((m) => setLastRead(m.notifications?.last_read_id || null))
-      .catch(() => {});
+      .catch(() => setLastRead(undefined));
   }, []);
   useEffect(() => {
     notificationsOpen.set((n) => n + 1);
@@ -76,6 +77,10 @@ export function NotificationsColumn({ column, frame }) {
     notificationsUnread.set(0);
     api().post('/api/v1/markers', { notifications: { last_read_id: newest } }).catch(() => {});
   }, [newest]);
+
+  // Counted against the marker as it was when the column opened, so the number stays put while reading.
+  const unreadCount = lastRead === undefined ? null
+    : list.items.filter((g) => lastRead === null || isAfter(g.most_recent_notification_id, lastRead)).length;
 
   const clearAll = async () => {
     const ok = await confirmDialog({ title: t('notifications.clearTitle'), message: t('notifications.clearConfirm'), confirmLabel: t('notifications.clear') });
@@ -107,7 +112,10 @@ export function NotificationsColumn({ column, frame }) {
         tabs={filterKeys.map((k) => ({ value: k, label: t(`notifications.filter.${k}`) }))}
       />
       <FilteredNotificationsLink />
-      <NotificationList list={list} lastReadId={settings.highlightUnread ? lastRead : null} />
+      {unreadCount !== null && (
+        <p class="notifications__unread">{t('notifications.unreadCount', { count: unreadCount })}</p>
+      )}
+      <NotificationList list={list} lastReadId={settings.highlightUnread ? lastRead ?? null : null} />
     </Column>
   );
 }

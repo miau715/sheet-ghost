@@ -332,6 +332,7 @@ export const messages = {
   'notification.quotedUpdate': '{name}さんがあなたを引用した投稿を編集しました',
   'desktopNotifications.denied': 'ブラウザーがこのサイトの通知をブロックしています。ブラウザーのサイト設定で許可してください。',
   'desktopNotifications.unsupported': 'このブラウザーはデスクトップ通知に対応していません。',
+  'notifications.unreadCount': '未読 {count} 件',
   'notifications.clearTitle': '通知を消去しますか？',
   'notifications.clearConfirm': 'すべての通知を完全に消去してもよろしいですか？',
   'notification.mention': '{name}さんがあなたにメンションしました',

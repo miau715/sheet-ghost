@@ -335,6 +335,7 @@ export const messages = {
   'notification.quotedUpdate': '{name} edited a post that quotes you',
   'desktopNotifications.denied': 'The browser blocks notifications from this site. Allow them in the browser’s site settings.',
   'desktopNotifications.unsupported': 'This browser does not support desktop notifications.',
+  'notifications.unreadCount': '{count} unread',
   'notifications.clearTitle': 'Clear notifications?',
   'notifications.clearConfirm': 'Are you sure you want to permanently clear all your notifications?',
   'notification.mention': '{name} mentioned you',
