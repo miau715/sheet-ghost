@@ -5,6 +5,7 @@
 import { appearanceStore } from './appearance.js';
 import { layoutStore } from './layout.js';
 import { locale } from '../lib/i18n.js';
+import { APP_VERSION } from '../lib/project.js';
 
 export const FEEDBACK_URL = import.meta.env.VITE_FEEDBACK_URL || '';
 export const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || '';
@@ -19,8 +20,8 @@ export const CONTACT_MAX = 200;
 /** The contact, when given, is an email address (the Worker checks the same). */
 export const isEmail = (s) => /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(s);
 
-/* global __APP_VERSION__, __APP_BUILD__ */
-const version = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev';
+/* global __APP_BUILD__ */
+const version = APP_VERSION;
 const build = typeof __APP_BUILD__ === 'string' ? __APP_BUILD__ : 'dev';
 
 /**

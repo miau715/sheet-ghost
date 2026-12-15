@@ -1,5 +1,5 @@
 // Links at the bottom of the left panel: the server's own pages, then Mastodon's, with the
-// server's version, then Sheet Ghost's feedback form. Server pages open on the server itself.
+// server's version, then Sheet Ghost's source and feedback form, with its version. Server pages open on the server itself.
 // layout: inline (Mastodon 4: "label: a · b · c") | stacked (Mastodon 5: label above the links)
 import { Fragment } from 'preact';
 import { useStore } from '../lib/store.js';
@@ -8,6 +8,7 @@ import { t } from '../lib/i18n.js';
 import { feedbackEnabled } from '../store/feedback.js';
 import { openFeedback } from './FeedbackDialog.jsx';
 import { httpUrl } from '../lib/html.js';
+import { APP_VERSION, SOURCE_URL } from '../lib/project.js';
 import './LinkFooter.css';
 
 const MASTODON_SOURCE = 'https://github.com/mastodon/mastodon';
@@ -61,7 +62,15 @@ export function LinkFooter({ layout = 'inline' }) {
         ]}
         version={instance?.version}
       />
-      {feedbackEnabled() && <Links stacked={stacked} label="Sheet Ghost" links={[[openFeedback, t('feedback.open')]]} />}
+      <Links
+        stacked={stacked}
+        label="Sheet Ghost"
+        links={[
+          [SOURCE_URL, t('footer.source')],
+          feedbackEnabled() && [openFeedback, t('feedback.open')],
+        ].filter(Boolean)}
+        version={APP_VERSION}
+      />
     </footer>
   );
 }
