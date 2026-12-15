@@ -77,7 +77,7 @@
   --font-size-xl: 19px;
   --font-size-xxl: 22px;
   --font-size-post: var(--font-size-base); /* text of posts; appearance option "postText" (size.css) */
-  --font-size-post-detail: var(--font-size-xl); /* the same in an opened post */
+  --font-size-post-detail: 18px; /* the same in an opened post, as in Mastodon */
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   --font-weight-bold: 700;
