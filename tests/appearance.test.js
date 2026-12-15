@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { applyToDocument, matchingPreset, PRESETS, sanitizeAppearance, DEFAULT_APPEARANCE } from '../src/store/appearance.js';
 
 describe('appearance options', () => {
-  it('falls back to the default for missing or unknown values', () => {
+  it('starts with the Mastodon 5 look; saved settings fill gaps with Mastodon 4 values', () => {
     expect(sanitizeAppearance(null)).toEqual({ ...DEFAULT_APPEARANCE, v: 6 });
-    const a = sanitizeAppearance({ accent: 'pink', font: 'comic-sans' });
+    expect(matchingPreset(sanitizeAppearance(null))).toBe('m5');
+    const a = sanitizeAppearance({ v: 6, accent: 'pink', font: 'comic-sans' });
     expect(a.accent).toBe('pink');
-    expect(a.font).toBe(DEFAULT_APPEARANCE.font);
+    expect(a.font).toBe(PRESETS.m4.font);
+    expect(a.navStyle).toBe(PRESETS.m4.navStyle);
   });
 
   it('moves settings saved before version 2 to the Mastodon 4.7 palette and font', () => {

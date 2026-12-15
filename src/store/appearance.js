@@ -45,7 +45,11 @@ export const PRESETS = {
   },
 };
 
-export const DEFAULT_APPEARANCE = { ...PRESETS.m4, emojiSize: 'small', language: 'auto' };
+/** First use: the Mastodon 5 look. */
+export const DEFAULT_APPEARANCE = { ...PRESETS.m5, emojiSize: 'small', language: 'auto' };
+// Saved settings were made when the default was Mastodon 4: an option they lack (added
+// later) or hold an unknown value for gets the Mastodon 4 value, so their look stays.
+const SAVED_FALLBACK = { ...PRESETS.m4, emojiSize: 'small', language: 'auto' };
 
 const VERSION = 6;
 function upgrade(raw) {
@@ -72,10 +76,12 @@ function upgrade(raw) {
 
 export function sanitizeAppearance(input) {
   const raw = upgrade(input);
+  const saved = raw && typeof raw === 'object';
+  const fallback = saved ? SAVED_FALLBACK : DEFAULT_APPEARANCE;
   const out = { v: VERSION };
   for (const [key, values] of Object.entries(APPEARANCE_OPTIONS)) {
-    const v = raw && typeof raw === 'object' ? raw[key] : undefined;
-    out[key] = values.includes(v) ? v : DEFAULT_APPEARANCE[key];
+    const v = saved ? raw[key] : undefined;
+    out[key] = values.includes(v) ? v : fallback[key];
   }
   return out;
 }

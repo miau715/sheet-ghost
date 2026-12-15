@@ -139,7 +139,7 @@ export const DEFAULT_LAYOUT = {
     { id: 'home', type: 'home', params: {} },
     { id: 'notifications', type: 'notifications', params: {} },
   ],
-  panels: panelPreset('m4'),
+  panels: panelPreset('m5'), // first use: the Mastodon 5 side panel (left only)
 };
 
 /** Limits for a column width set by dragging (multi-column layout only), in px. */

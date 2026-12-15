@@ -107,6 +107,8 @@ describe('router', () => {
 describe('layout', () => {
   it('falls back to the default layout on bad data', () => {
     expect(sanitizeLayout(null)).toEqual(DEFAULT_LAYOUT);
+    expect(DEFAULT_LAYOUT.panels.right).toEqual([]); // first use: Mastodon 5, left panel only
+    expect(DEFAULT_LAYOUT.panels.left.map((b) => b.type)[0]).toBe('server');
     const l = sanitizeLayout({ mode: 'weird', columns: [{ type: 'home' }, null, { nope: 1 }] });
     expect(l.mode).toBe('single');
     expect(l.columns).toHaveLength(1);
