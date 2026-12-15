@@ -12,6 +12,7 @@ import { api } from '../store/session.js';
 import { toast } from './Toast.jsx';
 import { ReportDialog } from '../app/ReportDialog.jsx';
 import { EditHistoryDialog } from '../app/EditHistoryDialog.jsx';
+import { EmbedDialog } from '../app/EmbedDialog.jsx';
 import { httpUrl } from '../lib/html.js';
 import './ActionBar.css';
 
@@ -68,6 +69,8 @@ export function StatusMenu({ status, variant = 'timeline', size = 'md' }) {
     { label: t('status.copyLink'), icon: 'copy', onClick: () => copyLink(status) },
     remote && { label: t('status.openOriginal'), icon: 'external', href: status.url, external: true },
     navigator.share && { label: t('status.share'), icon: 'share', onClick: () => shareStatus(status) },
+    // Only public posts can be embedded (the server's oEmbed endpoint refuses the others).
+    status.visibility === 'public' && httpUrl(status.url) && { label: t('status.embed'), icon: 'code', onClick: () => openModal((close) => <EmbedDialog status={status} onClose={close} />) },
     status.edited_at && { label: t('status.editHistory'), icon: 'edit', onClick: () => openModal((close) => <EditHistoryDialog status={status} onClose={close} />) },
     null,
     ...(isOwn
