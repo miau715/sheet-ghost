@@ -16,6 +16,7 @@ import { sessionStore } from '../store/session.js';
 import { FollowButton } from '../app/AccountHeader.jsx';
 import { AccountFields } from './AccountFields.jsx';
 import './HoverCard.css';
+import { accountPath } from '../lib/router.js';
 
 const SHOW_DELAY = 600; // ms the pointer rests on a link before the card opens
 const HIDE_DELAY = 250; // ms after leaving the link and the card
@@ -50,7 +51,7 @@ function Card({ acct }) {
   const followedBy = t('account.followedBy', { count: n }).split(String(n));
   return (
     <>
-      <a class="hover-card__head" href={`#/@${account.acct}`}>
+      <a class="hover-card__head" href={`#${accountPath(account)}`}>
         <Avatar account={account} size="md" />
         <span class="hover-card__names">
           <DisplayName account={account} part="name" />

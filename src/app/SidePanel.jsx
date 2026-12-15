@@ -25,6 +25,7 @@ import { NavLink, NavSection, useNavData, MAX_SIDEBAR_TAGS } from './NavigationP
 import { InlineCompose } from './ComposePanel.jsx';
 import { LinkFooter } from './LinkFooter.jsx';
 import './SidePanel.css';
+import { accountPath } from '../lib/router.js';
 
 /** Blocks that go in the shared link list; the rest stand on their own. */
 const NAV_ITEMS = new Set([
@@ -83,8 +84,8 @@ function shown(type, nav, compact) {
 function accountMenu({ me, origin, requests, logout, openLayout }) {
   // Same arrangement as the Mastodon 5 account menu, plus our own appearance & layout settings.
   return [
-    { account: me, href: `#/@${me.acct}` },
-    { label: t('nav.viewProfile'), icon: 'person', href: `#/@${me.acct}` },
+    { account: me, href: `#${accountPath(me)}` },
+    { label: t('nav.viewProfile'), icon: 'person', href: `#${accountPath(me)}` },
     { label: t('nav.settings'), icon: 'settings', href: `${origin}/settings/preferences`, external: true },
     { label: t('nav.layout'), icon: 'layout', onClick: openLayout },
     null,
@@ -92,8 +93,8 @@ function accountMenu({ me, origin, requests, logout, openLayout }) {
     requests > 0 && { label: `${t('column.followRequests')} (${requests})`, icon: 'requests', href: '#/follow_requests' },
     null,
     { heading: t('nav.relationships') },
-    { label: t('nav.followers'), icon: 'follow', href: `#/@${me.acct}/followers` },
-    { label: t('nav.following'), icon: 'group', href: `#/@${me.acct}/following` },
+    { label: t('nav.followers'), icon: 'follow', href: `#${accountPath(me, '/followers')}` },
+    { label: t('nav.following'), icon: 'group', href: `#${accountPath(me, '/following')}` },
     { label: t('nav.mutes'), icon: 'mute', href: '#/mutes' },
     { label: t('nav.blocks'), icon: 'block', href: '#/blocks' },
     null,
@@ -126,7 +127,7 @@ function Block({ type, nav, path, compact, composeMode }) {
               items={accountMenu(nav)}
               label={t('nav.accountMenu')}
               trigger={({ toggle, open }) => (
-                <button type="button" class={`side-panel__account-menu${open || is(`/@${me.acct}`) ? ' is-active' : ''}`} onClick={toggle} aria-haspopup="menu" aria-expanded={open} aria-label={t('nav.accountMenu')}>
+                <button type="button" class={`side-panel__account-menu${open || is(accountPath(me)) ? ' is-active' : ''}`} onClick={toggle} aria-haspopup="menu" aria-expanded={open} aria-label={t('nav.accountMenu')}>
                   <Avatar account={me} size="xs" />
                   <Icon name="expand" className="icon--sm" />
                 </button>
@@ -152,7 +153,7 @@ function Block({ type, nav, path, compact, composeMode }) {
     case 'bookmarks': return <NavLink href="#/bookmarks" icon="bookmark" label={t('column.bookmarks')} active={is('/bookmarks')} />;
     case 'favourites': return <NavLink href="#/favourites" icon="star" label={t('column.favourites')} active={is('/favourites')} />;
     case 'followRequests': return <NavLink href="#/follow_requests" icon="requests" label={t('column.followRequests')} active={is('/follow_requests')} badge={requests} />;
-    case 'profile': return <NavLink href={`#/@${me.acct}`} icon="person" label={t('nav.profile')} active={is(`/@${me.acct}`)} />;
+    case 'profile': return <NavLink href={`#${accountPath(me)}`} icon="person" label={t('nav.profile')} active={is(accountPath(me))} />;
     case 'lists':
       return compact ? (
         <NavSection id="lists" label={t('column.lists')} count={lists.length} alwaysToggle>

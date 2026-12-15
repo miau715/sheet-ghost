@@ -72,6 +72,7 @@ export const messages = {
   'column.list': 'List',
   'column.search': 'Search',
   'column.thread': 'Post',
+  'column.remote': 'Opening link',
   'column.followRequests': 'Follow requests',
   'column.blocks': 'Blocked users',
   'column.mutes': 'Muted users',
@@ -465,6 +466,8 @@ export const messages = {
   'status.audienceOthers.one': 'and 1 other',
   'column.threadBy': 'Post by {name}',
   'status.notFound': 'This post could not be found. It may have been deleted.',
+  'remote.notFound': 'This could not be found from your server. It may not be public, may have been deleted, or your server cannot reach the server it is on.',
+  'remote.openOriginal': 'View on the original site',
   'status.attachments': '{count} attachments',
   'status.attachments.one': '1 attachment',
 

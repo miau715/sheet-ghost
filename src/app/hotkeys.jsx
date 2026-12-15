@@ -18,7 +18,7 @@ export const GO_TO = {
   d: '/conversations',
   b: '/bookmarks',
   f: '/favourites',
-  u: () => `/@${sessionStore.get().me?.acct}`,
+  u: () => accountPath(sessionStore.get().me?.acct),
 };
 
 const typing = (el) => el && (el.isContentEditable || /^(input|textarea|select)$/i.test(el.tagName));

@@ -18,6 +18,7 @@ import { t } from '../lib/i18n.js';
 import { emojifyText } from '../lib/html.js';
 import { shortNumber } from '../lib/format.js';
 import './AccountColumns.css';
+import { accountPath } from '../lib/router.js';
 
 /** Resolve an @acct (local or remote) to an account id, cached. */
 function useAccountByAcct(acct) {
@@ -147,7 +148,7 @@ export function AccountColumn({ column, frame }) {
   return (
     <AccountFrame acct={acct} frame={frame}>
       {(account) => {
-        const base = `#/@${account.acct}`;
+        const base = `#${accountPath(account)}`;
         // Activity / Media / Featured, as in Mastodon 5. "With replies" links open Activity
         // with replies shown.
         const current = tab === 'media' || tab === 'featured' ? tab : 'activity';

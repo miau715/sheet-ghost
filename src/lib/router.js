@@ -52,7 +52,10 @@ export function matchRoute(routes, fullPath) {
       const rp = rparts[i];
       let p;
       try { p = decodeURIComponent(parts[i]); } catch { ok = false; break; } // malformed %-escape
-      if (rp.startsWith(':')) {
+      if (rp === ':server') {
+        if (!isServerHost(p)) { ok = false; break; }
+        params.server = p.toLowerCase();
+      } else if (rp.startsWith(':')) {
         if (!isPathSegment(p)) { ok = false; break; }
         params[rp.slice(1)] = p;
       } else if (rp.startsWith('@:')) {
@@ -65,5 +68,21 @@ export function matchRoute(routes, fullPath) {
   return null;
 }
 
-export const accountPath = (account) => `/@${account.acct}`;
-export const statusPath = (status) => `/@${status.account.acct}/${status.id}`;
+/**
+ * Whether a path segment names a server ("mastodon.social", "localhost:4000"), as at the start of
+ * "#/mastodon.social/@bob/123". Handles ("@bob") and words ("lists") do not.
+ */
+export function isServerHost(value) {
+  return typeof value === 'string' && /^(?:[a-z0-9-]+\.)+[a-z0-9-]+(?::\d{1,5})?$|^localhost(?::\d{1,5})?$/i.test(value);
+}
+
+// The server whose ids and handles the app's paths use: the signed-in one, or the one being
+// read without signing in. Paths start with it, so a copied address works for anybody.
+let pathServer = null;
+export function setPathServer(host) { pathServer = host || null; }
+export const pathServerHost = () => pathServer;
+const prefix = () => (pathServer ? `/${pathServer}` : '');
+
+/** Path of a profile; rest is a tab or list after it, like "/followers". */
+export const accountPath = (account, rest = '') => `${prefix()}/@${typeof account === 'string' ? account : account.acct}${rest}`;
+export const statusPath = (status) => `${prefix()}/@${status.account.acct}/${status.id}`;

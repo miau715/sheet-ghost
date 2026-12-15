@@ -71,6 +71,7 @@ export const messages = {
   'column.list': 'リスト',
   'column.search': '検索',
   'column.thread': '投稿',
+  'column.remote': 'リンクを開く',
   'column.followRequests': 'フォローリクエスト',
   'column.blocks': 'ブロックしたユーザー',
   'column.mutes': 'ミュートしたユーザー',
@@ -452,6 +453,8 @@ export const messages = {
   'status.audienceOthers': 'ほか{count}人',
   'column.threadBy': '{name}さんの投稿',
   'status.notFound': 'この投稿は見つかりません。削除された可能性があります。',
+  'remote.notFound': 'あなたのサーバーからは見つかりませんでした。公開されていない、削除された、またはあなたのサーバーから元のサーバーに接続できない可能性があります。',
+  'remote.openOriginal': '元のサイトで見る',
   'status.attachments': '添付ファイル {count} 件',
 
   // visibility

@@ -8,7 +8,7 @@ import { installHotkeys } from './hotkeys.jsx';
 import { Icon, loadIconSet, iconSetReady } from '../components/Icon.jsx';
 import { Loading } from '../components/LoadMore.jsx';
 import { useStore } from '../lib/store.js';
-import { useRoute, matchRoute, navigate } from '../lib/router.js';
+import { useRoute, matchRoute, navigate, pathServerHost } from '../lib/router.js';
 import { viewportKind } from '../lib/viewport.js';
 import { t, setWording, setLanguage } from '../lib/i18n.js';
 import { sessionStore, startSession } from '../store/session.js';
@@ -36,9 +36,20 @@ function useViewport() {
 }
 
 function routeToColumn(path) {
+  // "#/https://other.social/@bob/123": a link to look up.
+  if (/^\/https?:\/\//i.test(path)) return { type: 'remote', params: { url: path.slice(1) } };
   const m = matchRoute(ROUTES, path);
   if (!m) return { type: 'home', params: {} };
   const params = { ...(m.route.params || {}), ...m.params };
+  if (params.server) {
+    // Paths with this server in front are its own; another server's are looked up here.
+    const { server } = params;
+    delete params.server;
+    if (server !== pathServerHost()) {
+      const rest = path.split('?')[0].split('/').slice(3).filter(Boolean).join('/');
+      return { type: 'remote', params: { server, acct: params.acct, statusId: params.statusId, rest: rest && !params.statusId ? `/${rest}` : '' } };
+    }
+  }
   if (m.route.type === 'search') Object.assign(params, { q: m.query.q || '', type: m.query.type || 'all' });
   return { type: m.route.type, params };
 }

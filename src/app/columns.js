@@ -7,6 +7,7 @@ import { AccountColumn, FollowersColumn, FollowRequestsColumn, BlocksColumn, Mut
 import { ExploreColumn, TrendingColumn, SearchColumn, ListsColumn, ListMembersColumn } from '../columns/ExploreColumns.jsx';
 import { PublishColumn, StartColumn } from './MobileColumns.jsx';
 import { LocalColumn, FederatedColumn } from './publicColumns.js';
+import { RemoteColumn } from '../columns/RemoteColumn.jsx';
 import { t } from '../lib/i18n.js';
 
 export const COLUMN_TYPES = {
@@ -27,6 +28,7 @@ export const COLUMN_TYPES = {
   account: { component: AccountColumn, pinnable: false, back: true },
   followers: { component: FollowersColumn, pinnable: false, back: true },
   status: { component: StatusColumn, pinnable: false, back: true },
+  remote: { component: RemoteColumn, pinnable: false, back: true },
   notification_requests: { component: NotificationRequestsColumn, pinnable: false, back: true },
   notification_request: { component: NotificationRequestColumn, pinnable: false, back: true },
   follow_requests: { component: FollowRequestsColumn, pinnable: false, back: true },
@@ -72,3 +74,6 @@ export const ROUTES = [
   { path: '/@:acct/following', type: 'followers', params: { kind: 'following' } },
   { path: '/@:acct/:statusId', type: 'status' },
 ];
+// The same profile and post pages with the server in front ("#/mastodon.social/@bob/123"):
+// handles and ids belong to that server.
+ROUTES.push(...ROUTES.filter((r) => r.path.startsWith('/@')).map((r) => ({ ...r, path: `/:server${r.path}` })));

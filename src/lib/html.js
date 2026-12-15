@@ -1,5 +1,6 @@
 // Turning server-provided HTML and text into safe markup.
 import DOMPurify from 'dompurify';
+import { accountPath } from './router.js';
 
 // What Mastodon puts in post and bio HTML. No <img>: posts never contain one, and from a
 // non-standard server it could only be a tracking image. Custom emoji are added afterwards.
@@ -97,7 +98,7 @@ export function renderContent(html, { emojis = [], mentions = [], tags = [] } = 
     const mention = mentions.find((m) => m.url === href);
     const cls = a.className || '';
     if (mention) {
-      a.setAttribute('href', `#/@${mention.acct}`);
+      a.setAttribute('href', `#${accountPath(mention)}`);
       a.setAttribute('data-internal', '');
       a.setAttribute('title', `@${mention.acct}`);
       return;

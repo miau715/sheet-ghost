@@ -3,6 +3,7 @@ import { createClient } from '../api/client.js';
 import { createStreaming } from '../api/streaming.js';
 import { createStore } from '../lib/store.js';
 import { putAccount } from './entities.js';
+import { setPathServer } from '../lib/router.js';
 
 export const sessionStore = createStore({
   status: 'loading', // loading | signed-out | ready | error
@@ -27,6 +28,7 @@ export async function startSession(session) {
     client.get('/api/v1/custom_emojis').catch(() => []),
   ]);
   putAccount(me);
+  setPathServer(new URL(session.origin).host);
   const streamingUrl =
     instance?.configuration?.urls?.streaming || instance?.urls?.streaming_api || session.origin;
   const streamingConn = createStreaming({ baseUrl: streamingUrl, token: session.token });
@@ -43,6 +45,7 @@ export async function startSession(session) {
 }
 
 export function endSession() {
+  setPathServer(null);
   sessionStore.get().streaming?.close();
   sessionStore.set((s) => ({ ...s, status: 'signed-out', client: null, streaming: null, me: null }));
 }

@@ -10,7 +10,7 @@ import { toast } from '../components/Toast.jsx';
 import { renderContent, httpUrl } from '../lib/html.js';
 import { shortNumber } from '../lib/format.js';
 import { t, locale } from '../lib/i18n.js';
-import { navigate } from '../lib/router.js';
+import { navigate, accountPath } from '../lib/router.js';
 import { useStore } from '../lib/store.js';
 import { relationships, accountAction } from '../store/actions.js';
 import { sessionStore, api, serverAtLeast } from '../store/session.js';
@@ -138,7 +138,7 @@ export function AccountHeader({ account }) {
       ];
 
   const joined = new Date(account.created_at).toLocaleDateString(locale, { year: 'numeric', month: 'short', day: 'numeric' });
-  const base = `/@${account.acct}`;
+  const base = accountPath(account);
   const joinedYear = new Date(account.created_at).toLocaleDateString(locale, { year: 'numeric' });
 
   const buttons = (

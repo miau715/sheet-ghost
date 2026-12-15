@@ -71,6 +71,7 @@ export const messages = {
   'column.list': '列表',
   'column.search': '搜尋',
   'column.thread': '嘟文',
+  'column.remote': '開啟連結',
   'column.followRequests': '跟隨請求',
   'column.blocks': '已封鎖的使用者',
   'column.mutes': '已靜音的使用者',
@@ -452,6 +453,8 @@ export const messages = {
   'status.audienceOthers': '與 {count} 位其他人',
   'column.threadBy': '由 {name} 發嘟',
   'status.notFound': '找不到這則嘟文，可能已被刪除。',
+  'remote.notFound': '在你的伺服器上找不到這則內容。它可能不公開、已被刪除，或你的伺服器無法連到它所在的伺服器。',
+  'remote.openOriginal': '到原站查看',
   'status.attachments': '{count} 個附件',
 
   // visibility
