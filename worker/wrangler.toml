@@ -7,7 +7,7 @@ compatibility_date = "2026-12-01"
 routes = [{ pattern = "feedback.sksp.diy", custom_domain = true }]
 
 [vars]
-ALLOWED_ORIGINS = "https://sheet-ghost.sksp.diy,https://miau715.github.io"
+ALLOWED_ORIGINS = "https://sheet-ghost.sksp.diy"
 MAIL_FROM = "feedback@sksp.diy"
 MAIL_TO = "hello@sksp.diy"
 

@@ -18,7 +18,7 @@ Cloudflare 後台 → 你的網域 `sksp.diy` → **Email** → **Email Routing*
 Cloudflare 後台左側 → **Turnstile** → **Add widget**：
 
 - **Widget name**：`Sheet Ghost feedback`
-- **Hostnames**：加入 `sheet-ghost.sksp.diy` 和 `miau715.github.io`（要在自己電腦上測試的話，再加 `localhost`）
+- **Hostnames**：加入 `sheet-ghost.sksp.diy`（要在自己電腦上測試的話，再加 `localhost`）。不要加 `miau715.github.io`：那個網址只會轉到 `sheet-ghost.sksp.diy`，而且它和同帳號其他 GitHub Pages 專案是同一個來源
 - **Widget Mode**：Managed
 - 建立後會看到 **Site Key** 和 **Secret Key**，先留著這個頁面，下面會用到。
 
