@@ -7,7 +7,7 @@ import { ContentWarning } from './ContentWarning.jsx';
 import { MediaGallery } from './MediaGallery.jsx';
 import { Poll } from './Poll.jsx';
 import { PreviewCard } from './PreviewCard.jsx';
-import { renderContent, emojifyText } from '../lib/html.js';
+import { renderContent, emojifyText, httpUrl } from '../lib/html.js';
 import { relativeTime, fullDate, shortNumber } from '../lib/format.js';
 import { t, locale } from '../lib/i18n.js';
 import { navigate, statusPath, accountPath } from '../lib/router.js';
@@ -205,7 +205,7 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
 
       {isDetail && (
         <div class="status__detail-meta">
-          <a href={status.url} target="_blank" rel="noopener noreferrer">
+          <a href={httpUrl(status.url)} target="_blank" rel="noopener noreferrer">
             <time datetime={status.created_at}>{fullDate(status.created_at)}</time>
           </a>
           {status.edited_at && <span>· {t('status.editedAt', { date: fullDate(status.edited_at) })}</span>}

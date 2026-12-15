@@ -12,6 +12,7 @@ import { api } from '../store/session.js';
 import { toast } from './Toast.jsx';
 import { ReportDialog } from '../app/ReportDialog.jsx';
 import { EditHistoryDialog } from '../app/EditHistoryDialog.jsx';
+import { httpUrl } from '../lib/html.js';
 import './ActionBar.css';
 
 function run(promise) {
@@ -28,7 +29,7 @@ export function ActionBar({ status, variant = 'timeline', arrangement = 'spread'
   const me = useStore(sessionStore, (s) => s.me);
   const isOwn = me && status.account.id === me.id;
   const canBoost = status.visibility === 'public' || status.visibility === 'unlisted' || (isOwn && status.visibility === 'private');
-  const remote = status.url && !status.url.startsWith(sessionStore.get().client.origin);
+  const remote = httpUrl(status.url) && !status.url.startsWith(sessionStore.get().client.origin);
   const size = variant === 'detail' ? 'lg' : 'md';
   const grouped = arrangement === 'grouped';
   const showCounts = grouped || variant !== 'detail';

@@ -7,6 +7,7 @@ import { sessionStore } from '../store/session.js';
 import { t } from '../lib/i18n.js';
 import { feedbackEnabled } from '../store/feedback.js';
 import { openFeedback } from './FeedbackDialog.jsx';
+import { httpUrl } from '../lib/html.js';
 import './LinkFooter.css';
 
 const MASTODON_SOURCE = 'https://github.com/mastodon/mastodon';
@@ -56,7 +57,7 @@ export function LinkFooter({ layout = 'inline' }) {
         links={[
           ['https://joinmastodon.org/', t('footer.about')],
           ['https://joinmastodon.org/apps', t('footer.getApps')],
-          [instance?.source_url || MASTODON_SOURCE, t('footer.source')],
+          [httpUrl(instance?.source_url) || MASTODON_SOURCE, t('footer.source')],
         ]}
         version={instance?.version}
       />

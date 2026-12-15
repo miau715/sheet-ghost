@@ -3,6 +3,7 @@ import { Icon } from './Icon.jsx';
 import { IconButton } from './Button.jsx';
 import { Dialog, openModal } from './Dialog.jsx';
 import { t } from '../lib/i18n.js';
+import { httpUrl } from '../lib/html.js';
 import './MediaGallery.css';
 
 function focusPosition(m) {
@@ -88,7 +89,7 @@ function MediaThumb({ media: m, hidden, onOpen }) {
     );
   }
   return (
-    <a class="media-gallery__unknown" href={m.remote_url || m.url} target="_blank" rel="noopener noreferrer">
+    <a class="media-gallery__unknown" href={httpUrl(m.remote_url) || httpUrl(m.url)} target="_blank" rel="noopener noreferrer">
       <Icon name="external" /> {t('media.unknown')}
     </a>
   );

@@ -6,7 +6,7 @@ import { DropdownMenu } from '../components/DropdownMenu.jsx';
 import { Icon } from '../components/Icon.jsx';
 import { confirmDialog, openModal } from '../components/Dialog.jsx';
 import { toast } from '../components/Toast.jsx';
-import { renderContent, emojifyText } from '../lib/html.js';
+import { renderContent, emojifyText, httpUrl } from '../lib/html.js';
 import { shortNumber } from '../lib/format.js';
 import { t, locale } from '../lib/i18n.js';
 import { navigate } from '../lib/router.js';
@@ -71,7 +71,7 @@ export function AccountHeader({ account }) {
           onClick: () => run(accountAction(account.id, 'follow', { notify: !rel.notifying })),
         },
         { label: t('account.addToList'), icon: 'list', onClick: () => openModal((close) => <AddToListDialog account={account} onClose={close} />) },
-        account.url && { label: t('status.openOriginal'), icon: 'external', href: account.url, external: true },
+        httpUrl(account.url) && { label: t('status.openOriginal'), icon: 'external', href: account.url, external: true },
         null,
         rel?.muting
           ? { label: t('account.unmute'), icon: 'mute', onClick: () => run(accountAction(account.id, 'unmute')) }

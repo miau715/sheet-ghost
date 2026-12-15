@@ -1,10 +1,11 @@
 import { Icon } from './Icon.jsx';
+import { httpUrl } from '../lib/html.js';
 
 import './PreviewCard.css';
 
 /** Link preview card under a post. layout: compact (side thumbnail) | large (image on top). */
 export function PreviewCard({ card, large = false }) {
-  if (!card || !card.url) return null;
+  if (!card || !httpUrl(card.url)) return null;
   let host = '';
   try { host = new URL(card.url).hostname.replace(/^www\./, ''); } catch { /* ignore */ }
   const isLarge = large || ((card.type === 'link' || card.type === 'video') && card.image && card.width > card.height);
