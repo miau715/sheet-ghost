@@ -19,6 +19,7 @@ import { startMention } from '../store/compose.js';
 import { ReportDialog } from './ReportDialog.jsx';
 import { AddToListDialog } from './AddToListDialog.jsx';
 import { AccountNoteDialog } from './AccountNoteDialog.jsx';
+import { openMuteDialog } from './MuteDialog.jsx';
 import './AccountHeader.css';
 
 /**
@@ -123,7 +124,7 @@ export function AccountHeader({ account }) {
         null,
         rel?.muting
           ? { label: t('account.unmute'), icon: 'mute', onClick: () => run(accountAction(account.id, 'unmute')) }
-          : { label: t('status.muteAccount', { name: account.acct }), icon: 'mute', onClick: () => confirmThen('mute', 'account.muteTitle', 'account.muteConfirm') },
+          : { label: t('status.muteAccount', { name: account.acct }), icon: 'mute', onClick: () => openMuteDialog(account) },
         rel?.blocking
           ? { label: t('account.unblock'), icon: 'block', onClick: () => run(accountAction(account.id, 'unblock')) }
           : { label: t('status.blockAccount', { name: account.acct }), icon: 'block', danger: true, onClick: () => confirmThen('block', 'account.blockTitle', 'account.blockConfirm') },

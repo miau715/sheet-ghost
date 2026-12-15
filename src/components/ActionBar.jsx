@@ -13,6 +13,7 @@ import { toast } from './Toast.jsx';
 import { ReportDialog } from '../app/ReportDialog.jsx';
 import { EditHistoryDialog } from '../app/EditHistoryDialog.jsx';
 import { EmbedDialog } from '../app/EmbedDialog.jsx';
+import { openMuteDialog } from '../app/MuteDialog.jsx';
 import { httpUrl } from '../lib/html.js';
 import './ActionBar.css';
 
@@ -88,7 +89,7 @@ export function StatusMenu({ status, variant = 'timeline', size = 'md' }) {
           { label: t('status.mention', { name: status.account.acct }), icon: 'mail', onClick: () => startMention(status.account) },
           { label: t('status.direct', { name: status.account.acct }), icon: 'mail', onClick: () => startMention(status.account, true) },
           null,
-          { label: t('status.muteAccount', { name: status.account.acct }), icon: 'mute', onClick: () => confirmAccount('mute', 'account.muteTitle', 'account.muteConfirm') },
+          { label: t('status.muteAccount', { name: status.account.acct }), icon: 'mute', onClick: () => openMuteDialog(status.account) },
           { label: t('status.blockAccount', { name: status.account.acct }), icon: 'block', danger: true, onClick: () => confirmAccount('block', 'account.blockTitle', 'account.blockConfirm') },
           { label: t('status.report', { name: status.account.acct }), icon: 'flag', danger: true, onClick: () => openModal((close) => <ReportDialog account={status.account} status={status} onClose={close} />) },
         ]),
