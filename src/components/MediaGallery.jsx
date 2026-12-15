@@ -12,10 +12,26 @@ function focusPosition(m) {
   return `${((f.x + 1) / 2) * 100}% ${((1 - f.y) / 2) * 100}%`;
 }
 
-function aspectOf(m) {
+export function aspectOf(m) {
   const o = m.meta?.small || m.meta?.original;
   if (!o || !o.width || !o.height) return 16 / 9;
   return Math.min(Math.max(o.width / o.height, 1 / 1.2), 2.5);
+}
+
+/**
+ * The arrangement of up to four media items, as in a post: one fills the width at its own
+ * shape (within limits), two side by side, three as one large and two small, four in a 2×2
+ * grid. Used by the post gallery and by the compose form's attachment previews.
+ * children: one .media-gallery__item per item, then anything laid over the grid (cover, buttons).
+ */
+export function MediaGrid({ items, children }) {
+  const count = Math.min(items.length, 4);
+  const aspect = count === 1 ? aspectOf(items[0]) : 16 / 9;
+  return (
+    <div class={`media-gallery media-gallery--count-${count}`} style={{ aspectRatio: String(aspect) }}>
+      {children}
+    </div>
+  );
 }
 
 /**
@@ -28,8 +44,6 @@ export function MediaGallery({ media, sensitive, defaultVisible = false }) {
   if (!media?.length) return null;
 
   const items = media.slice(0, 4);
-  const single = items.length === 1;
-  const aspect = single ? aspectOf(items[0]) : 16 / 9;
   const open = (index) => openModal((close) => <MediaViewer media={media} index={index} onClose={close} />);
 
   if (items.length === 1 && items[0].type === 'audio') {
@@ -41,7 +55,7 @@ export function MediaGallery({ media, sensitive, defaultVisible = false }) {
   }
 
   return (
-    <div class={`media-gallery media-gallery--count-${items.length}`} style={{ aspectRatio: String(aspect) }}>
+    <MediaGrid items={items}>
       {items.map((m, i) => (
         <div key={m.id} class="media-gallery__item">
           <MediaThumb media={m} hidden={!visible} onOpen={() => open(i)} />
@@ -56,7 +70,7 @@ export function MediaGallery({ media, sensitive, defaultVisible = false }) {
       {visible && sensitive && (
         <IconButton overlay icon="visibility_off" label={t('media.hide')} className="media-gallery__hide" onClick={() => setVisible(false)} />
       )}
-    </div>
+    </MediaGrid>
   );
 }
 

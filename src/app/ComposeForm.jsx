@@ -7,6 +7,7 @@ import { Button, IconButton } from '../components/Button.jsx';
 import { DropdownMenu } from '../components/DropdownMenu.jsx'; // also provides the suggestion list styles
 import { Dialog, openModal } from '../components/Dialog.jsx';
 import { Field, Select, Textarea, TextInput, Toggle } from '../components/Form.jsx';
+import { MediaGrid } from '../components/MediaGallery.jsx';
 import { Icon } from '../components/Icon.jsx';
 import { toast } from '../components/Toast.jsx';
 import { useStore } from '../lib/store.js';
@@ -291,19 +292,21 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
 
         {s.media.length > 0 && (
           <div class="compose-form__media">
-            {s.media.map((m) => (
-              <div key={m.id} class={`compose-form__thumb${m.uploading ? ' is-uploading' : ''}`}>
-                {m.type === 'image' || m.type === 'gifv' ? <img src={m.preview_url} alt={m.description || ''} /> : <Icon name={m.type === 'audio' ? 'audio' : 'play'} className="icon--lg" />}
-                <div class="compose-form__thumb-actions">
-                  <IconButton overlay icon="close" label={t('compose.removeMedia')} onClick={() => update((st) => ({ media: st.media.filter((x) => x.id !== m.id) }))} />
-                  {!m.uploading && (
-                    <button type="button" class="compose-form__alt" onClick={() => describe(m)}>
-                      {m.description ? <Icon name="check" className="icon--sm" /> : null}ALT
-                    </button>
-                  )}
+            <MediaGrid items={s.media}>
+              {s.media.slice(0, 4).map((m) => (
+                <div key={m.id} class={`media-gallery__item compose-form__thumb${m.uploading ? ' is-uploading' : ''}`}>
+                  {m.type === 'image' || m.type === 'gifv' ? <img src={m.preview_url} alt={m.description || ''} /> : <Icon name={m.type === 'audio' ? 'audio' : 'play'} className="icon--lg" />}
+                  <div class="compose-form__thumb-actions">
+                    <IconButton overlay icon="close" label={t('compose.removeMedia')} onClick={() => update((st) => ({ media: st.media.filter((x) => x.id !== m.id) }))} />
+                    {!m.uploading && (
+                      <button type="button" class="compose-form__alt" onClick={() => describe(m)}>
+                        {m.description ? <Icon name="check" className="icon--sm" /> : null}ALT
+                      </button>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </MediaGrid>
           </div>
         )}
         {s.media.length > 0 && (
