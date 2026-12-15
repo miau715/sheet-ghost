@@ -51,6 +51,19 @@ describe('feedback worker', () => {
     expect(decode(content.replace(/\r\n/g, ''))).toBe(body);
   });
 
+  it('splits a long subject into encoded-words of at most 75 characters', () => {
+    const subject = `[Sheet Ghost 許願] ${'希望可以加入更多的佈景主題'.repeat(5)}`;
+    const raw = rawEmail({ from: 'f@x.y', to: 't@x.y', subject, body: 'b' });
+    const head = raw.split('\r\n\r\n')[0];
+    const lines = head.slice(head.indexOf('Subject:')).split('\r\n');
+    const folded = [lines[0], ...lines.slice(1).filter((l) => l.startsWith(' '))];
+    const words = folded.map((l) => l.replace(/^(Subject:)? /, ''));
+    expect(words.length).toBeGreaterThan(1);
+    expect(words.every((w) => /^=\?UTF-8\?B\?[A-Za-z0-9+/=]+\?=$/.test(w) && w.length <= 75)).toBe(true);
+    const decode = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)));
+    expect(words.map((w) => decode(w.slice(10, -2))).join('')).toBe(subject);
+  });
+
   it('adds Reply-To only for an email address', () => {
     const raw = rawEmail({ from: 'f@x.y', to: 't@x.y', subject: 's', body: 'b', replyTo: '@me@mastodon.social' });
     expect(raw).not.toContain('Reply-To');

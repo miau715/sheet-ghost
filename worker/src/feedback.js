@@ -36,7 +36,22 @@ function base64(text) {
   return btoa(bin);
 }
 const wrap = (s) => s.match(/.{1,76}/g)?.join('\r\n') ?? '';
-const encodeHeader = (text) => `=?UTF-8?B?${base64(text)}?=`;
+/**
+ * A header value as RFC 2047 encoded-words. Each word stays within the 75 characters the
+ * standard allows (45 bytes of UTF-8 per word, never splitting a character), and the words
+ * go on folded lines.
+ */
+function encodeHeader(text) {
+  const enc = new TextEncoder();
+  const words = [];
+  let cur = '';
+  for (const ch of text) {
+    if (cur && enc.encode(cur + ch).length > 45) { words.push(cur); cur = ''; }
+    cur += ch;
+  }
+  if (cur || !words.length) words.push(cur);
+  return words.map((w) => `=?UTF-8?B?${base64(w)}?=`).join('\r\n ');
+}
 
 /** Subject and body of the email. */
 export function reportText({ type, message, contact, debugText }) {
