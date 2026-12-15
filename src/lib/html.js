@@ -1,9 +1,19 @@
 // Turning server-provided HTML and text into safe markup.
 import DOMPurify from 'dompurify';
 
+// What Mastodon puts in post and bio HTML. No <img>: posts never contain one, and from a
+// non-standard server it could only be a tracking image. Custom emoji are added afterwards.
 const ALLOWED_TAGS = ['p', 'br', 'span', 'a', 'del', 'pre', 'code', 'em', 'strong', 'b', 'i', 'u', 's',
-  'ul', 'ol', 'li', 'blockquote', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'sub', 'sup', 'img'];
-const ALLOWED_ATTR = ['href', 'rel', 'class', 'title', 'alt', 'src', 'start', 'reversed', 'value', 'lang', 'translate', 'data-internal'];
+  'ul', 'ol', 'li', 'blockquote', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'sub', 'sup'];
+const ALLOWED_ATTR = ['href', 'rel', 'class', 'title', 'alt', 'start', 'reversed', 'value', 'lang', 'translate', 'data-internal'];
+
+/** A URL from the server, if it is an http(s) one; undefined otherwise (javascript:, data: ...). */
+export function httpUrl(url) {
+  return typeof url === 'string' && /^https?:\/\//i.test(url) ? url : undefined;
+}
+
+const SHORTCODE = /:([a-zA-Z0-9_]{2,}):/g;
+const emojiMap = (emojis) => new Map((emojis || []).filter((e) => httpUrl(e.url)).map((e) => [e.shortcode, e]));
 
 export function escapeHtml(str) {
   return String(str ?? '')
@@ -20,20 +30,53 @@ function emojiImg(e) {
   return `<img class="custom-emoji" src="${src}" alt="${code}" title="${code}" draggable="false">`;
 }
 
-/** Replace :shortcode: in an HTML string (outside tags) with custom emoji images. */
-export function emojifyHtml(html, emojis) {
-  if (!emojis || emojis.length === 0) return html;
-  const map = new Map(emojis.map((e) => [e.shortcode, e]));
-  return html.replace(/(<[^>]*>)|:([a-zA-Z0-9_]{2,}):/g, (m, tag, code) => {
-    if (tag) return tag;
-    const e = map.get(code);
-    return e ? emojiImg(e) : m;
-  });
-}
-
 /** Plain text (display names, field names) -> escaped HTML with custom emojis. */
 export function emojifyText(text, emojis) {
-  return emojifyHtml(escapeHtml(text), emojis);
+  const map = emojiMap(emojis);
+  const str = String(text ?? '');
+  if (map.size === 0) return escapeHtml(str);
+  let out = '';
+  let last = 0;
+  for (const m of str.matchAll(SHORTCODE)) {
+    const e = map.get(m[1]);
+    if (!e) continue;
+    out += escapeHtml(str.slice(last, m.index)) + emojiImg(e);
+    last = m.index + m[0].length;
+  }
+  return out + escapeHtml(str.slice(last));
+}
+
+/**
+ * Replace :shortcode: in the text nodes under root with custom emoji images. Working on the
+ * nodes, not on serialised HTML, keeps attribute values (a link to ">:x:") out of reach.
+ */
+function emojifyNodes(root, emojis) {
+  const map = emojiMap(emojis);
+  if (map.size === 0) return;
+  const doc = root.ownerDocument;
+  const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const node of nodes) {
+    const text = node.data;
+    const parts = [];
+    let last = 0;
+    for (const m of text.matchAll(SHORTCODE)) {
+      const e = map.get(m[1]);
+      if (!e) continue;
+      parts.push(text.slice(last, m.index));
+      const img = doc.createElement('img');
+      img.className = 'custom-emoji';
+      img.src = e.url;
+      img.alt = img.title = `:${e.shortcode}:`;
+      img.draggable = false;
+      parts.push(img);
+      last = m.index + m[0].length;
+    }
+    if (!parts.length) continue;
+    parts.push(text.slice(last));
+    node.replaceWith(...parts.filter((x) => x !== ''));
+  }
 }
 
 /**
@@ -71,7 +114,8 @@ export function renderContent(html, { emojis = [], mentions = [], tags = [] } = 
     a.setAttribute('rel', 'nofollow noopener noreferrer');
     a.setAttribute('title', href);
   });
-  return emojifyHtml(root.innerHTML, emojis);
+  emojifyNodes(root, emojis);
+  return root.innerHTML;
 }
 
 /** Strip HTML to plain text (used for character counting of redrafts, titles). */

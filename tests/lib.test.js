@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseLinkHeader, buildQuery } from '../src/api/client.js';
+import { parseLinkHeader, buildQuery, createClient } from '../src/api/client.js';
 import { normalizeServer, pkceChallenge } from '../src/api/auth.js';
 import { streamKey } from '../src/api/streaming.js';
 import { countChars, tokenAtCaret, insertSuggestion } from '../src/lib/compose-utils.js';
-import { renderContent, emojifyText, htmlToText } from '../src/lib/html.js';
+import { renderContent, emojifyText, htmlToText, httpUrl } from '../src/lib/html.js';
 import { matchRoute } from '../src/lib/router.js';
 import { sanitizeLayout, sameColumn, DEFAULT_LAYOUT } from '../src/store/layout.js';
 import { hasMessage } from '../src/lib/i18n.js';
@@ -34,6 +34,9 @@ describe('auth helpers', () => {
     expect(normalizeServer(' https://example.com/about ')).toBe('https://example.com');
     expect(normalizeServer('@me@example.org')).toBe('https://example.org');
     expect(normalizeServer('')).toBe(null);
+    // Only https, except for this computer.
+    expect(normalizeServer('http://example.com')).toBe(null);
+    expect(normalizeServer('http://localhost:4000')).toBe('http://localhost:4000');
   });
   it('computes the RFC 7636 S256 challenge', async () => {
     // Test vector from RFC 7636 appendix B.
@@ -82,6 +85,27 @@ describe('html', () => {
     const emojis = [{ shortcode: 'blob', url: 'https://x.y/blob.png' }];
     expect(emojifyText('hi :blob: <b>', emojis)).toBe('hi <img class="custom-emoji" src="https://x.y/blob.png" alt=":blob:" title=":blob:" draggable="false"> &lt;b&gt;');
     expect(renderContent('<a href="https://e.com/:blob:">:blob:</a>', { emojis })).toContain('href="https://e.com/:blob:"');
+  });
+  it('emojifies text nodes only, never attribute values', () => {
+    const emojis = [{ shortcode: 'xx', url: 'https://x.y/x.png' }];
+    const html = renderContent('<p><a href="https://e.com/a&gt;:xx:">a&gt;:xx:</a> :xx:</p>', { emojis });
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    expect(doc.querySelector('a').getAttribute('href')).toBe('https://e.com/a>:xx:');
+    expect(doc.querySelectorAll('img.custom-emoji')).toHaveLength(2);
+    expect(doc.querySelector('a img')).not.toBe(null);
+  });
+  it('ignores custom emoji without an http(s) image', () => {
+    expect(emojifyText(':xx:', [{ shortcode: 'xx', url: 'javascript:1' }])).toBe(':xx:');
+  });
+  it('keeps no images from the server HTML', () => {
+    expect(renderContent('<p><img src="https://track.example/p.gif">hi</p>')).toBe('<p>hi</p>');
+  });
+  it('accepts only http(s) URLs as links', () => {
+    expect(httpUrl('https://a.b/c')).toBe('https://a.b/c');
+    expect(httpUrl('HTTP://a.b')).toBe('HTTP://a.b');
+    expect(httpUrl('javascript:alert(1)')).toBe(undefined);
+    expect(httpUrl('data:text/html,x')).toBe(undefined);
+    expect(httpUrl(null)).toBe(undefined);
   });
   it('converts html to text', () => {
     expect(htmlToText('<p>a<br>b</p><p>c</p>')).toBe('a\nb\n\nc');
@@ -168,5 +192,16 @@ describe('i18n', () => {
       ...['layout', 'appearance', 'backup', 'languages'].map((f) => `login.feature.${f}`),
     ];
     expect(dynamic.filter((k) => !hasMessage(k))).toEqual([]);
+  });
+});
+
+describe('api client', () => {
+  it('sends the token only to its own server', async () => {
+    const calls = [];
+    globalThis.fetch = async (url, opts) => { calls.push([url, opts.headers.Authorization]); return new Response('[]'); };
+    const c = createClient({ origin: 'https://a.example', token: 'secret' });
+    await c.page('https://a.example/api/v1/timelines/home?max_id=1');
+    await expect(c.page('https://evil.example/collect')).rejects.toThrow();
+    expect(calls).toEqual([['https://a.example/api/v1/timelines/home?max_id=1', 'Bearer secret']]);
   });
 });
