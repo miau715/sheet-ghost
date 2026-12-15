@@ -34,7 +34,7 @@
   font-weight: var(--font-weight-medium);
 }
 
-.account-header__note { color: var(--color-text); font-size: var(--font-size-md); }
+.account-header__note { color: var(--color-text); font-size: var(--font-size-base); }
 
 .account-header__fields { margin: 0; border: 1px solid var(--color-border); border-radius: var(--radius-surface); font-size: var(--font-size-sm); }
 .account-header__field { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--color-border); }
