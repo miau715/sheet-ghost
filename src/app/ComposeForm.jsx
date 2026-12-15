@@ -173,6 +173,24 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
     }
   };
 
+  // Files dragged onto the box are attached the same way. dragenter / dragleave also fire for
+  // the elements inside, hence the counter.
+  const dragDepth = useRef(0);
+  const [dropping, setDropping] = useState(false);
+  const canDrop = (e) => e.dataTransfer?.types?.includes('Files') && !s.poll && s.media.length < limits.maxMedia;
+  const dropHandlers = {
+    onDragEnter: (e) => { if (canDrop(e)) { dragDepth.current++; setDropping(true); } },
+    onDragOver: (e) => { if (canDrop(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } },
+    onDragLeave: (e) => { if (canDrop(e) && --dragDepth.current <= 0) { dragDepth.current = 0; setDropping(false); } },
+    onDrop: (e) => {
+      dragDepth.current = 0;
+      setDropping(false);
+      if (!canDrop(e)) return;
+      e.preventDefault();
+      addFiles([...e.dataTransfer.files].filter((f) => /^(image|video|audio)\//.test(f.type)));
+    },
+  };
+
   // Pasting copied images (a screenshot, "Copy image" in a browser) attaches them like the
   // media button does; pasted text is left to the browser. Not while a poll is set, which
   // cannot go with media.
@@ -268,7 +286,7 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
         </div>
       )}
 
-      <div class="compose-form__box">
+      <div class={`compose-form__box${dropping ? ' is-drop-target' : ''}`} {...dropHandlers}>
         {s.spoilerOn && (
           <div class="compose-form__spoiler">
             <TextInput variant="bare" value={s.spoiler} onInput={(v) => update({ spoiler: v })} placeholder={t('compose.spoilerPlaceholder')} aria-label={t('compose.spoilerPlaceholder')} />

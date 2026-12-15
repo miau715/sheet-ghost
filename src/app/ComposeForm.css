@@ -22,6 +22,8 @@
   color: var(--color-text);
 }
 .compose-form__box:focus-within { border-color: var(--color-border-focus); }
+/* Files are being dragged over the box: dropping them attaches them. */
+.compose-form__box.is-drop-target { border-color: var(--color-border-focus); background: var(--color-accent-soft); }
 .compose-form__spoiler { padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--color-border); }
 .compose-form__text { position: relative; padding: var(--space-5); }
 

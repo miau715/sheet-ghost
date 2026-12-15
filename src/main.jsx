@@ -14,4 +14,15 @@ import { startAppearance } from './store/appearance.js';
 
 startAppearance();
 
+// Files dropped outside a drop target (the compose form) would make the browser open them in
+// place of the app, losing what was being written. Drop targets handle their drops first.
+const hasFiles = (e) => e.dataTransfer?.types?.includes('Files');
+for (const type of ['dragover', 'drop']) {
+  window.addEventListener(type, (e) => {
+    if (!hasFiles(e) || e.defaultPrevented) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'none';
+  });
+}
+
 render(<App />, document.getElementById('app'));
