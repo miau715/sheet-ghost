@@ -30,6 +30,8 @@ export const messages = {
   'lists.noMembers': '這個自訂時間軸還沒有成員。',
   'lists.mustFollow': '只能把你跟隨的人加入自訂時間軸。',
   'notifications.filter.favourite': '喜歡',
+  'status.showMore': '顯示嘟文', // content warning toggle
+  'status.showLess': '隱藏嘟文',
   'status.favourite': '喜歡',
   'status.unfavourite': '取消喜歡',
   'status.bookmark': '儲存嘟文',

@@ -28,6 +28,8 @@ export const messages = {
   'notification.favourite': '{name} liked your post',
   'notification.favouriteGroup': '{name} and {count} others liked your post',
   'notification.favouriteGroup.one': '{name} and 1 other liked your post',
+  'status.showMore': 'Show post', // content warning toggle
+  'status.showLess': 'Hide post',
   'status.favourite': 'Like',
   'status.unfavourite': 'Unlike',
   'status.bookmark': 'Save post',

@@ -114,7 +114,8 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
     // if a button handler re-rendered its icon before the event bubbled here.
     const path = e.composedPath();
     const inside = path.slice(0, path.indexOf(e.currentTarget));
-    const interactive = inside.some((el) => el.matches?.('a, button, video, audio, input, label, .poll'));
+    // The content warning's bar does nothing either, as in Mastodon: only its button opens it.
+    const interactive = inside.some((el) => el.matches?.('a, button, video, audio, input, label, .poll, .content-warning__bar'));
     if (interactive) return;
     if (window.getSelection()?.toString()) return;
     navigate(statusPath(status));
@@ -243,7 +244,7 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
       )}
 
       {status.spoiler_text ? (
-        <ContentWarning spoilerHtml={spoilerHtml} expanded={expanded} onToggle={() => setExpanded((v) => !v)}>
+        <ContentWarning spoilerHtml={spoilerHtml} expanded={expanded} onToggle={() => setExpanded((v) => !v)} variant={indented ? 'prominent' : 'classic'}>
           {body}
         </ContentWarning>
       ) : body}

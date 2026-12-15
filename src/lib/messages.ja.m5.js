@@ -26,6 +26,8 @@ export const messages = {
   'notifications.filter.favourite': 'いいね',
   'notification.favourite': '{name}さんがあなたの投稿にいいねしました',
   'notification.favouriteGroup': '{name}さんとほか {count} 人があなたの投稿にいいねしました',
+  'status.showMore': '投稿を表示', // content warning toggle
+  'status.showLess': '投稿を隠す',
   'status.favourite': 'いいね',
   'status.unfavourite': 'いいねを取り消す',
   'status.bookmark': '投稿を保存',

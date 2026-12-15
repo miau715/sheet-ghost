@@ -32,6 +32,10 @@
   --color-bg-bar-fill-muted: #60606e;
   --color-bg-unread: rgba(154, 161, 248, 0.06);
   --color-bg-cw: #1e1e27;
+  /* The larger content-warning toggle (Mastodon 5) sits on the warning's own background:
+     a step towards the text colour, in every palette. */
+  --color-bg-cw-button: color-mix(in srgb, var(--color-text) 8%, var(--color-bg-cw));
+  --color-bg-cw-button-hover: color-mix(in srgb, var(--color-text) 14%, var(--color-bg-cw));
   --color-bg-nav-active: transparent; /* behind the current page's link in the navigation */
 
   /* ---- Colours: lines ---- */
