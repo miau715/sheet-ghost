@@ -54,7 +54,9 @@ export default {
     const raw = rawEmail({ from: env.MAIL_FROM, to: env.MAIL_TO, subject, body, replyTo: report.contact });
     try {
       await env.MAIL.send(new EmailMessage(env.MAIL_FROM, env.MAIL_TO, raw));
-    } catch {
+    } catch (e) {
+      // Only the reason, never the report itself (wrangler tail / Workers logs).
+      console.error('mail failed:', e?.message);
       return respond(502, allowed, { error: 'mail' });
     }
     return respond(200, allowed, { ok: true });
