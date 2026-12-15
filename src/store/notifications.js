@@ -3,6 +3,7 @@
 // on screen. New notifications also pop up as desktop notifications when those are on.
 import { createStore } from '../lib/store.js';
 import { api, streaming } from './session.js';
+import { RECONNECTED } from '../api/streaming.js';
 import { showDesktopNotification } from './desktopNotifications.js';
 import { hiddenTypes, showsInColumn, playsSound } from './notificationSettings.js';
 import { playChime } from '../lib/sound.js';
@@ -46,6 +47,8 @@ export function watchNotifications() {
   const onVisible = () => { if (document.visibilityState === 'visible') loadUnreadCount(); };
   document.addEventListener('visibilitychange', onVisible);
   const unsubscribe = streaming().subscribe('user', {}, (event, payload) => {
+    // Notifications that came while the connection was down: count again.
+    if (event === RECONNECTED) { loadUnreadCount(); return; }
     if (event !== 'notification') return;
     // Kinds kept out of the column are not counted and make no sound; desktop pop-ups have
     // their own per-kind switches.

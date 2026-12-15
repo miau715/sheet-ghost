@@ -1,6 +1,7 @@
 // Shared data logic for every list column: first page, "load more", streaming inserts, deletes.
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { api, streaming } from '../store/session.js';
+import { RECONNECTED } from '../api/streaming.js';
 import { statuses, putStatus } from '../store/entities.js';
 import { useColumn } from '../components/Column.jsx';
 
@@ -34,11 +35,16 @@ export function usePagedList({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [loaded, setLoaded] = useState(false);
+  // Set when a catch-up after a lost connection could not reach the posts already shown:
+  // showing the pending items then reloads the whole list instead of leaving a hole.
+  const [stale, setStale] = useState(false);
   const { scrollRef } = useColumn();
   const generation = useRef(0);
   // Keep the latest callbacks without re-running effects.
   const fns = useRef({});
   fns.current = { normalize, normalizeLive: normalizeLive || normalize, extract, mergePage, mergeLive };
+  const latest = useRef({});
+  latest.current = { path, params, items };
 
   const load = useCallback(async (url) => {
     const gen = generation.current;
@@ -65,6 +71,7 @@ export function usePagedList({
     generation.current++;
     setItems([]);
     setPending([]);
+    setStale(false);
     setNext(null);
     setLoaded(false);
     load(null);
@@ -73,7 +80,31 @@ export function usePagedList({
   // Streaming.
   useEffect(() => {
     if (!enabled || !stream || !streaming()) return undefined;
+    const gen = generation.current;
+    // The connection came back: fetch the newest page and add what is not shown yet.
+    const catchUp = async () => {
+      if (!latest.current.items.length) return;
+      try {
+        const res = await api().page(latest.current.path, latest.current.params);
+        if (gen !== generation.current) return;
+        const fresh = fns.current.extract(res.data).map((r) => fns.current.normalize(r)).filter(Boolean);
+        const shown = new Set(latest.current.items.map(itemKey));
+        const reached = fresh.some((i) => shown.has(itemKey(i)));
+        const added = fresh.filter((i) => !shown.has(itemKey(i)));
+        if (!added.length) return;
+        const atTop = !scrollRef.current || scrollRef.current.scrollTop < 5;
+        if (!reached && atTop) { reload(); return; }
+        // Oldest first, so the newest ends up on top.
+        const add = (list) => [...added].reverse().reduce((acc, i) => fns.current.mergeLive(acc, i), list);
+        if (atTop) setItems(add);
+        else {
+          setPending(add);
+          if (!reached) setStale(true);
+        }
+      } catch { /* the next reconnection or a reload will try again */ }
+    };
     return streaming().subscribe(stream.name, stream.params, (event, payload) => {
+      if (event === RECONNECTED) { catchUp(); return; }
       if (event === 'delete') {
         const id = String(payload);
         const drop = (list) => list.filter((i) => {
@@ -102,6 +133,7 @@ export function usePagedList({
   }, [enabled, stream?.name, JSON.stringify(stream?.params)]);
 
   const flushPending = () => {
+    if (stale) { reload(); scrollRef.current?.scrollTo({ top: 0 }); return; }
     // Oldest pending first, so the newest ends up on top.
     setItems((cur) => [...pending].reverse().reduce((acc, i) => fns.current.mergeLive(acc, i), cur));
     setPending([]);
@@ -109,7 +141,7 @@ export function usePagedList({
   };
 
   const loadMore = useCallback(() => { if (next && !loading) load(next); }, [next, loading, load]);
-  const reload = () => { generation.current++; setPending([]); load(null); };
+  function reload() { generation.current++; setPending([]); setStale(false); load(null); }
 
   return { items, setItems, pending, flushPending, loadMore, hasMore: !!next, loading, error, loaded, reload };
 }

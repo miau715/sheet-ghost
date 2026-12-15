@@ -1,5 +1,9 @@
 // One multiplexed WebSocket to the server's streaming API.
 // Columns call subscribe(stream, params, handler); identical subscriptions share one server-side stream.
+// After the connection drops and comes back, every handler gets the event RECONNECTED: what
+// arrived meanwhile was never streamed, so lists fetch it themselves.
+
+export const RECONNECTED = 'sg.reconnected';
 
 export function streamKey(stream, params = {}) {
   const extra = Object.keys(params).sort().map((k) => `${k}=${params[k]}`).join('&');
@@ -12,6 +16,7 @@ export function createStreaming({ baseUrl, token }) {
   let retry = 0;
   let closed = false;
   let timer = null;
+  let opened = false; // connected at least once: the next open is a reconnection
 
   function send(type, sub) {
     if (ws && ws.readyState === WebSocket.OPEN) {
@@ -26,6 +31,8 @@ export function createStreaming({ baseUrl, token }) {
     ws.onopen = () => {
       retry = 0;
       subs.forEach((sub) => send('subscribe', sub));
+      if (opened) subs.forEach((sub) => sub.handlers.forEach((h) => h(RECONNECTED, null)));
+      opened = true;
     };
     ws.onmessage = (e) => {
       let msg;

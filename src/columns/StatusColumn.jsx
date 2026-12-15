@@ -4,6 +4,7 @@ import { Column, ColumnEmpty } from '../components/Column.jsx';
 import { Loading } from '../components/LoadMore.jsx';
 import { StatusCard } from '../components/StatusCard.jsx';
 import { api, streaming } from '../store/session.js';
+import { RECONNECTED } from '../api/streaming.js';
 import { putStatus, statuses, useStatus } from '../store/entities.js';
 import { BookmarkButton, StatusMenu } from '../components/ActionBar.jsx';
 import { useStore } from '../lib/store.js';
@@ -81,6 +82,7 @@ export function StatusColumn({ column, frame }) {
 
   // Refresh replies when someone replies in this thread (arrives through the home stream).
   useEffect(() => streaming()?.subscribe('user', {}, (event, payload) => {
+    if (event === RECONNECTED) { load(); return; }
     if (event === 'update' && payload?.in_reply_to_id && (payload.in_reply_to_id === statusId || state.descendants.includes(payload.in_reply_to_id))) load();
   }), [statusId, state.descendants.join(',')]);
 
