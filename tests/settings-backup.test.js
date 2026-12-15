@@ -55,7 +55,7 @@ describe('settings backup', () => {
     }));
     applySettings(parts);
     expect(appearanceStore.get().shape).toBe('none');
-    expect(appearanceStore.get().accent).toBe('mastodon');
+    expect(appearanceStore.get().accent).toBe('indigo'); // unknown value: the default
     expect(layoutStore.get().mode).toBe('advanced');
     expect(loadUsage()).toEqual({ ok: { count: 2, last: 1 } });
     expect(loadTone()).toBe(0);

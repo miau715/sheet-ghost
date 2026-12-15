@@ -9,9 +9,10 @@ import { ReorderableList } from '../components/ReorderableList.jsx';
 import { useStore } from '../lib/store.js';
 import { t } from '../lib/i18n.js';
 import {
-  layoutStore, setMode, setComposeMode, addColumn, removeColumn, moveColumnTo, sameColumn, DEFAULT_LAYOUT,
+  layoutStore, setMode, setComposeMode, addColumn, removeColumn, moveColumnTo, sameColumn, resetLayout,
   PANEL_BLOCK_TYPES, BOTTOM_AREA, SINGLE_WIDTH_MIN, SINGLE_WIDTH_MAX, setSingleWidth, addPanelBlock, removePanelBlock, movePanelBlockTo, setPanelBottom,
 } from '../store/layout.js';
+import { appearanceStore, basePreset } from '../store/appearance.js';
 import { COLUMN_TYPES } from './columns.js';
 import { AppearanceSettings, AppearanceSelect } from './AppearanceSettings.jsx';
 import { SettingsBackup } from './SettingsBackup.jsx';
@@ -169,7 +170,7 @@ export function LayoutDialog({ onClose }) {
         <SettingsBackup />
 
         <div>
-          <Button variant="link" size="sm" onClick={() => layoutStore.set(structuredClone(DEFAULT_LAYOUT))}>{t('layout.reset')}</Button>
+          <Button variant="link" size="sm" onClick={() => resetLayout(basePreset(appearanceStore.get()))}>{t('layout.reset')}</Button>
         </div>
       </div>
     </Dialog>

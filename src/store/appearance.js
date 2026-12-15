@@ -47,9 +47,6 @@ export const PRESETS = {
 
 /** First use: the Mastodon 5 look. */
 export const DEFAULT_APPEARANCE = { ...PRESETS.m5, emojiSize: 'small', language: 'auto' };
-// Saved settings were made when the default was Mastodon 4: an option they lack (added
-// later) or hold an unknown value for gets the Mastodon 4 value, so their look stays.
-const SAVED_FALLBACK = { ...PRESETS.m4, emojiSize: 'small', language: 'auto' };
 
 const VERSION = 6;
 function upgrade(raw) {
@@ -76,15 +73,19 @@ function upgrade(raw) {
 
 export function sanitizeAppearance(input) {
   const raw = upgrade(input);
-  const saved = raw && typeof raw === 'object';
-  const fallback = saved ? SAVED_FALLBACK : DEFAULT_APPEARANCE;
   const out = { v: VERSION };
   for (const [key, values] of Object.entries(APPEARANCE_OPTIONS)) {
-    const v = saved ? raw[key] : undefined;
-    out[key] = values.includes(v) ? v : fallback[key];
+    const v = raw && typeof raw === 'object' ? raw[key] : undefined;
+    out[key] = values.includes(v) ? v : DEFAULT_APPEARANCE[key];
   }
   return out;
 }
+
+/**
+ * The preset the options are based on: the one they match exactly, or else the one whose
+ * navigation link style they use (each preset's side panels are made for its link style).
+ */
+export const basePreset = (a) => matchingPreset(a) || (a.navStyle === 'large' ? 'm4' : 'm5');
 
 /** Name of the preset the options match exactly, or null when they have been changed. */
 export function matchingPreset(a) {

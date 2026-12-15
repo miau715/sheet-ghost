@@ -275,6 +275,11 @@ export function applyPanelPreset(name) {
   layoutStore.set((s) => ({ ...s, panels: panelPreset(name) }));
 }
 
+/** Back to the default layout, with the side panels of a preset (m4 | m5). */
+export function resetLayout(presetName) {
+  layoutStore.set({ ...structuredClone(DEFAULT_LAYOUT), panels: panelPreset(presetName) });
+}
+
 /** Insert into the upper part of a panel (before its bottom area, if any). */
 function insertTop(list, block) {
   const i = list.findIndex((b) => b.type === BOTTOM_AREA);

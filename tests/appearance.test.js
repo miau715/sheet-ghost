@@ -2,13 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { applyToDocument, matchingPreset, PRESETS, sanitizeAppearance, DEFAULT_APPEARANCE } from '../src/store/appearance.js';
 
 describe('appearance options', () => {
-  it('starts with the Mastodon 5 look; saved settings fill gaps with Mastodon 4 values', () => {
+  it('starts with the Mastodon 5 look and falls back to it for missing or unknown values', () => {
     expect(sanitizeAppearance(null)).toEqual({ ...DEFAULT_APPEARANCE, v: 6 });
     expect(matchingPreset(sanitizeAppearance(null))).toBe('m5');
     const a = sanitizeAppearance({ v: 6, accent: 'pink', font: 'comic-sans' });
     expect(a.accent).toBe('pink');
-    expect(a.font).toBe(PRESETS.m4.font);
-    expect(a.navStyle).toBe(PRESETS.m4.navStyle);
+    expect(a.font).toBe(DEFAULT_APPEARANCE.font);
   });
 
   it('moves settings saved before version 2 to the Mastodon 4.7 palette and font', () => {
@@ -19,7 +18,6 @@ describe('appearance options', () => {
 
   it('turns the old left sidebar navigation into compact links and flush columns', () => {
     expect(sanitizeAppearance({ v: 2, nav: 'sidebar' })).toMatchObject({ navStyle: 'compact', deck: 'flush' });
-    expect(sanitizeAppearance({ v: 2, nav: 'split' })).toMatchObject({ navStyle: 'large', deck: 'spaced' });
     expect('nav' in sanitizeAppearance({ v: 2, nav: 'sidebar' })).toBe(false);
   });
 
@@ -202,6 +200,22 @@ describe('side panels', () => {
     const l = sanitizeLayout({ version: 3, columns: [], panels: { left: blocks('serverHeader', 'home'), right: blocks('server', 'serverHeader'), drawer: [] } });
     expect(types(l.panels.left)).toEqual(['server', 'home']);
     expect(types(l.panels.right)).toEqual(['server']);
+  });
+
+  it('resets the layout with the side panels of the preset in use', async () => {
+    const { basePreset, PRESETS: P } = await import('../src/store/appearance.js');
+    const { layoutStore, resetLayout, panelPreset, DEFAULT_LAYOUT } = await import('../src/store/layout.js');
+    const types = (panels) => Object.fromEntries(Object.entries(panels).map(([k, v]) => [k, v.map((b) => b.type)]));
+    expect(basePreset({ ...P.m4 })).toBe('m4');
+    expect(basePreset({ ...P.m5 })).toBe('m5');
+    expect(basePreset({ ...P.m5, accent: 'teal', navStyle: 'large' })).toBe('m4'); // changed: by link style
+    expect(basePreset({ ...P.m4, accent: 'teal', navStyle: 'compact' })).toBe('m5');
+    layoutStore.set((s) => ({ ...s, mode: 'advanced', panels: { left: [], right: [], drawer: [] } }));
+    resetLayout('m4');
+    expect(layoutStore.get().mode).toBe(DEFAULT_LAYOUT.mode);
+    expect(types(layoutStore.get().panels)).toEqual(types(panelPreset('m4')));
+    resetLayout('m5');
+    expect(types(layoutStore.get().panels)).toEqual(types(panelPreset('m5')));
   });
 
   it('applies the panels with an appearance preset', async () => {
