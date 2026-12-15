@@ -12,7 +12,7 @@ export const messages = {
   'dialog.done': '完成',
 
   // login
-  'login.tagline': '一個 Mastodon 網頁用戶端，提供官方網頁版的功能，版面和外觀可以照自己的習慣調整。',
+  'login.tagline': '這只是一個用 Mastodon 公開 API 做成、可以自由調整外觀的介面。我們沒有自己的伺服器，不會收集或保存你的任何資料：你的帳號、嘟文都只在你的瀏覽器和你的 Mastodon 伺服器之間傳送，設定也只存在你自己的瀏覽器裡。',
   'login.feature.layout': '單欄或多欄排版，側欄要放哪些項目、怎麼排列都能自己決定',
   'login.feature.appearance': '主題色、字型、圖示、圓角等外觀選項，也能一次套用 Mastodon 4 或 5 的樣子',
   'login.feature.backup': '設定存在瀏覽器裡，可以匯出成檔案，帶到其他瀏覽器使用',
@@ -25,7 +25,7 @@ export const messages = {
   'login.invalidServer': '伺服器網址看起來不正確。',
   'login.failed': '無法連線到伺服器：{error}',
   'login.expired': '登入已失效，請重新登入。',
-  'login.note': '這個網站不會經過任何中介伺服器，所有資料都直接在你的瀏覽器和你的伺服器之間傳送。',
+  'login.note': '登入是在你自己伺服器的頁面上授權，Sheet Ghost 不會看到你的密碼。登出時會撤銷這次授權。',
 
   // navigation
   'nav.label': '主要導覽',

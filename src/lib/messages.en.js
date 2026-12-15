@@ -13,7 +13,7 @@ export const messages = {
   'dialog.done': 'Done',
 
   // login
-  'login.tagline': 'A Mastodon web client with the features of the official web app, and a layout and look you can make your own.',
+  'login.tagline': 'This is just an interface built on Mastodon’s public API, with a look you can adjust freely. We have no server of our own and collect or keep none of your data: your account and posts travel only between your browser and your Mastodon server, and your settings stay in your own browser.',
   'login.feature.layout': 'Single or multi-column layout; choose what the side panels hold and in what order',
   'login.feature.appearance': 'Theme colour, font, icons, corners and more, or the look of Mastodon 4 or 5 in one click',
   'login.feature.backup': 'Settings are kept in your browser and can be exported to use in another browser',
@@ -26,7 +26,7 @@ export const messages = {
   'login.invalidServer': 'That server address does not look right.',
   'login.failed': 'Could not connect to the server: {error}',
   'login.expired': 'Your sign-in has expired. Please sign in again.',
-  'login.note': 'There is no server in between: everything goes directly between your browser and your Mastodon server.',
+  'login.note': 'You sign in on your own server’s page, so Sheet Ghost never sees your password. Signing out revokes this authorization.',
 
   // navigation
   'nav.label': 'Main navigation',
