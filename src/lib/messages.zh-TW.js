@@ -12,7 +12,7 @@ export const messages = {
   'dialog.done': '完成',
 
   // login
-  'login.tagline': '這只是一個用 Mastodon 公開 API 做成、可以自由調整外觀的介面。我們沒有自己的伺服器，不會收集或保存你的任何資料：你的帳號、嘟文都只在你的瀏覽器和你的 Mastodon 伺服器之間傳送，設定也只存在你自己的瀏覽器裡。只有你主動送出意見回饋時，那份內容才會寄給我們。',
+  'login.tagline': '這是一個用 Mastodon 公開 API 做成、可以自由調整外觀的介面。我們沒有自己的伺服器，不會收集或保存你的任何資料：你的帳號、嘟文都只在你的瀏覽器和你的 Mastodon 伺服器之間傳送，設定也只存在你自己的瀏覽器裡。只有你主動送出意見回饋時才會將填寫的內容寄給我們。',
   'login.feature.layout': '單欄或多欄排版，側欄要放哪些項目、怎麼排列都能自己決定',
   'login.feature.appearance': '主題色、字型、圖示、圓角等外觀選項，也能一次套用 Mastodon 4 或 5 的樣子',
   'login.feature.backup': '設定存在瀏覽器裡，可以匯出成檔案，帶到其他瀏覽器使用',

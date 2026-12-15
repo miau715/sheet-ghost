@@ -13,7 +13,7 @@ export const messages = {
   'dialog.done': 'Done',
 
   // login
-  'login.tagline': 'This is just an interface built on Mastodon’s public API, with a look you can adjust freely. We have no server of our own and collect or keep none of your data: your account and posts travel only between your browser and your Mastodon server, and your settings stay in your own browser. Only feedback you choose to send reaches us.',
+  'login.tagline': 'This is an interface built on Mastodon’s public API, with a look you can adjust freely. We have no server of our own and collect or keep none of your data: your account and posts travel only between your browser and your Mastodon server, and your settings stay in your own browser. What you fill in is emailed to us only when you choose to send feedback.',
   'login.feature.layout': 'Single or multi-column layout; choose what the side panels hold and in what order',
   'login.feature.appearance': 'Theme colour, font, icons, corners and more, or the look of Mastodon 4 or 5 in one click',
   'login.feature.backup': 'Settings are kept in your browser and can be exported to use in another browser',
