@@ -4,14 +4,11 @@ import { useEffect, useState } from 'preact/hooks';
 import { Column, ColumnEmpty } from '../components/Column.jsx';
 import { Loading } from '../components/LoadMore.jsx';
 import { Button } from '../components/Button.jsx';
-import { api } from '../store/session.js';
+import { api, isGuest } from '../store/session.js';
 import { createClient } from '../api/client.js';
 import { putStatus, putAccount } from '../store/entities.js';
-import { navigate, statusPath, accountPath, pathServerHost } from '../lib/router.js';
+import { navigate, statusPath, accountPath, pathServerHost, serverOrigin } from '../lib/router.js';
 import { t } from '../lib/i18n.js';
-
-/** The web origin of a server named in a path; this computer's test servers speak plain http. */
-export const serverOrigin = (host) => `${/^localhost(:|$)/.test(host) ? 'http' : 'https'}://${host}`;
 
 /**
  * Where a server-prefixed path leads on the signed-in server, when that needs no request:
@@ -39,8 +36,27 @@ async function searchOwnServer(q) {
   return null;
 }
 
+/**
+ * Path of a Mastodon web address ("https://x.y/@bob/123", "https://x.y/users/bob/statuses/123",
+ * "https://x.y/@bob") with its server in front, or null for other addresses. Lets a guest, who
+ * cannot search, open links to Mastodon servers.
+ */
+export function pathOfMastodonUrl(url) {
+  let u;
+  try { u = new URL(url); } catch { return null; }
+  if (!/^https?:$/.test(u.protocol)) return null;
+  const host = u.host.toLowerCase();
+  const m = /^\/@([^/]+)(?:\/(\d+))?\/?$/.exec(u.pathname) || /^\/users\/([^/]+)(?:\/statuses\/(\d+))?\/?$/.exec(u.pathname);
+  if (!m) return null;
+  let acct;
+  try { acct = decodeURIComponent(m[1]); } catch { return null; }
+  if (!/^[\w.-]+(@[\w.-]+(:\d+)?)?$/.test(acct)) return null;
+  return `/${host}/@${acct}${m[2] ? `/${m[2]}` : ''}`;
+}
+
 /** Path on the signed-in server for the target, or null when it cannot be found. */
 async function resolve(target) {
+  if (isGuest()) return target.url ? pathOfMastodonUrl(target.url) : null;
   if (target.url) return searchOwnServer(target.url);
   if (!target.statusId) return localAccountPath(target, pathServerHost());
   // The post's own address (its ActivityPub id) finds it most reliably; reading it needs the

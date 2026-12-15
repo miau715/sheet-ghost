@@ -1,6 +1,6 @@
 import { Fragment } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { ModalHost } from '../components/Dialog.jsx';
+import { ModalHost, confirmDialog } from '../components/Dialog.jsx';
 import { ToastHost } from '../components/Toast.jsx';
 import { HoverCardHost } from '../components/HoverCard.jsx';
 import { CountBadge } from '../components/CountBadge.jsx';
@@ -8,10 +8,10 @@ import { installHotkeys } from './hotkeys.jsx';
 import { Icon, loadIconSet, iconSetReady } from '../components/Icon.jsx';
 import { Loading } from '../components/LoadMore.jsx';
 import { useStore } from '../lib/store.js';
-import { useRoute, matchRoute, navigate, pathServerHost } from '../lib/router.js';
+import { useRoute, matchRoute, navigate, pathServerHost, currentPath } from '../lib/router.js';
 import { viewportKind } from '../lib/viewport.js';
 import { t, setWording, setLanguage } from '../lib/i18n.js';
-import { sessionStore, startSession } from '../store/session.js';
+import { sessionStore, startSession, startGuest, setSignInPrompt, showSignIn } from '../store/session.js';
 import { appearanceStore } from '../store/appearance.js';
 import { layoutStore, addColumn, removeColumn, moveColumn, sameColumn, setColumnWidth, COLUMN_WIDTH_MIN, COLUMN_WIDTH_MAX, chooseSinglePanel, mergePanels, panelHasCompose, panelIsEmpty } from '../store/layout.js';
 import { ColumnResizeHandle } from '../components/ColumnResizeHandle.jsx';
@@ -23,6 +23,7 @@ import { SidePanel, opensLayoutDialog } from './SidePanel.jsx';
 import { openComposeDialog } from './ComposeDialog.jsx';
 import { setComposeDialogOpener, openComposer } from '../store/compose.js';
 import { Login } from './Login.jsx';
+import { GuestLayout } from './GuestLayout.jsx';
 import './App.css';
 
 function useViewport() {
@@ -52,6 +53,40 @@ function routeToColumn(path) {
   }
   if (m.route.type === 'search') Object.assign(params, { q: m.query.q || '', type: m.query.type || 'all' });
   return { type: m.route.type, params };
+}
+
+/** Pages a guest can read: profiles and posts with their server in front, and links to look up. */
+const GUEST_TYPES = ['status', 'account', 'followers'];
+function guestServerFor(path) {
+  if (/^\/https?:\/\//i.test(path)) {
+    try { return new URL(path.slice(1)).host.toLowerCase(); } catch { return null; }
+  }
+  const m = matchRoute(ROUTES, path);
+  return m && GUEST_TYPES.includes(m.route.type) ? m.params.server || null : null;
+}
+
+// Something only a signed-in account can do: offer to sign in, once at a time.
+let promptOpen = false;
+setSignInPrompt(async () => {
+  if (promptOpen) return;
+  promptOpen = true;
+  const ok = await confirmDialog({ title: t('guest.promptTitle'), message: t('guest.promptMessage'), confirmLabel: t('guest.signIn'), danger: false });
+  promptOpen = false;
+  if (ok) showSignIn();
+});
+
+function GuestPage({ path, server }) {
+  const routed = routeToColumn(path);
+  const def = COLUMN_TYPES[routed.type];
+  return (
+    <GuestLayout server={server}>
+      <RenderColumn
+        key={`${routed.type}:${JSON.stringify(routed.params)}`}
+        column={{ id: null, ...routed }}
+        frame={{ onBack: def?.back && history.length > 1 ? () => history.back() : undefined, pageScroll: true }}
+      />
+    </GuestLayout>
+  );
 }
 
 const goBack = () => (history.length > 1 ? history.back() : navigate('/home'));
@@ -259,7 +294,10 @@ export function App() {
         const fresh = await completeLoginIfCallback();
         const stored = fresh || loadSession();
         if (!stored) {
-          sessionStore.set((s) => ({ ...s, status: 'signed-out' }));
+          // Not signed in: a profile or post on a named server can still be read.
+          const server = guestServerFor(currentPath());
+          if (server) await startGuest(server);
+          else sessionStore.set((s) => ({ ...s, status: 'signed-out' }));
           return;
         }
         await startSession(stored);
@@ -277,8 +315,25 @@ export function App() {
   }, [session.status]);
   useEffect(() => (session.status === 'ready' ? installHotkeys() : undefined), [session.status]);
 
-  if (session.status === 'loading' || !iconSetReady(icons)) {
+  // A guest who follows a link to another server reads that server instead.
+  const guestServer = session.status === 'guest' || (session.status === 'signed-out' && !session.loginRequested) ? guestServerFor(path) : null;
+  useEffect(() => {
+    if (guestServer && guestServer !== session.guestHost) startGuest(guestServer);
+  }, [guestServer]);
+
+  if (session.status === 'loading' || !iconSetReady(icons) || (guestServer && guestServer !== session.guestHost)) {
     return <div class="app-loading"><Loading /></div>;
+  }
+  if (session.status === 'guest' && guestServer === session.guestHost) {
+    return (
+      <>
+        <Fragment key={`${icons}:${language}:${wording}`}>
+          <GuestPage path={path} server={session.instance?.domain || session.guestHost} />
+        </Fragment>
+        <ModalHost />
+        <ToastHost />
+      </>
+    );
   }
   if (session.status !== 'ready') {
     return (

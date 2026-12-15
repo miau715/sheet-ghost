@@ -1,5 +1,5 @@
 // Mutations against the server that also update the local caches.
-import { api } from './session.js';
+import { api, isGuest } from './session.js';
 import { statuses, putStatus, putAccount, accounts } from './entities.js';
 import { createStore } from '../lib/store.js';
 import { locale } from '../lib/i18n.js';
@@ -8,6 +8,7 @@ import { locale } from '../lib/i18n.js';
 export const relationships = createStore({});
 
 export async function loadRelationships(ids) {
+  if (isGuest()) return; // only an account has relationships
   const missing = ids.filter((id) => !relationships.get()[id]);
   if (!missing.length) return;
   const list = await api().get('/api/v1/accounts/relationships', { id: missing });

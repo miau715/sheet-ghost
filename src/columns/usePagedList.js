@@ -103,7 +103,7 @@ export function usePagedList({
         }
       } catch { /* the next reconnection or a reload will try again */ }
     };
-    return streaming().subscribe(stream.name, stream.params, (event, payload) => {
+    return streaming()?.subscribe(stream.name, stream.params, (event, payload) => {
       if (event === RECONNECTED) { catchUp(); return; }
       if (event === 'delete') {
         const id = String(payload);

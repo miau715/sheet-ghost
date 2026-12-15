@@ -31,6 +31,12 @@ function createEntityCache() {
       notify(id);
     },
     values: () => items.values(),
+    /** Forget everything (ids of another server are about to come in). */
+    clear() {
+      const ids = [...items.keys()];
+      items.clear();
+      ids.forEach(notify);
+    },
     subscribe(id, fn) {
       if (!listeners.has(id)) listeners.set(id, new Set());
       listeners.get(id).add(fn);
@@ -46,6 +52,13 @@ function createEntityCache() {
 export const statuses = createEntityCache();
 export const accounts = createEntityCache();
 const acctToId = new Map();
+
+/** Forget all posts and accounts: used when reading another server, whose ids mean other things. */
+export function clearEntities() {
+  statuses.clear();
+  accounts.clear();
+  acctToId.clear();
+}
 
 export function putAccount(account) {
   if (!account) return account;

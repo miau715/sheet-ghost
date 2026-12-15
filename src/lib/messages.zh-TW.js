@@ -455,6 +455,11 @@ export const messages = {
   'status.notFound': '找不到這則嘟文，可能已被刪除。',
   'remote.notFound': '在你的伺服器上找不到這則內容。它可能不公開、已被刪除，或你的伺服器無法連到它所在的伺服器。',
   'remote.openOriginal': '到原站查看',
+  'guest.banner': '你沒有登入，正在看 {server} 上的公開內容。登入後才能回覆、轉嘟或加入最愛。',
+  'guest.signIn': '登入',
+  'guest.promptTitle': '要登入嗎？',
+  'guest.promptMessage': '登入你的 Mastodon 帳號，就能回覆、轉嘟、加入最愛和跟隨。登入後會回到這個頁面。',
+  'guest.signInRequired': '登入後才能這麼做。',
   'status.attachments': '{count} 個附件',
 
   // visibility

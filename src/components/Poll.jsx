@@ -6,6 +6,7 @@ import { emojifyText } from '../lib/html.js';
 import { relativeTime } from '../lib/format.js';
 import { t } from '../lib/i18n.js';
 import { votePoll, refreshPoll } from '../store/actions.js';
+import { requireSignIn } from '../store/session.js';
 import './Poll.css';
 
 /** Poll inside a post: voting form, or result bars once voted / expired / own poll. */
@@ -22,6 +23,7 @@ export function Poll({ poll, statusId, isOwn }) {
   };
 
   const vote = async () => {
+    if (!requireSignIn()) return;
     setBusy(true);
     try { await votePoll(statusId, poll.id, choices); } finally { setBusy(false); }
   };

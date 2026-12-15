@@ -455,6 +455,11 @@ export const messages = {
   'status.notFound': 'この投稿は見つかりません。削除された可能性があります。',
   'remote.notFound': 'あなたのサーバーからは見つかりませんでした。公開されていない、削除された、またはあなたのサーバーから元のサーバーに接続できない可能性があります。',
   'remote.openOriginal': '元のサイトで見る',
+  'guest.banner': 'ログインしていません。{server} の公開コンテンツを表示しています。返信・ブースト・お気に入りにはログインが必要です。',
+  'guest.signIn': 'ログイン',
+  'guest.promptTitle': 'ログインしますか？',
+  'guest.promptMessage': 'Mastodon アカウントでログインすると、返信・ブースト・お気に入り・フォローができます。ログイン後はこのページに戻ります。',
+  'guest.signInRequired': 'この操作にはログインが必要です。',
   'status.attachments': '添付ファイル {count} 件',
 
   // visibility

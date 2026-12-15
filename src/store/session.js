@@ -1,12 +1,15 @@
 // The signed-in account, its API client, streaming connection and server info.
-import { createClient } from '../api/client.js';
+import { createClient, ApiError } from '../api/client.js';
 import { createStreaming } from '../api/streaming.js';
 import { createStore } from '../lib/store.js';
-import { putAccount } from './entities.js';
-import { setPathServer } from '../lib/router.js';
+import { putAccount, clearEntities } from './entities.js';
+import { setPathServer, serverOrigin } from '../lib/router.js';
+import { t } from '../lib/i18n.js';
 
 export const sessionStore = createStore({
-  status: 'loading', // loading | signed-out | ready | error
+  status: 'loading', // loading | signed-out | ready | guest (reading a server without signing in)
+  guestHost: null, // the server a guest is reading
+  loginRequested: false, // a guest asked to sign in: show the sign-in page
   client: null,
   streaming: null,
   me: null,
@@ -42,6 +45,65 @@ export async function startSession(session) {
     customEmojis,
     error: null,
   });
+}
+
+// The app shell registers how to ask a guest to sign in (avoids a store -> component import).
+let signInPrompt = () => {};
+export function setSignInPrompt(fn) {
+  signInPrompt = fn;
+}
+
+export const isGuest = () => sessionStore.get().status === 'guest';
+
+/** True when signed in; for a guest, asks them to sign in and returns false. */
+export function requireSignIn() {
+  if (!isGuest()) return true;
+  signInPrompt();
+  return false;
+}
+
+/** An error from an action a guest tried; the sign-in prompt already explains it. */
+export const isSignInRequired = (e) => !!e?.signInRequired;
+
+/**
+ * A client that reads a server without a token. Anything that would change something asks the
+ * guest to sign in instead, and fails (so optimistic changes are undone).
+ */
+function guestClient(origin) {
+  const client = createClient({ origin });
+  const refuse = async () => {
+    signInPrompt();
+    const e = new ApiError(t('guest.signInRequired'), 401, null);
+    e.signInRequired = true;
+    throw e;
+  };
+  return {
+    ...client,
+    request: (method, ...rest) => (method === 'GET' ? client.request(method, ...rest) : refuse()),
+    post: refuse,
+    put: refuse,
+    patch: refuse,
+    del: refuse,
+  };
+}
+
+/** Read a server's public posts and profiles without signing in. */
+export async function startGuest(host) {
+  const cur = sessionStore.get();
+  if (cur.status === 'guest' && cur.guestHost === host) return;
+  clearEntities(); // ids from another server mean other things
+  setPathServer(host);
+  const client = guestClient(serverOrigin(host));
+  sessionStore.set({
+    status: 'guest', guestHost: host, loginRequested: false, client, streaming: null, me: null, instance: null, preferences: {}, customEmojis: [], error: null,
+  });
+  const instance = await client.get('/api/v2/instance').catch(() => client.get('/api/v1/instance')).catch(() => null);
+  if (sessionStore.get().guestHost === host) sessionStore.set((s) => ({ ...s, instance }));
+}
+
+/** A guest asked to sign in. */
+export function showSignIn() {
+  sessionStore.set((s) => ({ ...s, status: 'signed-out', loginRequested: true }));
 }
 
 export function endSession() {

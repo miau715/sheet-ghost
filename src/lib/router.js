@@ -76,6 +76,9 @@ export function isServerHost(value) {
   return typeof value === 'string' && /^(?:[a-z0-9-]+\.)+[a-z0-9-]+(?::\d{1,5})?$|^localhost(?::\d{1,5})?$/i.test(value);
 }
 
+/** The web origin of a server named in a path; this computer's test servers speak plain http. */
+export const serverOrigin = (host) => `${/^localhost(:|$)/.test(host) ? 'http' : 'https'}://${host}`;
+
 // The server whose ids and handles the app's paths use: the signed-in one, or the one being
 // read without signing in. Paths start with it, so a copied address works for anybody.
 let pathServer = null;

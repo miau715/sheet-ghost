@@ -1,6 +1,6 @@
 // State of the compose form (shared by the compose dialog, the side panel / drawer and the mobile page).
 import { createStore } from '../lib/store.js';
-import { sessionStore } from './session.js';
+import { sessionStore, requireSignIn } from './session.js';
 import { htmlToText } from '../lib/html.js';
 import { navigate } from '../lib/router.js';
 import { viewportKind } from '../lib/viewport.js';
@@ -35,6 +35,7 @@ export function setComposeDialogOpener(fn) {
 
 /** Make sure a compose form is on screen: the dialog, or the compose page on phones. */
 function showComposer() {
+  if (!requireSignIn()) return;
   if (composeVisible.get() > 0) return;
   if (viewportKind() === 'mobile' || !openDialog) navigate('/publish');
   else openDialog();

@@ -5,7 +5,7 @@ import { obfuscatedCount, shortNumber } from '../lib/format.js';
 import { t } from '../lib/i18n.js';
 import { navigate, statusPath } from '../lib/router.js';
 import { useStore } from '../lib/store.js';
-import { sessionStore } from '../store/session.js';
+import { sessionStore, isSignInRequired, requireSignIn } from '../store/session.js';
 import { toggleStatus, deleteStatus, accountAction } from '../store/actions.js';
 import { startReply, startMention, startFromSource } from '../store/compose.js';
 import { api } from '../store/session.js';
@@ -18,7 +18,7 @@ import { httpUrl } from '../lib/html.js';
 import './ActionBar.css';
 
 function run(promise) {
-  promise.catch((e) => toast(e.message || t('error.generic'), 'error'));
+  promise.catch((e) => { if (!isSignInRequired(e)) toast(e.message || t('error.generic'), 'error'); });
 }
 
 function copyLink(status) {
@@ -39,6 +39,7 @@ export function StatusMenu({ status, variant = 'timeline', size = 'md' }) {
   const me = useStore(sessionStore, (s) => s.me);
   const isOwn = me && status.account.id === me.id;
   const remote = httpUrl(status.url) && !status.url.startsWith(sessionStore.get().client.origin);
+  const guest = !me; // reading without signing in: only the items about the post's address
 
   const doDelete = async (redraft) => {
     const ok = await confirmDialog({
@@ -74,7 +75,7 @@ export function StatusMenu({ status, variant = 'timeline', size = 'md' }) {
     status.visibility === 'public' && httpUrl(status.url) && { label: t('status.embed'), icon: 'code', onClick: () => openModal((close) => <EmbedDialog status={status} onClose={close} />) },
     status.edited_at && { label: t('status.editHistory'), icon: 'edit', onClick: () => openModal((close) => <EditHistoryDialog status={status} onClose={close} />) },
     null,
-    ...(isOwn
+    ...(guest ? [] : isOwn
       ? [
           (status.visibility === 'public' || status.visibility === 'unlisted' || status.visibility === 'private') && {
             label: status.pinned ? t('status.unpin') : t('status.pin'), icon: 'pin', onClick: () => run(toggleStatus(status.id, 'pin')),
@@ -115,7 +116,7 @@ export function BookmarkButton({ status, size = 'md' }) {
       size={size}
       active={status.bookmarked}
       aria-pressed={!!status.bookmarked}
-      onClick={() => run(toggleStatus(status.id, 'bookmark'))}
+      onClick={() => requireSignIn() && run(toggleStatus(status.id, 'bookmark'))}
       data-hotkey="bookmark"
     />
   );
@@ -164,7 +165,7 @@ export function ActionBar({ status, variant = 'timeline', arrangement = 'spread'
         aria-pressed={!!status.reblogged}
         counter={showCounts ? count(status.reblogs_count) : undefined}
         data-hotkey="boost"
-        onClick={() => run(toggleStatus(status.id, 'reblog', !status.reblogged ? { visibility: 'public' } : undefined))}
+        onClick={() => requireSignIn() && run(toggleStatus(status.id, 'reblog', !status.reblogged ? { visibility: 'public' } : undefined))}
       />
       <IconButton
         icon="star"
@@ -174,7 +175,7 @@ export function ActionBar({ status, variant = 'timeline', arrangement = 'spread'
         active={status.favourited}
         aria-pressed={!!status.favourited}
         counter={showCounts ? count(status.favourites_count) : undefined}
-        onClick={() => run(toggleStatus(status.id, 'favourite'))}
+        onClick={() => requireSignIn() && run(toggleStatus(status.id, 'favourite'))}
         data-hotkey="favourite"
       />
       {grouped && <span class="action-bar__spacer" />}

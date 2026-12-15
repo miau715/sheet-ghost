@@ -13,7 +13,7 @@ import { t, locale } from '../lib/i18n.js';
 import { navigate, accountPath } from '../lib/router.js';
 import { useStore } from '../lib/store.js';
 import { relationships, accountAction } from '../store/actions.js';
-import { sessionStore, api, serverAtLeast } from '../store/session.js';
+import { sessionStore, api, serverAtLeast, isGuest, requireSignIn, isSignInRequired } from '../store/session.js';
 import { appearanceStore } from '../store/appearance.js';
 import { startMention } from '../store/compose.js';
 import { ReportDialog } from './ReportDialog.jsx';
@@ -55,7 +55,8 @@ function HandleInfo({ username, server }) {
 }
 
 export function FollowButton({ account, rel, block = false }) {
-  if (!rel) return null;
+  // A guest sees the button, which offers to sign in.
+  if (!rel) return isGuest() ? <Button block={block} onClick={requireSignIn}>{t('account.follow')}</Button> : null;
   if (rel.blocking) {
     return <Button block={block} variant="danger" onClick={() => accountAction(account.id, 'unblock')}>{t('account.unblock')}</Button>;
   }
@@ -81,7 +82,7 @@ export function AccountHeader({ account }) {
   const instance = sessionStore.get().instance;
   const serverDomain = instance?.domain || instance?.uri || new URL(sessionStore.get().client.origin).host;
   const domain = account.acct.includes('@') ? account.acct.split('@')[1] : null;
-  const run = (p) => p.then(() => toast(t('status.done'))).catch((e) => toast(e.message, 'error'));
+  const run = (p) => p.then(() => toast(t('status.done'))).catch((e) => { if (!isSignInRequired(e)) toast(e.message, 'error'); });
 
   const editNote = () => openModal((close) => <AccountNoteDialog account={account} note={rel?.note || ''} onClose={close} />);
 
@@ -90,7 +91,9 @@ export function AccountHeader({ account }) {
     if (ok) run(accountAction(account.id, action));
   };
 
-  const menu = isMe
+  // A guest only gets the link to the original page; everything else needs an account.
+  const menu = !me ? [httpUrl(account.url) && { label: t('status.openOriginal'), icon: 'external', href: account.url, external: true }]
+    : isMe
     ? [
         { label: t('account.editProfile'), icon: 'edit', href: `${sessionStore.get().client.origin}/settings/profile`, external: true },
         { label: t('nav.preferences'), icon: 'settings', href: `${sessionStore.get().client.origin}/settings/preferences`, external: true },

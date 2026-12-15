@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { matchRoute, isServerHost, setPathServer, statusPath, accountPath } from '../src/lib/router.js';
+import { matchRoute, isServerHost, setPathServer, statusPath, accountPath, serverOrigin } from '../src/lib/router.js';
 import { ROUTES } from '../src/app/columns.js';
-import { localAccountPath, originalUrl, serverOrigin } from '../src/columns/RemoteColumn.jsx';
+import { localAccountPath, originalUrl, pathOfMastodonUrl } from '../src/columns/RemoteColumn.jsx';
 
 afterEach(() => setPathServer(null));
 
@@ -44,5 +44,17 @@ describe('another server\'s paths', () => {
     expect(originalUrl({ server: 'other.net', acct: 'bob', statusId: '7', rest: '' })).toBe('https://other.net/@bob/7');
     expect(originalUrl({ server: 'other.net', acct: 'bob', rest: '/media' })).toBe('https://other.net/@bob/media');
     expect(serverOrigin('localhost:4000')).toBe('http://localhost:4000');
+  });
+});
+
+describe('Mastodon web addresses', () => {
+  it('become paths a guest can read', () => {
+    expect(pathOfMastodonUrl('https://Other.net/@bob/123')).toBe('/other.net/@bob/123');
+    expect(pathOfMastodonUrl('https://other.net/@bob@third.org/123')).toBe('/other.net/@bob@third.org/123');
+    expect(pathOfMastodonUrl('https://other.net/users/bob/statuses/123')).toBe('/other.net/@bob/123');
+    expect(pathOfMastodonUrl('https://other.net/@bob')).toBe('/other.net/@bob');
+    expect(pathOfMastodonUrl('https://misskey.io/notes/9abc')).toBe(null);
+    expect(pathOfMastodonUrl('https://other.net/@bob/media')).toBe(null);
+    expect(pathOfMastodonUrl('javascript:alert(1)')).toBe(null);
   });
 });
