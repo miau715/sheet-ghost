@@ -14,6 +14,7 @@ import { accountIdByAcct, useAccount } from '../store/entities.js';
 import { lookupAccount, loadRelationships, relationships } from '../store/actions.js';
 import { sessionStore } from '../store/session.js';
 import { FollowButton } from '../app/AccountHeader.jsx';
+import { AccountFields } from './AccountFields.jsx';
 import './HoverCard.css';
 
 const SHOW_DELAY = 600; // ms the pointer rests on a link before the card opens
@@ -41,20 +42,28 @@ function Card({ acct }) {
   useEffect(() => { if (id && id !== me?.id) loadRelationships([id]).catch(() => {}); }, [id]);
   if (failed) return null;
   if (!account) return <Loading />;
+  // The full handle, with the server, like Mastodon's card.
+  const instance = sessionStore.get().instance;
+  const handle = account.acct.includes('@') ? account.acct : `${account.acct}@${instance?.domain || instance?.uri || new URL(sessionStore.get().client.origin).host}`;
+  // The count is bold inside the sentence; the raw number picks the singular or plural wording.
+  const n = account.followers_count || 0;
+  const followedBy = t('account.followedBy', { count: n }).split(String(n));
   return (
     <>
       <a class="hover-card__head" href={`#/@${account.acct}`}>
         <Avatar account={account} size="md" />
-        <DisplayName account={account} />
+        <span class="hover-card__names">
+          <DisplayName account={account} part="name" />
+          <span class="hover-card__handle">@{handle}</span>
+        </span>
       </a>
       {account.note && <div class="hover-card__note rich-text rich-text--compact" dangerouslySetInnerHTML={{ __html: renderContent(account.note, { emojis: account.emojis }) }} />}
-      <div class="hover-card__foot">
-        <span class="hover-card__counts">
-          <strong>{shortNumber(account.followers_count)}</strong> {t('account.followers')}
-          {rel?.followed_by && <span class="hover-card__badge">{t('account.followsYou')}</span>}
-        </span>
-        {account.id !== me?.id && <FollowButton account={account} rel={rel} />}
+      <AccountFields account={account} variant="compact" />
+      <div class="hover-card__counts">
+        <span>{followedBy[0]}<strong>{shortNumber(n)}</strong>{followedBy.slice(1).join(String(n))}</span>
+        {rel?.followed_by && <span>{rel.following ? t('account.mutual') : t('account.followsYou')}</span>}
       </div>
+      {account.id !== me?.id && <FollowButton account={account} rel={rel} block />}
     </>
   );
 }

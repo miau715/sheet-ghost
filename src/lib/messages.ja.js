@@ -471,6 +471,8 @@ export const messages = {
   'account.unmute': 'ミュート解除',
   'account.editProfile': 'プロフィールを編集',
   'account.followsYou': 'フォローされています',
+  'account.mutual': '相互フォロー',
+  'account.followedBy': 'フォロワー {count}人',
   'account.bot': 'Bot',
   'account.group': 'グループ',
   'account.locked': 'フォローは承認制',

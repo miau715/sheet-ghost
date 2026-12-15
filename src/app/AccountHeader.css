@@ -36,13 +36,6 @@
 
 .account-header__note { color: var(--color-text); font-size: var(--font-size-base); }
 
-.account-header__fields { margin: 0; border: 1px solid var(--color-border); border-radius: var(--radius-surface); font-size: var(--font-size-sm); }
-.account-header__field { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--color-border); }
-.account-header__field:last-child { border-bottom: 0; }
-.account-header__field dt { color: var(--color-text-secondary); font-weight: var(--font-weight-medium); }
-.account-header__field dd { margin: 0; color: var(--color-text); overflow-wrap: anywhere; }
-.account-header__field.is-verified { background: var(--color-bg-unread); }
-.account-header__field.is-verified dd { color: var(--color-success); }
 
 .account-header__joined { color: var(--color-text-muted); font-size: var(--font-size-sm); }
 .account-header__counts { display: flex; flex-wrap: wrap; gap: var(--space-7); font-size: var(--font-size-md); }
@@ -78,14 +71,6 @@
 .account-header__stat strong { color: var(--color-text); font-size: var(--font-size-base); font-weight: var(--font-weight-bold); }
 a.account-header__stat:hover strong { text-decoration: underline; }
 
-.account-header--summary .account-header__fields { display: flex; flex-wrap: wrap; gap: var(--space-2); border: 0; border-radius: 0; }
-.account-header--summary .account-header__field,
-.account-header--summary .account-header__field:last-child {
-  flex: 1 1 auto;
-  min-width: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-surface);
-}
 
 /* What a handle is: opened from the handle in the summary header. */
 .handle-info { display: flex; flex-direction: column; gap: var(--space-5); width: min(var(--size-popover-width), calc(100vw - var(--space-4) * 4)); padding: var(--space-2); }

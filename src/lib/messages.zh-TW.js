@@ -471,6 +471,8 @@ export const messages = {
   'account.unmute': '解除靜音',
   'account.editProfile': '編輯個人檔案',
   'account.followsYou': '跟隨了你',
+  'account.mutual': '跟隨彼此',
+  'account.followedBy': '被 {count} 人跟隨',
   'account.bot': '機器人',
   'account.group': '群組',
   'account.locked': '需要核准跟隨',

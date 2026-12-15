@@ -4,9 +4,10 @@ import { DisplayName } from '../components/DisplayName.jsx';
 import { Button, IconButton } from '../components/Button.jsx';
 import { DropdownMenu } from '../components/DropdownMenu.jsx';
 import { Icon } from '../components/Icon.jsx';
+import { AccountFields } from '../components/AccountFields.jsx';
 import { confirmDialog, openModal } from '../components/Dialog.jsx';
 import { toast } from '../components/Toast.jsx';
-import { renderContent, emojifyText, httpUrl } from '../lib/html.js';
+import { renderContent, httpUrl } from '../lib/html.js';
 import { shortNumber } from '../lib/format.js';
 import { t, locale } from '../lib/i18n.js';
 import { navigate } from '../lib/router.js';
@@ -51,10 +52,10 @@ function HandleInfo({ username, server }) {
   );
 }
 
-export function FollowButton({ account, rel }) {
+export function FollowButton({ account, rel, block = false }) {
   if (!rel) return null;
   if (rel.blocking) {
-    return <Button variant="danger" onClick={() => accountAction(account.id, 'unblock')}>{t('account.unblock')}</Button>;
+    return <Button block={block} variant="danger" onClick={() => accountAction(account.id, 'unblock')}>{t('account.unblock')}</Button>;
   }
   if (rel.following || rel.requested) {
     const unfollow = async () => {
@@ -64,9 +65,9 @@ export function FollowButton({ account, rel }) {
       }
       accountAction(account.id, 'unfollow');
     };
-    return <Button variant="secondary" onClick={unfollow}>{rel.requested ? t('account.requested') : t('account.unfollow')}</Button>;
+    return <Button block={block} variant="secondary" onClick={unfollow}>{rel.requested ? t('account.requested') : t('account.unfollow')}</Button>;
   }
-  return <Button onClick={() => accountAction(account.id, 'follow')}>{rel.followed_by ? t('account.followBack') : t('account.follow')}</Button>;
+  return <Button block={block} onClick={() => accountAction(account.id, 'follow')}>{rel.followed_by ? t('account.followBack') : t('account.follow')}</Button>;
 }
 
 export function AccountHeader({ account }) {
@@ -201,19 +202,7 @@ export function AccountHeader({ account }) {
             dangerouslySetInnerHTML={{ __html: renderContent(account.note, { emojis: account.emojis }) }}
           />
         )}
-        {account.fields?.length > 0 && (
-          <dl class="account-header__fields">
-            {account.fields.map((f) => (
-              <div key={f.name} class={`account-header__field${f.verified_at ? ' is-verified' : ''}`}>
-                <dt dangerouslySetInnerHTML={{ __html: emojifyText(f.name, account.emojis) }} />
-                <dd>
-                  {f.verified_at && <Icon name="check" className="icon--sm" label={t('account.verified')} />}
-                  <span class="rich-text" dangerouslySetInnerHTML={{ __html: renderContent(f.value, { emojis: account.emojis }) }} />
-                </dd>
-              </div>
-            ))}
-          </dl>
-        )}
+        <AccountFields account={account} variant={summary ? 'cards' : 'boxed'} />
         {!summary && (
           <>
             <div class="account-header__joined">{t('account.joined', { date: joined })}</div>

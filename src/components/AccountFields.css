@@ -1,0 +1,25 @@
+.account-fields { margin: 0; font-size: var(--font-size-sm); }
+.account-fields__field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.account-fields__field dt { color: var(--color-text-secondary); font-weight: var(--font-weight-medium); }
+.account-fields__field dd { margin: 0; color: var(--color-text); overflow-wrap: anywhere; }
+.account-fields__field.is-verified dd { color: var(--color-success); }
+
+.account-fields--boxed { border: 1px solid var(--color-border); border-radius: var(--radius-surface); }
+.account-fields--boxed .account-fields__field { padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--color-border); }
+.account-fields--boxed .account-fields__field:last-child { border-bottom: 0; }
+.account-fields--boxed .is-verified,
+.account-fields--cards .is-verified { background: var(--color-bg-unread); }
+
+.account-fields--cards { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.account-fields--cards .account-fields__field {
+  flex: 1 1 auto;
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-surface);
+}
+
+/* Name on the left, value on the right, one line each. */
+.account-fields--compact { display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--font-size-md); }
+.account-fields--compact .account-fields__field { flex-direction: row; justify-content: space-between; gap: var(--space-4); }
+.account-fields--compact dt { flex: none; font-weight: var(--font-weight-regular); }
+.account-fields--compact dd { min-width: 0; overflow: hidden; font-weight: var(--font-weight-medium); text-align: right; text-overflow: ellipsis; white-space: nowrap; }
