@@ -7,7 +7,7 @@ import { Button } from '../components/Button.jsx';
 import { api, isGuest } from '../store/session.js';
 import { createClient } from '../api/client.js';
 import { putStatus, putAccount } from '../store/entities.js';
-import { navigate, statusPath, accountPath, pathServerHost, serverOrigin, pathOfMastodonUrl } from '../lib/router.js';
+import { navigate, statusPath, accountPath, pathServerHost, serverOrigin, pathOfMastodonUrl, isMastodonPostUrl, originalUrl } from '../lib/router.js';
 import { t } from '../lib/i18n.js';
 
 /**
@@ -18,11 +18,6 @@ export function localAccountPath({ server, acct, rest }, ownHost) {
   let full = acct.includes('@') ? acct : `${acct}@${server}`;
   if (full.endsWith(`@${ownHost}`)) full = full.slice(0, -ownHost.length - 1);
   return accountPath(full, rest);
-}
-
-/** The original web address of a post or profile given as another server's path. */
-export function originalUrl({ server, acct, statusId, rest }) {
-  return `${serverOrigin(server)}/@${acct}${statusId ? `/${statusId}` : rest}`;
 }
 
 async function searchOwnServer(q) {
@@ -38,7 +33,8 @@ async function searchOwnServer(q) {
 
 /** Path on the signed-in server for the target, or null when it cannot be found. */
 async function resolve(target) {
-  if (isGuest()) return target.url ? pathOfMastodonUrl(target.url) : null;
+  // A guest can open profiles; posts are only ever left for their original page.
+  if (isGuest()) return target.url && !isMastodonPostUrl(target.url) ? pathOfMastodonUrl(target.url) : null;
   if (target.url) return searchOwnServer(target.url);
   if (!target.statusId) return localAccountPath(target, pathServerHost());
   // The post's own address (its ActivityPub id) finds it most reliably; reading it needs the

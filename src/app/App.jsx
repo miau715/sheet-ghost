@@ -8,7 +8,7 @@ import { installHotkeys } from './hotkeys.jsx';
 import { Icon, loadIconSet, iconSetReady } from '../components/Icon.jsx';
 import { Loading } from '../components/LoadMore.jsx';
 import { useStore } from '../lib/store.js';
-import { useRoute, matchRoute, navigate, pathServerHost, currentPath } from '../lib/router.js';
+import { useRoute, matchRoute, navigate, pathServerHost, currentPath, postOfPath } from '../lib/router.js';
 import { viewportKind } from '../lib/viewport.js';
 import { t, setWording, setLanguage } from '../lib/i18n.js';
 import { sessionStore, startSession, startGuest, setSignInPrompt, showSignIn } from '../store/session.js';
@@ -23,6 +23,7 @@ import { SidePanel, opensLayoutDialog } from './SidePanel.jsx';
 import { openComposeDialog } from './ComposeDialog.jsx';
 import { setComposeDialogOpener, openComposer } from '../store/compose.js';
 import { Login } from './Login.jsx';
+import { visitorTarget } from '../store/originalPost.js';
 import { GuestLayout } from './GuestLayout.jsx';
 import './App.css';
 
@@ -75,8 +76,37 @@ setSignInPrompt(async () => {
   if (ok) showSignIn();
 });
 
+/**
+ * Someone with no sign-in saved in this browser (and not just back from signing in): a shared
+ * address of this app should not keep them here, so posts send them to the original.
+ */
+const VISITOR = !loadSession() && !/[?&](code|error)=/.test(location.search);
+
+/**
+ * For a visitor on a post's address: 'checking' while its original is looked up (the page then
+ * leaves), 'failed' when there is none to go to; null otherwise.
+ */
+function useVisitorRedirect(path) {
+  const post = VISITOR ? postOfPath(path) : null;
+  const [failed, setFailed] = useState(null); // the path that could not be sent anywhere
+  useEffect(() => {
+    if (!post) return undefined;
+    let live = true;
+    visitorTarget(post).then((url) => {
+      if (!live) return;
+      if (url) location.replace(url); // no history entry: "back" does not come here again
+      else setFailed(path);
+    });
+    return () => { live = false; };
+  }, [post && path]);
+  if (!post) return null;
+  return failed === path ? 'failed' : 'checking';
+}
+
 function GuestPage({ path, server }) {
-  const routed = routeToColumn(path);
+  let routed = routeToColumn(path);
+  // Guests are sent away from posts; one that could not be is explained, with its original link.
+  if (routed.type === 'status') routed = { type: 'remote', params: { server: pathServerHost(), acct: routed.params.acct, statusId: routed.params.statusId, rest: '' } };
   const def = COLUMN_TYPES[routed.type];
   return (
     <GuestLayout server={server}>
@@ -315,13 +345,14 @@ export function App() {
   }, [session.status]);
   useEffect(() => (session.status === 'ready' ? installHotkeys() : undefined), [session.status]);
 
+  const redirect = useVisitorRedirect(path);
   // A guest who follows a link to another server reads that server instead.
   const guestServer = session.status === 'guest' || (session.status === 'signed-out' && !session.loginRequested) ? guestServerFor(path) : null;
   useEffect(() => {
     if (guestServer && guestServer !== session.guestHost) startGuest(guestServer);
   }, [guestServer]);
 
-  if (session.status === 'loading' || !iconSetReady(icons) || (guestServer && guestServer !== session.guestHost)) {
+  if (redirect === 'checking' || session.status === 'loading' || !iconSetReady(icons) || (guestServer && guestServer !== session.guestHost)) {
     return <div class="app-loading"><Loading /></div>;
   }
   if (session.status === 'guest' && guestServer === session.guestHost) {

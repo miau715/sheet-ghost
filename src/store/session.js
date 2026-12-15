@@ -87,6 +87,9 @@ function guestClient(origin) {
   };
 }
 
+/** A server's public information; fails when the server is not a Mastodon one (or is down). */
+export const readInstance = (client) => client.get('/api/v2/instance').catch(() => client.get('/api/v1/instance'));
+
 /** Read a server's public posts and profiles without signing in. */
 export async function startGuest(host) {
   const cur = sessionStore.get();
@@ -97,7 +100,7 @@ export async function startGuest(host) {
   sessionStore.set({
     status: 'guest', guestHost: host, loginRequested: false, client, streaming: null, me: null, instance: null, preferences: {}, customEmojis: [], error: null,
   });
-  const instance = await client.get('/api/v2/instance').catch(() => client.get('/api/v1/instance')).catch(() => null);
+  const instance = await readInstance(client).catch(() => null);
   if (sessionStore.get().guestHost === host) sessionStore.set((s) => ({ ...s, instance }));
 }
 

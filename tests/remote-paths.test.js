@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { matchRoute, isServerHost, setPathServer, statusPath, accountPath, serverOrigin, pathOfMastodonUrl, isMastodonPostUrl } from '../src/lib/router.js';
+import { matchRoute, isServerHost, setPathServer, statusPath, accountPath, serverOrigin, pathOfMastodonUrl, isMastodonPostUrl, originalUrl } from '../src/lib/router.js';
 import { ROUTES } from '../src/app/columns.js';
-import { localAccountPath, originalUrl } from '../src/columns/RemoteColumn.jsx';
+import { localAccountPath } from '../src/columns/RemoteColumn.jsx';
 
 afterEach(() => setPathServer(null));
 

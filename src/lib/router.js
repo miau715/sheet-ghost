@@ -110,3 +110,43 @@ export function pathOfMastodonUrl(url) {
 
 /** Whether a link is to a post on a Mastodon server, which this app can open itself. */
 export const isMastodonPostUrl = (url) => /\/\d+$/.test(pathOfMastodonUrl(url) || '');
+
+/** The original web address of a post or profile given as another server's path. */
+export function originalUrl({ server, acct, statusId, rest = '' }) {
+  return `${serverOrigin(server)}/@${acct}${statusId ? `/${statusId}` : rest}`;
+}
+
+// Profile pages that share the shape of a post's path ("/server/@acct/<word>").
+const ACCOUNT_PAGES = ['with_replies', 'media', 'featured', 'followers', 'following'];
+
+/**
+ * The post an app path points to: { server, acct, statusId } for "/server/@acct/123",
+ * { url } for "/https://…" when that is a link to a Mastodon post; null for anything else.
+ */
+export function postOfPath(path) {
+  if (typeof path !== 'string') return null;
+  if (/^\/https?:\/\//i.test(path)) {
+    const url = path.slice(1);
+    return isMastodonPostUrl(url) ? { url } : null;
+  }
+  const parts = path.split('?')[0].split('/');
+  if (parts.length !== 4 || parts[0] !== '' || !isServerHost(parts[1]) || !parts[2].startsWith('@')) return null;
+  let acct;
+  let statusId;
+  try {
+    acct = decodeURIComponent(parts[2].slice(1));
+    statusId = decodeURIComponent(parts[3]);
+  } catch { return null; }
+  if (!isPathSegment(acct) || !isPathSegment(statusId) || ACCOUNT_PAGES.includes(statusId)) return null;
+  return { server: parts[1].toLowerCase(), acct, statusId };
+}
+
+/** This app's own address, without the "#…" part. */
+export const appBase = () => `${location.origin}${location.pathname}`;
+
+/** The post a full address of this app points to ("https://this.app/#/server/@acct/123"), or null. */
+export function postOfAppUrl(href) {
+  const base = appBase();
+  if (typeof href !== 'string' || !href.startsWith(`${base}#/`)) return null;
+  return postOfPath(href.slice(base.length + 1));
+}
