@@ -62,6 +62,7 @@ export const ROUTES = [
   { path: '/@:acct', type: 'account', params: { tab: 'posts' } },
   { path: '/@:acct/with_replies', type: 'account', params: { tab: 'with_replies' } },
   { path: '/@:acct/media', type: 'account', params: { tab: 'media' } },
+  { path: '/@:acct/featured', type: 'account', params: { tab: 'featured' } },
   { path: '/@:acct/followers', type: 'followers', params: { kind: 'followers' } },
   { path: '/@:acct/following', type: 'followers', params: { kind: 'following' } },
   { path: '/@:acct/:statusId', type: 'status' },

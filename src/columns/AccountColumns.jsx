@@ -3,6 +3,8 @@ import { useEffect, useState } from 'preact/hooks';
 import { Column, ColumnEmpty } from '../components/Column.jsx';
 import { Tabs } from '../components/Tabs.jsx';
 import { Button } from '../components/Button.jsx';
+import { DropdownMenu } from '../components/DropdownMenu.jsx';
+import { Icon } from '../components/Icon.jsx';
 import { Loading } from '../components/LoadMore.jsx';
 import { HashtagRow } from '../components/HashtagRow.jsx';
 import { StatusCard } from '../components/StatusCard.jsx';
@@ -14,6 +16,10 @@ import { api } from '../store/session.js';
 import { lookupAccount, loadRelationships, accountAction, authorizeFollowRequest } from '../store/actions.js';
 import { t } from '../lib/i18n.js';
 import { emojifyText } from '../lib/html.js';
+import { shortNumber } from '../lib/format.js';
+import { useStore } from '../lib/store.js';
+import { appearanceStore } from '../store/appearance.js';
+import './AccountColumns.css';
 
 /** Resolve an @acct (local or remote) to an account id, cached. */
 function useAccountByAcct(acct) {
@@ -81,25 +87,112 @@ function AccountStatuses({ account, tab }) {
   );
 }
 
+/**
+ * "Activity" tab of the summary profile (Mastodon 5): posts, with boosts and replies each
+ * shown or left out from a menu above the list. Pinned posts come first.
+ */
+function AccountActivity({ account, initialReplies }) {
+  const [boosts, setBoosts] = useState(true);
+  const [replies, setReplies] = useState(initialReplies);
+  const params = { exclude_reblogs: boosts ? undefined : true, exclude_replies: replies ? undefined : true };
+  const list = usePagedList({ path: `/api/v1/accounts/${account.id}/statuses`, params });
+  const label = t(`account.activity.${boosts ? 'boosts' : 'posts'}${replies ? 'Replies' : ''}`);
+  return (
+    <>
+      <div class="account-activity__bar">
+        <DropdownMenu
+          align="start"
+          items={[
+            { label: t('account.activity.showBoosts'), active: boosts, onClick: () => setBoosts((v) => !v) },
+            { label: t('account.activity.showReplies'), active: replies, onClick: () => setReplies((v) => !v) },
+          ]}
+          trigger={({ toggle, open }) => (
+            <button type="button" class="account-activity__filter" aria-haspopup="menu" aria-expanded={open} onClick={toggle}>
+              {label}
+              <Icon name="expand" className="icon--sm" />
+            </button>
+          )}
+        />
+      </div>
+      <PinnedStatuses accountId={account.id} />
+      <StatusList list={list} context="account" empty={t('account.noPosts')} />
+    </>
+  );
+}
+
+/** "Featured" tab: the hashtags and accounts the person features on their profile. */
+function AccountFeatured({ account }) {
+  const [tags, setTags] = useState(null);
+  const endorsed = usePagedList({ path: `/api/v1/accounts/${account.id}/endorsements`, normalize: putAccount });
+  useEffect(() => {
+    api().get(`/api/v1/accounts/${account.id}/featured_tags`).then(setTags).catch(() => setTags([]));
+  }, [account.id]);
+  useEffect(() => {
+    if (endorsed.items.length) loadRelationships(endorsed.items.map((a) => a.id)).catch(() => {});
+  }, [endorsed.items.length]);
+  if (tags === null) return <Loading />;
+  const noAccounts = endorsed.loaded && endorsed.items.length === 0;
+  if (tags.length === 0 && noAccounts) return <ColumnEmpty>{t('account.featuredEmpty')}</ColumnEmpty>;
+  return (
+    <>
+      {tags.length > 0 && (
+        <section>
+          <h3 class="account-featured__heading">{t('account.featuredTags')}</h3>
+          {tags.map((tag) => <HashtagRow key={tag.id} tag={tag} usage={t('account.featuredTagPosts', { count: shortNumber(tag.statuses_count) })} />)}
+        </section>
+      )}
+      {!noAccounts && (
+        <section>
+          <h3 class="account-featured__heading">{t('account.endorsements')}</h3>
+          <AccountList list={endorsed} />
+        </section>
+      )}
+    </>
+  );
+}
+
 export function AccountColumn({ column, frame }) {
   const { acct, tab = 'posts' } = column.params;
+  const summary = useStore(appearanceStore, (a) => a.profile) === 'summary';
   return (
     <AccountFrame acct={acct} frame={frame}>
       {(account) => {
         const base = `#/@${account.acct}`;
+        // The summary profile (Mastodon 5) has Activity / Media / Featured; "with replies"
+        // links open Activity with replies shown.
+        const summaryTab = tab === 'media' || tab === 'featured' ? tab : 'activity';
         return (
           <>
             <AccountHeader account={account} />
-            <Tabs
-              label={t('account.tabs')}
-              value={tab}
-              tabs={[
-                { value: 'posts', label: t('account.tabPosts'), href: base },
-                { value: 'with_replies', label: t('account.tabReplies'), href: `${base}/with_replies` },
-                { value: 'media', label: t('account.tabMedia'), href: `${base}/media` },
-              ]}
-            />
-            <AccountStatuses key={`${account.id}-${tab}`} account={account} tab={tab} />
+            {summary ? (
+              <>
+                <Tabs
+                  label={t('account.tabs')}
+                  value={summaryTab}
+                  tabs={[
+                    { value: 'activity', label: t('account.tabActivity'), href: base },
+                    { value: 'media', label: t('account.tabMedia'), href: `${base}/media` },
+                    { value: 'featured', label: t('account.tabFeatured'), href: `${base}/featured` },
+                  ]}
+                />
+                {summaryTab === 'activity' && <AccountActivity key={`${account.id}-${tab}`} account={account} initialReplies={tab === 'with_replies'} />}
+                {summaryTab === 'media' && <AccountStatuses key={`${account.id}-media`} account={account} tab="media" />}
+                {summaryTab === 'featured' && <AccountFeatured key={account.id} account={account} />}
+              </>
+            ) : (
+              <>
+                <Tabs
+                  label={t('account.tabs')}
+                  value={tab === 'featured' ? 'posts' : tab}
+                  tabs={[
+                    { value: 'posts', label: t('account.tabPosts'), href: base },
+                    { value: 'with_replies', label: t('account.tabReplies'), href: `${base}/with_replies` },
+                    { value: 'media', label: t('account.tabMedia'), href: `${base}/media` },
+                  ]}
+                />
+                <AccountStatuses key={`${account.id}-${tab}`} account={account} tab={tab === 'featured' ? 'posts' : tab} />
+              </>
+            )}
           </>
         );
       }}
