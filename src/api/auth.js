@@ -85,7 +85,9 @@ export async function beginLogin(serverInput) {
   const verifier = randomString(48);
   const state = randomString(16);
   const challenge = await pkceChallenge(verifier);
-  sessionStorage.setItem(PENDING_KEY, JSON.stringify({ origin, verifier, state }));
+  // The page to come back to: the server's sign-in page returns to this app's address only.
+  const returnTo = location.hash && location.hash !== '#/' ? location.hash : null;
+  sessionStorage.setItem(PENDING_KEY, JSON.stringify({ origin, verifier, state, returnTo }));
   const params = new URLSearchParams({
     response_type: 'code',
     client_id: app.client_id,
@@ -106,7 +108,9 @@ export async function completeLoginIfCallback() {
   if (!code && !error) return null;
   const pending = readJson(sessionStorage, PENDING_KEY, null);
   sessionStorage.removeItem(PENDING_KEY);
-  history.replaceState(null, '', `${location.pathname}${location.hash || '#/home'}`);
+  const back = typeof pending?.returnTo === 'string' && pending.returnTo.startsWith('#/') ? pending.returnTo : null;
+  history.replaceState(null, '', `${location.pathname}${back || location.hash || '#/home'}`);
+  window.dispatchEvent(new HashChangeEvent('hashchange')); // replaceState does not tell the router
   if (error) throw new Error(query.get('error_description') || error);
   if (!pending || pending.state !== query.get('state')) throw new Error('state-mismatch');
 
