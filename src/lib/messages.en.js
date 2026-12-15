@@ -452,6 +452,7 @@ export const messages = {
   'status.boostsCount.one': 'boost',
   'status.favouritesCount': 'favourites',
   'status.favouritesCount.one': 'favourite',
+  'status.continuedThread': 'Continued thread',
   'status.repliesCount': 'replies',
   'status.repliesCount.one': 'reply',
   'status.quotesCount': 'quotes',

@@ -22,7 +22,7 @@ export function aspectOf(m) {
 
 /**
  * The arrangement of up to four media items, as in a post: one fills the width at its own
- * shape (within limits), two side by side, three as one large and two small, four in a 2×2
+ * shape (within limits, with no height cap, like Mastodon), two side by side, three as one large and two small, four in a 2×2
  * grid. Used by the post gallery and by the compose form's attachment previews.
  * children: one .media-gallery__item per item, then anything laid over the grid (cover, buttons).
  */
@@ -69,7 +69,8 @@ export function MediaGallery({ media, sensitive, defaultVisible = !sensitive }) 
           <span class="media-gallery__cover-hint">{t('media.clickToShow')}</span>
         </button>
       )}
-      {visible && sensitive && (
+      {/* Any media can be hidden again, as in Mastodon; ALT badges sit at the other corner. */}
+      {visible && (
         <IconButton overlay icon="visibility_off" label={t('media.hide')} className="media-gallery__hide" onClick={() => setVisible(false)} data-hotkey="media-toggle" />
       )}
     </MediaGrid>

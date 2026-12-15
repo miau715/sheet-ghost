@@ -190,6 +190,14 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
           <span>{t('status.boosted')}</span>
         </div>
       )}
+      {/* A reply to the author's own post, outside its thread: "Continued thread", as in Mastodon. */}
+      {!wrapper.reblog && context !== 'thread' && variant !== 'embedded' && !isDetail
+        && status.in_reply_to_id && status.in_reply_to_account_id === status.account.id && (
+        <div class="status__prepend">
+          <span class="status__thread-mark" aria-hidden="true" />
+          <span>{t('status.continuedThread')}</span>
+        </div>
+      )}
       {!wrapper.reblog && status.pinned && context === 'account' && (
         <div class="status__prepend">
           <Icon name="pin" className="status__prepend-icon icon--sm" />

@@ -147,3 +147,20 @@
   color: var(--color-text-muted);
   font-size: var(--font-size-md);
 }
+
+/* The corner line before "Continued thread", pointing down to the post. */
+.status__thread-mark {
+  flex: none;
+  width: var(--size-icon-sm);
+  position: relative;
+  top: var(--space-5); /* reaches down towards the avatar without making the line taller */
+  height: var(--space-6);
+  border-top: var(--border-width-thick) solid var(--color-border-strong);
+  border-left: var(--border-width-thick) solid var(--color-border-strong);
+  border-top-left-radius: var(--radius-control);
+}
+/* Indented layout: the line starts above the middle of the avatar, the words stay by the name. */
+.status--indented .status__thread-mark {
+  width: calc(var(--size-avatar-md) / 2 + var(--space-5) - var(--space-2));
+  margin-left: calc((var(--size-avatar-md) / 2 + var(--space-5)) * -1);
+}
