@@ -120,6 +120,7 @@
   --size-media-height: 280px;
   --size-header-image-height: 160px;
   --size-menu-min-width: 180px;
+  --size-logo: 40px; /* the app icon next to the name on the sign-in page */
   --size-popover-width: 360px; /* a menu-like panel of explanation, e.g. what a handle is */
   --size-poll-bar-height: 6px;
   --size-card-thumb: 120px;

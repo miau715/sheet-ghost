@@ -18,6 +18,8 @@ export const messages = {
   'login.feature.appearance': 'Theme colour, font, icons, corners and more, or the look of Mastodon 4 or 5 in one click',
   'login.feature.backup': 'Settings are kept in your browser and can be exported to use in another browser',
   'login.feature.languages': 'Available in Traditional Chinese, English and Japanese',
+  'login.source': 'All the code is public, so you can check it for yourself: ',
+  'login.sourceLink': 'source code on GitHub',
   'login.lead': 'Sign in with your Mastodon account. Enter your server, then authorize this app on the server’s page.',
   'login.server': 'Server',
   'login.serverHint': 'For example mastodon.social, or your full handle @you@example.com',

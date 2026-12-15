@@ -4,6 +4,7 @@ import { Button } from '../components/Button.jsx';
 import { Field, TextInput } from '../components/Form.jsx';
 import { beginLogin } from '../api/auth.js';
 import { locale, t } from '../lib/i18n.js';
+import { SOURCE_URL } from '../lib/project.js';
 import { AppearanceSelect } from './AppearanceSettings.jsx';
 import './Login.css';
 
@@ -31,7 +32,11 @@ export function Login({ error }) {
     <main class="login">
       <form class="login__card" onSubmit={submit}>
         <div class="login__header">
-          <h1 class="login__title">Sheet Ghost</h1>
+          <h1 class="login__title">
+            {/* public/icon.svg; the relative path keeps working from any sub-path */}
+            <img class="login__logo" src="./icon.svg" alt="" />
+            Sheet Ghost
+          </h1>
           {/* In case the language picked from the browser is not one the user reads */}
           <AppearanceSelect option="language" hideLabel omit={['auto']} shown={locale} />
         </div>
@@ -40,6 +45,10 @@ export function Login({ error }) {
           <ul class="login__features">
             {FEATURES.map((f) => <li key={f}>{t(`login.feature.${f}`)}</li>)}
           </ul>
+          <p class="login__source">
+            {t('login.source')}
+            <a href={SOURCE_URL} target="_blank" rel="noopener noreferrer">{t('login.sourceLink')}</a>
+          </p>
         </div>
         <p class="login__lead">{t('login.lead')}</p>
         <Field label={t('login.server')} hint={t('login.serverHint')} id="login-server">

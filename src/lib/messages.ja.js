@@ -17,6 +17,8 @@ export const messages = {
   'login.feature.appearance': 'テーマカラー、フォント、アイコン、角の丸みなどを調整でき、Mastodon 4 や 5 の見た目もワンクリックで適用できます',
   'login.feature.backup': '設定はブラウザーに保存され、ファイルにエクスポートしてほかのブラウザーでも使えます',
   'login.feature.languages': '繁體中文、English、日本語に対応',
+  'login.source': 'コードはすべて公開しています。気になる方はご自身で確認できます：',
+  'login.sourceLink': 'GitHub のソースコード',
   'login.lead': 'Mastodon アカウントでログインします。所属するサーバーを入力し、サーバーのページで許可してください。',
   'login.server': 'サーバー',
   'login.serverHint': '例：mastodon.social、またはアカウント全体 @you@example.com',

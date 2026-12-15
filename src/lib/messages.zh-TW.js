@@ -17,6 +17,8 @@ export const messages = {
   'login.feature.appearance': '主題色、字型、圖示、圓角等外觀選項，也能一次套用 Mastodon 4 或 5 的樣子',
   'login.feature.backup': '設定存在瀏覽器裡，可以匯出成檔案，帶到其他瀏覽器使用',
   'login.feature.languages': '介面支援繁體中文、English、日本語',
+  'login.source': '程式碼全部公開，擔心安全的話可以自己檢查：',
+  'login.sourceLink': 'GitHub 上的原始碼',
   'login.lead': '登入你的 Mastodon 帳號。輸入你所在的伺服器，然後在伺服器頁面上授權。',
   'login.server': '伺服器',
   'login.serverHint': '例如 mastodon.social，或你的完整帳號 @you@example.com',
