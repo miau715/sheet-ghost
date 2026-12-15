@@ -8,3 +8,8 @@
   --size-emoji-picker-item: 48px;
   --size-emoji-picker-height: 400px;
 }
+
+/* Text of posts (appearance option "postText"). "medium" is the default in tokens.css. */
+:root[data-post-text='small'] { --font-size-post: 14px; --font-size-post-detail: 17px; }
+:root[data-post-text='large'] { --font-size-post: 17px; --font-size-post-detail: 21px; }
+:root[data-post-text='xlarge'] { --font-size-post: 19px; --font-size-post-detail: 23px; }

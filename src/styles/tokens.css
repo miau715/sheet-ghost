@@ -77,6 +77,8 @@
   --font-size-lg: 16px;
   --font-size-xl: 19px;
   --font-size-xxl: 22px;
+  --font-size-post: var(--font-size-base); /* text of posts; appearance option "postText" (size.css) */
+  --font-size-post-detail: var(--font-size-xl); /* the same in an opened post */
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   --font-weight-bold: 700;

@@ -29,11 +29,12 @@ export const APPEARANCE_OPTIONS = {
   columnHeader: ['start', 'center'],
   wording: ['m4', 'm5'],
   emojiSize: ['small', 'medium', 'large'], // emoji in the emoji picker
+  postText: ['small', 'medium', 'large', 'xlarge'], // size of the text of posts
   language: ['auto', 'zh-TW', 'en', 'ja'], // interface language; auto = the browser's
 };
 
 /** Personal options the presets leave as they are. */
-const NOT_IN_PRESETS = ['emojiSize', 'language'];
+const NOT_IN_PRESETS = ['emojiSize', 'postText', 'language'];
 
 export const PRESETS = {
   m4: {
@@ -47,7 +48,7 @@ export const PRESETS = {
 };
 
 /** First use: the Mastodon 5 look. */
-export const DEFAULT_APPEARANCE = { ...PRESETS.m5, emojiSize: 'small', language: 'auto' };
+export const DEFAULT_APPEARANCE = { ...PRESETS.m5, emojiSize: 'small', postText: 'medium', language: 'auto' };
 
 const VERSION = 6;
 function upgrade(raw) {
@@ -133,6 +134,7 @@ export function applyToDocument(a, root = document.documentElement) {
   d.shape = a.shape;
   d.avatar = a.avatar;
   d.emojiSize = a.emojiSize;
+  d.postText = a.postText;
 }
 
 export function startAppearance() {

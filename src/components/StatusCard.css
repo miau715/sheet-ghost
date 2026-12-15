@@ -62,10 +62,10 @@
 
 .status__content {
   color: var(--color-text);
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-post);
   line-height: var(--line-height-base);
 }
-.status--detail .status__content { font-size: var(--font-size-xl); line-height: var(--line-height-base); }
+.status--detail .status__content { font-size: var(--font-size-post-detail); line-height: var(--line-height-base); }
 .status__translate { display: flex; flex-wrap: wrap; gap: var(--space-4); color: var(--color-text-muted); font-size: var(--font-size-sm); }
 .status__inline-button { padding: 0; border: 0; background: none; color: var(--color-link); font-size: var(--font-size-sm); cursor: pointer; }
 .status__inline-button:hover { text-decoration: underline; }
