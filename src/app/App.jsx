@@ -2,6 +2,8 @@ import { Fragment } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { ModalHost } from '../components/Dialog.jsx';
 import { ToastHost } from '../components/Toast.jsx';
+import { HoverCardHost } from '../components/HoverCard.jsx';
+import { installHotkeys } from './hotkeys.jsx';
 import { Icon, loadIconSet, iconSetReady } from '../components/Icon.jsx';
 import { Loading } from '../components/LoadMore.jsx';
 import { useStore } from '../lib/store.js';
@@ -259,6 +261,7 @@ export function App() {
     if (session.status === 'ready') return watchNotifications();
     return undefined;
   }, [session.status]);
+  useEffect(() => (session.status === 'ready' ? installHotkeys() : undefined), [session.status]);
 
   if (session.status === 'loading' || !iconSetReady(icons)) {
     return <div class="app-loading"><Loading /></div>;
@@ -280,6 +283,7 @@ export function App() {
         {mode === 'advanced' && viewport !== 'mobile' ? <AdvancedLayout path={path} /> : <SingleLayout path={path} viewport={viewport} />}
       </Fragment>
       <ModalHost />
+      <HoverCardHost />
       <ToastHost />
     </>
   );

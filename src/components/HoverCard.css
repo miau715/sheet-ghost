@@ -1,0 +1,32 @@
+.hover-card {
+  position: fixed;
+  z-index: var(--z-menu);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: min(var(--size-popover-width), calc(100vw - var(--space-4) * 2));
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-surface);
+  background: var(--color-bg-raised);
+  color: var(--color-text);
+  box-shadow: var(--shadow-menu);
+}
+.hover-card__head { display: flex; align-items: center; gap: var(--space-4); min-width: 0; color: inherit; text-decoration: none; }
+.hover-card__note {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-md);
+}
+.hover-card__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.hover-card__counts { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); color: var(--color-text-secondary); font-size: var(--font-size-md); }
+.hover-card__counts strong { color: var(--color-text); }
+.hover-card__badge {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  font-size: var(--font-size-xs);
+}

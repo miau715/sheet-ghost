@@ -43,4 +43,6 @@ export const messages = {
   'footer.privacy': '隱私權',
   'footer.getApps': '應用程式',
   'footer.source': '原始碼',
+  'shortcuts.favourite': '喜歡或取消喜歡',
+  'shortcuts.bookmark': '儲存或取消儲存嘟文',
 };

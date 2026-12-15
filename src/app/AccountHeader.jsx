@@ -51,7 +51,7 @@ function HandleInfo({ username, server }) {
   );
 }
 
-function FollowButton({ account, rel }) {
+export function FollowButton({ account, rel }) {
   if (!rel) return null;
   if (rel.blocking) {
     return <Button variant="danger" onClick={() => accountAction(account.id, 'unblock')}>{t('account.unblock')}</Button>;

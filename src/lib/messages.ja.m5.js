@@ -39,4 +39,6 @@ export const messages = {
   'footer.privacy': 'プライバシー',
   'footer.getApps': 'アプリ',
   'footer.source': 'ソースコード',
+  'shortcuts.favourite': 'いいね／取り消し',
+  'shortcuts.bookmark': '投稿を保存／保存を取り消す',
 };

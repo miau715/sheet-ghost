@@ -43,4 +43,6 @@ export const messages = {
   'footer.privacy': 'Privacy',
   'footer.getApps': 'Apps',
   'footer.source': 'Source code',
+  'shortcuts.favourite': 'Like or unlike',
+  'shortcuts.bookmark': 'Save or unsave the post',
 };

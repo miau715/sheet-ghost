@@ -148,6 +148,7 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
       class={`status status--${variant}${indented ? ' status--indented' : ''}${unread ? ' is-unread' : ''}`}
       onClick={onClick}
       tabIndex={isDetail ? -1 : 0}
+      data-status-id={status.id}
       aria-label={`${status.account.display_name || status.account.username}: ${status.spoiler_text || ''}`}
       onKeyDown={(e) => { if (e.key === 'Enter' && e.target === e.currentTarget) navigate(statusPath(status)); }}
     >

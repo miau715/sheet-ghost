@@ -105,6 +105,7 @@ export function ActionBar({ status, variant = 'timeline', arrangement = 'spread'
         size={size}
         counter={showCounts ? (grouped ? count(status.replies_count) : obfuscatedCount(status.replies_count)) : undefined}
         onClick={() => startReply(status)}
+        data-hotkey="reply"
       />
       <IconButton
         icon="boost"
@@ -116,6 +117,7 @@ export function ActionBar({ status, variant = 'timeline', arrangement = 'spread'
         disabled={!canBoost}
         aria-pressed={!!status.reblogged}
         counter={showCounts ? count(status.reblogs_count) : undefined}
+        data-hotkey="boost"
         onClick={() => run(toggleStatus(status.id, 'reblog', !status.reblogged ? { visibility: 'public' } : undefined))}
       />
       <IconButton
@@ -127,6 +129,7 @@ export function ActionBar({ status, variant = 'timeline', arrangement = 'spread'
         aria-pressed={!!status.favourited}
         counter={showCounts ? count(status.favourites_count) : undefined}
         onClick={() => run(toggleStatus(status.id, 'favourite'))}
+        data-hotkey="favourite"
       />
       {grouped && <span class="action-bar__spacer" />}
       <IconButton
@@ -137,6 +140,7 @@ export function ActionBar({ status, variant = 'timeline', arrangement = 'spread'
         active={status.bookmarked}
         aria-pressed={!!status.bookmarked}
         onClick={() => run(toggleStatus(status.id, 'bookmark'))}
+        data-hotkey="bookmark"
       />
       <DropdownMenu
         items={items}
