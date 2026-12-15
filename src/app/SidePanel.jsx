@@ -136,7 +136,7 @@ function Block({ type, nav, path, compact, composeMode }) {
           )}
         />
       );
-    case 'search': return <SearchForm />;
+    case 'search': return <SearchForm inPanel />;
     case 'account': return <AccountRow account={me} size="sm" flush />;
     case 'compose':
       return composeMode === 'panel'

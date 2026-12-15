@@ -4,6 +4,7 @@ import { Column, ColumnEmpty } from '../components/Column.jsx';
 import { Tabs } from '../components/Tabs.jsx';
 import { Button } from '../components/Button.jsx';
 import { TextInput } from '../components/Form.jsx';
+import { SearchForm, panelSearchForms } from '../components/SearchForm.jsx';
 import { Loading } from '../components/LoadMore.jsx';
 import { HashtagRow } from '../components/HashtagRow.jsx';
 import { AccountRow } from '../components/AccountRow.jsx';
@@ -104,6 +105,9 @@ export function ExploreColumn({ column, frame }) {
 export function SearchColumn({ column, frame }) {
   const q = column.params.q || '';
   const type = column.params.type || 'all';
+  // The box to search with: a side panel may hold one (Mastodon 4); otherwise it is here, at the
+  // top of the page (Mastodon 5's compact navigation only links to this page).
+  const ownForm = useStore(panelSearchForms) === 0;
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
 
@@ -134,6 +138,7 @@ export function SearchColumn({ column, frame }) {
 
   return (
     <Column {...frame} icon="search" title={q ? t('search.resultsFor', { q }) : t('column.search')}>
+      {ownForm && <div class="search-results__form"><SearchForm initial={q} autoFocus={!q} /></div>}
       {q && (
         <Tabs
           label={t('column.search')}
