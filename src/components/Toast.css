@@ -7,7 +7,16 @@
   flex-direction: column;
   gap: var(--space-4);
   pointer-events: none;
+  /* Undo the browser's popover box (centred, bordered, with a background). */
+  top: auto;
+  right: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
 }
+
 .toast {
   max-width: min(var(--size-dialog-width), calc(100vw - var(--space-9) * 2));
   padding: var(--space-6) var(--space-8);
