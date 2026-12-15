@@ -11,19 +11,23 @@ import './AppearanceSettings.css';
 // only the multi-column layout uses, is shown with the layout mode.)
 const SELECTS = ['language', 'scheme', 'palette', 'contrast', 'font', 'icons', 'shape', 'avatar', 'navStyle', 'card', 'columnHeader', 'wording', 'emojiSize'];
 
-/** One appearance option as a labelled drop-down. */
-export function AppearanceSelect({ option }) {
+/**
+ * One appearance option as a labelled drop-down. hideLabel: no visible label (the label is
+ * still given to screen readers), for places where the options speak for themselves.
+ */
+export function AppearanceSelect({ option, hideLabel = false }) {
   const value = useStore(appearanceStore, (a) => a[option]);
-  return (
-    <Field id={`appearance-${option}`} label={t(`appearance.${option}`)}>
-      <Select
-        id={`appearance-${option}`}
-        value={value}
-        onChange={(v) => setAppearance(option, v)}
-        options={APPEARANCE_OPTIONS[option].map((v) => ({ value: v, label: t(`appearance.${option}.${v}`) }))}
-      />
-    </Field>
+  const select = (
+    <Select
+      id={`appearance-${option}`}
+      value={value}
+      onChange={(v) => setAppearance(option, v)}
+      options={APPEARANCE_OPTIONS[option].map((v) => ({ value: v, label: t(`appearance.${option}.${v}`) }))}
+      aria-label={hideLabel ? t(`appearance.${option}`) : undefined}
+    />
   );
+  if (hideLabel) return select;
+  return <Field id={`appearance-${option}`} label={t(`appearance.${option}`)}>{select}</Field>;
 }
 
 export function AppearanceSettings() {

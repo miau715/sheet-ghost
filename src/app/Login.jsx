@@ -4,6 +4,7 @@ import { Button } from '../components/Button.jsx';
 import { Field, TextInput } from '../components/Form.jsx';
 import { beginLogin } from '../api/auth.js';
 import { t } from '../lib/i18n.js';
+import { AppearanceSelect } from './AppearanceSettings.jsx';
 import './Login.css';
 
 const FEATURES = ['layout', 'appearance', 'backup', 'languages'];
@@ -29,7 +30,11 @@ export function Login({ error }) {
   return (
     <main class="login">
       <form class="login__card" onSubmit={submit}>
-        <h1 class="login__title">Sheet Ghost</h1>
+        <div class="login__header">
+          <h1 class="login__title">Sheet Ghost</h1>
+          {/* In case the language picked from the browser is not one the user reads */}
+          <AppearanceSelect option="language" hideLabel />
+        </div>
         <div class="login__about">
           <p class="login__tagline">{t('login.tagline')}</p>
           <ul class="login__features">
