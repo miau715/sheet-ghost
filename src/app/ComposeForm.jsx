@@ -260,6 +260,9 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
   // reader. The writer can undo it; an undone address is left alone in this draft from then on.
   const swapPastedPostUrls = async (pasted) => {
     if (!appPostUrlsIn(pasted).length) return;
+    // The paste event comes before the browser puts the text in: wait for that, or a post that
+    // is already known (found at once) would be looked for in text that does not have it yet.
+    await new Promise((resolve) => { setTimeout(resolve, 0); });
     const { replaced } = await replaceAppPostUrls(pasted, { keep: composeStore.get().keepUrls });
     const before = composeStore.get();
     const done = replaced.filter(([u]) => before.text.includes(u) && !before.keepUrls.includes(u));
