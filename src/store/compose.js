@@ -19,6 +19,7 @@ function defaults() {
     inReplyTo: null, // status object
     editId: null,
     focusSeq: 0, // bump to ask the form to focus itself
+    keepUrls: [], // this app's post addresses the writer chose to keep (undid the swap)
   };
 }
 

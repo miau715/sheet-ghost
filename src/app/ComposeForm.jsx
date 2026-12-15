@@ -20,11 +20,14 @@ import { appearanceStore } from '../store/appearance.js';
 import { api, sessionStore, instanceLimits } from '../store/session.js';
 import { putStatus, putAccount } from '../store/entities.js';
 import { randomString } from '../api/auth.js';
+import { appPostUrlsIn, replaceAppPostUrls } from '../store/originalPost.js';
 import './ComposeForm.css';
 
 const VISIBILITIES = ['public', 'unlisted', 'private', 'direct'];
 const VIS_ICON = { public: 'public', unlisted: 'unlisted', private: 'lock', direct: 'mail' };
 
+// How long sending waits to look up original post addresses before sending the text as it is.
+const POST_URL_LOOKUP_LIMIT = 5000;
 const update = (patch) => composeStore.set((s) => ({ ...s, ...(typeof patch === 'function' ? patch(s) : patch) }));
 
 function durationLabel(sec) {
@@ -228,9 +231,47 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
   // cannot go with media.
   const onPaste = (e) => {
     const files = [...(e.clipboardData?.files || [])].filter((f) => /^(image|video|audio)\//.test(f.type));
-    if (!files.length || s.poll) return;
-    e.preventDefault();
-    addFiles(files);
+    if (files.length && !s.poll) {
+      e.preventDefault();
+      addFiles(files);
+      return;
+    }
+    swapPastedPostUrls(e.clipboardData?.getData('text') || '');
+  };
+
+  // An address of this app pasted for a post is pasted as it is, then, once the post's original
+  // address is known, replaced by that one (if it is still in the text), which works for every
+  // reader. The writer can undo it; an undone address is left alone in this draft from then on.
+  const swapPastedPostUrls = async (pasted) => {
+    if (!appPostUrlsIn(pasted).length) return;
+    const { replaced } = await replaceAppPostUrls(pasted, { keep: composeStore.get().keepUrls });
+    const before = composeStore.get();
+    const done = replaced.filter(([u]) => before.text.includes(u) && !before.keepUrls.includes(u));
+    if (!done.length) return;
+    const swap = (text, from, to) => done.reduce((acc, pair) => acc.split(pair[from]).join(pair[to]), text);
+    const el = textRef.current;
+    const caret = el && document.activeElement === el ? el.selectionStart : null;
+    const text = swap(before.text, 0, 1);
+    update({ text });
+    if (caret !== null) {
+      // The pasted address sits before the caret: keep the caret after it.
+      const pos = Math.max(0, Math.min(text.length, caret + text.length - before.text.length));
+      requestAnimationFrame(() => textRef.current?.setSelectionRange(pos, pos));
+    }
+    toast(t('compose.originalUrl'), 'info', {
+      action: {
+        label: t('compose.undoOriginalUrl'),
+        onClick: () => update((st) => ({ text: swap(st.text, 1, 0), keepUrls: [...st.keepUrls, ...done.map(([u]) => u)] })),
+      },
+    });
+  };
+
+  /** The text to send: this app's post addresses become the originals; never holds posting up. */
+  const textToSend = async () => {
+    if (!appPostUrlsIn(s.text).length) return s.text;
+    const timeout = new Promise((resolve) => { setTimeout(() => resolve(null), POST_URL_LOOKUP_LIMIT); });
+    const result = await Promise.race([replaceAppPostUrls(s.text, { keep: s.keepUrls }).catch(() => null), timeout]);
+    return result?.text ?? s.text;
   };
 
   const describe = (media) => openModal((close) => (
@@ -253,8 +294,10 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
     e?.preventDefault();
     if (!canPost) return;
     setBusy(true);
+    const text = await textToSend();
+    if (text !== s.text) update({ text });
     const body = {
-      status: s.text,
+      status: text,
       spoiler_text: s.spoilerOn ? s.spoiler : '',
       sensitive: s.media.length ? s.sensitive || (s.spoilerOn && !!s.spoiler) : undefined,
       visibility: s.visibility,

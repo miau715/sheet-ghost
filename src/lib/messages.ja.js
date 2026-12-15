@@ -534,6 +534,8 @@ export const messages = {
   'compose.language': '投稿の言語',
   'compose.languageAuto': '自動判定',
   'compose.posted': '投稿しました',
+  'compose.originalUrl': '元の投稿のURLに変更しました',
+  'compose.undoOriginalUrl': '元に戻す',
   'compose.edited': '変更を保存しました',
 
   // account

@@ -534,6 +534,8 @@ export const messages = {
   'compose.language': '嘟文語言',
   'compose.languageAuto': '自動偵測',
   'compose.posted': '已發嘟',
+  'compose.originalUrl': '已改成原嘟網址',
+  'compose.undoOriginalUrl': '復原',
   'compose.edited': '已儲存變更',
 
   // account

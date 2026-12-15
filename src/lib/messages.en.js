@@ -552,6 +552,8 @@ export const messages = {
   'compose.language': 'Post language',
   'compose.languageAuto': 'Detect automatically',
   'compose.posted': 'Posted',
+  'compose.originalUrl': 'Changed to the post’s original address',
+  'compose.undoOriginalUrl': 'Undo',
   'compose.edited': 'Changes saved',
 
   // account
