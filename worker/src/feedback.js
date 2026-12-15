@@ -13,6 +13,7 @@ export function parseReport(body) {
   if (!TYPES.includes(type)) return null;
   if (typeof message !== 'string' || !message.trim() || message.length > MESSAGE_MAX) return null;
   if (typeof contact !== 'string' || contact.length > CONTACT_MAX) return null;
+  if (contact.trim() && !EMAIL.test(contact.trim())) return null; // email only, or nothing
   if (typeof token !== 'string' || !token) return null;
   let debugText = '';
   if (debug !== null) {
@@ -41,7 +42,7 @@ const encodeHeader = (text) => `=?UTF-8?B?${base64(text)}?=`;
 export function reportText({ type, message, contact, debugText }) {
   const label = type === 'bug' ? '問題回報' : '許願';
   const firstLine = message.split('\n')[0].slice(0, 60);
-  const parts = [message, '', '—', `聯絡方式：${contact || '（未填）'}`];
+  const parts = [message, '', '—', `聯絡 email：${contact || '（未填）'}`];
   if (debugText) parts.push('', '除錯資訊：', debugText);
   return { subject: `[Sheet Ghost ${label}] ${firstLine}`, body: parts.join('\n') };
 }

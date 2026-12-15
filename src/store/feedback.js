@@ -15,6 +15,9 @@ export const FEEDBACK_TYPES = ['bug', 'wish'];
 export const MESSAGE_MAX = 5000;
 export const CONTACT_MAX = 200;
 
+/** The contact, when given, is an email address (the Worker checks the same). */
+export const isEmail = (s) => /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(s);
+
 /* global __APP_VERSION__, __APP_BUILD__ */
 const version = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev';
 const build = typeof __APP_BUILD__ === 'string' ? __APP_BUILD__ : 'dev';

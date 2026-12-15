@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { allowedOrigins, parseReport, rawEmail, reportText, MESSAGE_MAX } from '../worker/src/feedback.js';
 
 vi.mock('../src/store/session.js', () => ({ api: () => ({ get: vi.fn() }), streaming: () => ({ subscribe: () => () => {} }) }));
-const { debugInfo } = await import('../src/store/feedback.js');
+const { debugInfo, isEmail } = await import('../src/store/feedback.js');
 
 const ok = { type: 'bug', message: ' 按鈕壞了 ', contact: 'me@example.com', debug: { a: 1 }, token: 't' };
 
@@ -20,6 +20,16 @@ describe('feedback worker', () => {
     expect(parseReport({ ...ok, token: '' })).toBe(null);
     expect(parseReport({ ...ok, debug: 'text' })).toBe(null);
     expect(parseReport({ ...ok, debug: { big: 'x'.repeat(5000) } })).toBe(null);
+  });
+
+  it('takes only an email address as the contact, or none', () => {
+    expect(parseReport({ ...ok, contact: '' }).contact).toBe('');
+    expect(parseReport({ ...ok, contact: ' me@example.com ' }).contact).toBe('me@example.com');
+    expect(parseReport({ ...ok, contact: '@bob@mastodon.social' })).toBe(null);
+    expect(parseReport({ ...ok, contact: 'bob' })).toBe(null);
+    expect(isEmail('me@example.com')).toBe(true);
+    expect(isEmail('@bob@mastodon.social')).toBe(false);
+    expect(isEmail('me@localhost')).toBe(false);
   });
 
   it('reads the allowed origins', () => {

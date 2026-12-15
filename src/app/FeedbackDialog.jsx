@@ -9,7 +9,7 @@ import { t, locale } from '../lib/i18n.js';
 import { loadTurnstile } from '../lib/turnstile.js';
 import { resolveTone, appearanceStore } from '../store/appearance.js';
 import {
-  CONTACT_MAX, debugInfo, FEEDBACK_TYPES, FeedbackError, MESSAGE_MAX, sendFeedback, TURNSTILE_SITE_KEY,
+  CONTACT_MAX, debugInfo, isEmail, FEEDBACK_TYPES, FeedbackError, MESSAGE_MAX, sendFeedback, TURNSTILE_SITE_KEY,
 } from '../store/feedback.js';
 import './FeedbackDialog.css';
 
@@ -47,13 +47,15 @@ function FeedbackDialog({ onClose }) {
   const [type, setType] = useState('bug');
   const [message, setMessage] = useState('');
   const [contact, setContact] = useState('');
+  const [contactLeft, setContactLeft] = useState(false); // judged only after leaving the field
   const [withDebug, setWithDebug] = useState(true);
   const [token, setToken] = useState(null);
   const [resetKey, setResetKey] = useState(0);
   const [busy, setBusy] = useState(false);
   const debug = useRef(debugInfo()).current;
 
-  const canSend = message.trim() && token && !busy;
+  const contactOk = !contact.trim() || isEmail(contact.trim());
+  const canSend = message.trim() && contactOk && token && !busy;
   const send = async () => {
     if (!canSend) return;
     setBusy(true);
@@ -91,8 +93,22 @@ function FeedbackDialog({ onClose }) {
         <Field id="feedback-message" label={t('feedback.message')} hint={t(`feedback.messageHint.${type}`)}>
           <Textarea id="feedback-message" value={message} onInput={setMessage} maxLength={MESSAGE_MAX} rows={6} required />
         </Field>
-        <Field id="feedback-contact" label={t('feedback.contact')} hint={t('feedback.contactHint')}>
-          <TextInput id="feedback-contact" value={contact} onInput={setContact} maxLength={CONTACT_MAX} autocomplete="email" />
+        <Field
+          id="feedback-contact"
+          label={t('feedback.contact')}
+          hint={t('feedback.contactHint')}
+          error={contactLeft && !contactOk ? t('feedback.contactInvalid') : null}
+        >
+          <TextInput
+            id="feedback-contact"
+            type="email"
+            value={contact}
+            onInput={setContact}
+            onBlur={() => setContactLeft(true)}
+            maxLength={CONTACT_MAX}
+            autocomplete="email"
+            aria-invalid={contactLeft && !contactOk}
+          />
         </Field>
         <div class="feedback-dialog__debug">
           <Check checked={withDebug} onChange={setWithDebug} label={t('feedback.debug')} hint={t('feedback.debugHint')} />

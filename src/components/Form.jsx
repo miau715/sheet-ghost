@@ -3,12 +3,14 @@ import { Icon } from './Icon.jsx';
 import './Form.css';
 
 /** Label + hint wrapper around a control. */
-export function Field({ label, hint, children, id }) {
+export function Field({ label, hint, error, children, id }) {
   return (
     <div class="field">
       {label && <label class="field__label" for={id}>{label}</label>}
       {children}
-      {hint && <div class="field__hint">{hint}</div>}
+      {error
+        ? <div class="field__hint field__hint--error" role="alert">{error}</div>
+        : hint && <div class="field__hint">{hint}</div>}
     </div>
   );
 }
