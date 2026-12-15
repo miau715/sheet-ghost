@@ -4,6 +4,8 @@ import { IconButton } from './Button.jsx';
 import { Dialog, openModal } from './Dialog.jsx';
 import { t } from '../lib/i18n.js';
 import { httpUrl } from '../lib/html.js';
+import { useStore } from '../lib/store.js';
+import { appearanceStore, playsAnimations } from '../store/appearance.js';
 import './MediaGallery.css';
 
 function focusPosition(m) {
@@ -75,15 +77,20 @@ export function MediaGallery({ media, sensitive, defaultVisible = !sensitive }) 
 }
 
 function MediaThumb({ media: m, hidden, onOpen }) {
+  const autoplay = useStore(appearanceStore, playsAnimations);
   const alt = m.description || '';
   const pos = focusPosition(m);
   if (hidden) {
     return m.blurhash || m.preview_url ? <span class="media-gallery__placeholder" /> : null;
   }
   if (m.type === 'gifv') {
+    // Without autoplay (the appearance option) a GIF plays while the pointer or focus is on it.
+    const play = (e) => e.currentTarget.querySelector('video')?.play().catch(() => {});
+    const stop = (e) => { const v = e.currentTarget.querySelector('video'); if (v) { v.pause(); v.currentTime = 0; } };
+    const hover = autoplay ? {} : { onMouseEnter: play, onMouseLeave: stop, onFocus: play, onBlur: stop };
     return (
-      <button type="button" class="media-gallery__button" onClick={onOpen} data-hotkey="media-open" aria-label={alt || t('media.gifv')}>
-        <video class="media-gallery__media" src={m.url} poster={m.preview_url} muted loop autoplay playsinline aria-label={alt} />
+      <button type="button" class="media-gallery__button" onClick={onOpen} data-hotkey="media-open" aria-label={alt || t('media.gifv')} {...hover}>
+        <video class="media-gallery__media" src={m.url} poster={m.preview_url} muted loop autoplay={autoplay} preload={autoplay ? 'auto' : 'metadata'} playsinline aria-label={alt} />
         <span class="media-gallery__badge">GIF</span>
       </button>
     );

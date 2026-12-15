@@ -9,7 +9,7 @@ import './AppearanceSettings.css';
 
 // Options shown as drop-downs, in this order. (accent has its own colour picker; deck, which
 // only the multi-column layout uses, is shown with the layout mode.)
-const SELECTS = ['language', 'scheme', 'palette', 'contrast', 'font', 'icons', 'shape', 'avatar', 'navStyle', 'card', 'profile', 'columnHeader', 'compose', 'wording', 'postText', 'emojiSize'];
+const SELECTS = ['language', 'scheme', 'palette', 'contrast', 'font', 'icons', 'shape', 'avatar', 'navStyle', 'card', 'profile', 'columnHeader', 'compose', 'wording', 'postText', 'autoplay', 'emojiSize'];
 
 /**
  * One appearance option as a labelled drop-down. hideLabel: no visible label (the label is

@@ -9,6 +9,7 @@
 // What the side panels contain is part of the layout (src/store/layout.js); a preset fills those too.
 import { createStore } from '../lib/store.js';
 import { applyPanelPreset } from './layout.js';
+import { setEmojiAnimation } from '../lib/html.js';
 
 const KEY = 'sg.appearance';
 
@@ -31,11 +32,12 @@ export const APPEARANCE_OPTIONS = {
   wording: ['m4', 'm5'],
   emojiSize: ['small', 'medium', 'large'], // emoji in the emoji picker
   postText: ['small', 'medium', 'large', 'xlarge'], // size of the text of posts
+  autoplay: ['auto', 'on', 'off'], // GIFs and animated emoji: follow the system's reduced-motion setting | always | on hover only
   language: ['auto', 'zh-TW', 'en', 'ja'], // interface language; auto = the browser's
 };
 
 /** Personal options the presets leave as they are. */
-const NOT_IN_PRESETS = ['emojiSize', 'postText', 'language'];
+const NOT_IN_PRESETS = ['emojiSize', 'postText', 'autoplay', 'language'];
 
 export const PRESETS = {
   m4: {
@@ -49,7 +51,7 @@ export const PRESETS = {
 };
 
 /** First use: the Mastodon 5 look. */
-export const DEFAULT_APPEARANCE = { ...PRESETS.m5, emojiSize: 'small', postText: 'medium', language: 'auto' };
+export const DEFAULT_APPEARANCE = { ...PRESETS.m5, emojiSize: 'small', postText: 'medium', autoplay: 'auto', language: 'auto' };
 
 const VERSION = 6;
 function upgrade(raw) {
@@ -104,6 +106,14 @@ function load() {
 }
 
 export const appearanceStore = createStore(load());
+
+/** Whether GIFs and animated emoji play by themselves, by the autoplay option. */
+export function playsAnimations(a = appearanceStore.get()) {
+  if (a.autoplay === 'on') return true;
+  if (a.autoplay === 'off') return false;
+  return !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+setEmojiAnimation(() => playsAnimations());
 appearanceStore.subscribe((s) => {
   try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* storage full or disabled */ }
 });

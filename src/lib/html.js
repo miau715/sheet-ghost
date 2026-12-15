@@ -24,8 +24,13 @@ export function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+// Whether custom emoji are drawn animated; the appearance store sets this from its option.
+let animateEmoji = () => true;
+export function setEmojiAnimation(fn) { animateEmoji = fn; }
+const emojiSrc = (e) => (animateEmoji() ? e.url : httpUrl(e.static_url) || e.url);
+
 function emojiImg(e) {
-  const src = escapeHtml(e.url);
+  const src = escapeHtml(emojiSrc(e));
   const code = escapeHtml(`:${e.shortcode}:`);
   return `<img class="custom-emoji" src="${src}" alt="${code}" title="${code}" draggable="false">`;
 }
@@ -67,7 +72,7 @@ function emojifyNodes(root, emojis) {
       parts.push(text.slice(last, m.index));
       const img = doc.createElement('img');
       img.className = 'custom-emoji';
-      img.src = e.url;
+      img.src = emojiSrc(e);
       img.alt = img.title = `:${e.shortcode}:`;
       img.draggable = false;
       parts.push(img);

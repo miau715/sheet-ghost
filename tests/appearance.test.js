@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyToDocument, matchingPreset, PRESETS, sanitizeAppearance, DEFAULT_APPEARANCE } from '../src/store/appearance.js';
+import { applyToDocument, matchingPreset, PRESETS, sanitizeAppearance, DEFAULT_APPEARANCE, playsAnimations } from '../src/store/appearance.js';
 
 describe('appearance options', () => {
   it('starts with the Mastodon 5 look and falls back to it for missing or unknown values', () => {
@@ -241,5 +241,19 @@ describe('side panels', () => {
     expect(layoutStore.get().panels.left[0].type).toBe('server');
     applyPreset('m4');
     expect(layoutStore.get().panels.left.map((b) => b.type)).toEqual(['search', 'account', 'compose', 'bottomArea', 'footer']);
+  });
+});
+
+describe('autoplay', () => {
+  it('plays or not as chosen, and is left alone by the presets', () => {
+    expect(playsAnimations({ autoplay: 'on' })).toBe(true);
+    expect(playsAnimations({ autoplay: 'off' })).toBe(false);
+    expect(DEFAULT_APPEARANCE.autoplay).toBe('auto');
+    expect(PRESETS.m4.autoplay).toBeUndefined();
+  });
+  it('follows reduced motion on auto', () => {
+    const real = globalThis.matchMedia;
+    globalThis.matchMedia = (q) => ({ matches: q.includes('reduce') });
+    try { expect(playsAnimations({ autoplay: 'auto' })).toBe(false); } finally { globalThis.matchMedia = real; }
   });
 });

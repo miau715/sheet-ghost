@@ -14,7 +14,7 @@ import { navigate, statusPath, accountPath } from '../lib/router.js';
 import { useStore } from '../lib/store.js';
 import { useStatus } from '../store/entities.js';
 import { sessionStore } from '../store/session.js';
-import { appearanceStore } from '../store/appearance.js';
+import { appearanceStore, playsAnimations } from '../store/appearance.js';
 import { translateStatus } from '../store/actions.js';
 import './StatusCard.css';
 
@@ -64,6 +64,7 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
   const inner = useStatus(wrapper?.reblog?.id);
   const prefs = useStore(sessionStore, (s) => s.preferences);
   const cardLayout = useStore(appearanceStore, (a) => a.card);
+  const animate = useStore(appearanceStore, playsAnimations); // custom emoji in the text
   const status = wrapper?.reblog ? inner || wrapper.reblog : wrapper;
 
   const [expanded, setExpanded] = useState(() => !!prefs['reading:expand:spoilers']);
@@ -71,8 +72,8 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
   const [showTranslation, setShowTranslation] = useState(false);
   const [translating, setTranslating] = useState(false);
 
-  const contentHtml = useMemo(() => status && renderContent(status.content, status), [status?.content, status?.emojis]);
-  const spoilerHtml = useMemo(() => status && emojifyText(status.spoiler_text, status.emojis), [status?.spoiler_text]);
+  const contentHtml = useMemo(() => status && renderContent(status.content, status), [status?.content, status?.emojis, animate]);
+  const spoilerHtml = useMemo(() => status && emojifyText(status.spoiler_text, status.emojis), [status?.spoiler_text, animate]);
 
   if (!wrapper || !status) return null;
 
