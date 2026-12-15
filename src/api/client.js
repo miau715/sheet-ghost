@@ -34,6 +34,9 @@ export function buildQuery(params) {
 export function createClient({ origin, token }) {
   async function request(method, path, { params, body, form, signal, headers: extraHeaders } = {}) {
     const url = path.startsWith('http') ? path : `${origin}${path}${buildQuery(params)}`;
+    // Absolute URLs come from the server's Link headers (pagination): the token goes only to
+    // the server it belongs to.
+    if (path.startsWith('http') && new URL(path).origin !== origin) throw new ApiError('Cross-origin URL', 0, null);
     const headers = { ...extraHeaders };
     if (token) headers.Authorization = `Bearer ${token}`;
     let payload;
