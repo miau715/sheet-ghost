@@ -501,6 +501,7 @@ export const messages = {
   'compose.uploadFailed': 'アップロードに失敗しました',
   'compose.markSensitive': 'メディアを閲覧注意にする',
   'compose.describe': '説明を追加',
+  'compose.focusHint': '画像をクリックして焦点を選んでください。サムネイルでこの位置が表示されます。',
   'compose.describeLabel': '視覚に障害のある人のためにメディアを説明',
   'compose.describeHint': '代替テキスト（ALT）は画像が見えないときに読み上げられます。',
   'compose.addPoll': 'アンケートを追加',

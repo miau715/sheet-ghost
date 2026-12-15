@@ -519,6 +519,7 @@ export const messages = {
   'compose.uploadFailed': 'Upload failed',
   'compose.markSensitive': 'Mark media as sensitive',
   'compose.describe': 'Add description',
+  'compose.focusHint': 'Click the image to choose its focal point, which thumbnails keep in view.',
   'compose.describeLabel': 'Describe this for people with visual impairments',
   'compose.describeHint': 'The alt text is read out when the image cannot be seen.',
   'compose.addPoll': 'Add a poll',

@@ -45,17 +45,45 @@ async function uploadFile(file) {
   return media;
 }
 
+/** Focus as Mastodon stores it: x and y from -1 to 1, y pointing up; the centre is 0,0. */
+const focusOf = (media) => media.meta?.focus || { x: 0, y: 0 };
+
+/**
+ * The point of an image to keep in view when thumbnails crop it: click the image to set it.
+ * The marker's place is worked out from the chosen point, so it is set inline.
+ */
+function FocalPointPicker({ src, focus, onChange }) {
+  const pick = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * 2 - 1;
+    const y = 1 - ((e.clientY - r.top) / r.height) * 2;
+    const round = (v) => Math.round(Math.max(-1, Math.min(1, v)) * 100) / 100;
+    onChange({ x: round(x), y: round(y) });
+  };
+  return (
+    <div class="focal-picker">
+      <button type="button" class="focal-picker__image" onClick={pick} aria-label={t('compose.focusHint')}>
+        <img src={src} alt="" />
+        <span class="focal-picker__marker" style={{ left: `${((focus.x + 1) / 2) * 100}%`, top: `${((1 - focus.y) / 2) * 100}%` }} />
+      </button>
+      <p class="focal-picker__hint">{t('compose.focusHint')}</p>
+    </div>
+  );
+}
+
 function MediaDescriptionDialog({ media, onSave, onClose }) {
   const [text, setText] = useState(media.description || '');
+  const [focus, setFocus] = useState(() => focusOf(media));
+  const isImage = media.type === 'image';
   return (
     <Dialog
       title={t('compose.describe')}
       size="wide"
       onClose={onClose}
-      footer={<Button onClick={() => { onSave(text); onClose(); }}>{t('common.save')}</Button>}
+      footer={<Button onClick={() => { onSave(text, isImage ? focus : undefined); onClose(); }}>{t('common.save')}</Button>}
     >
       <div class="compose-form__describe">
-        {media.type === 'image' && <img class="compose-form__describe-preview" src={media.preview_url || media.url} alt="" />}
+        {isImage && <FocalPointPicker src={media.preview_url || media.url} focus={focus} onChange={setFocus} />}
         <Field label={t('compose.describeLabel')} hint={t('compose.describeHint')} id="media-desc">
           <Textarea id="media-desc" value={text} onInput={setText} maxLength={1500} rows={5} />
         </Field>
@@ -209,9 +237,14 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
     <MediaDescriptionDialog
       media={media}
       onClose={close}
-      onSave={async (description) => {
-        update((st) => ({ media: st.media.map((m) => (m.id === media.id ? { ...m, description } : m)) }));
-        if (!s.editId) api().put(`/api/v1/media/${media.id}`, { description }).catch((e) => toast(e.message, 'error'));
+      onSave={async (description, focus) => {
+        const withFocus = (m) => (focus ? { ...m, meta: { ...m.meta, focus } } : m);
+        update((st) => ({ media: st.media.map((m) => (m.id === media.id ? withFocus({ ...m, description }) : m)) }));
+        // Editing a published post sends both with the post itself (media_attributes).
+        if (!s.editId) {
+          api().put(`/api/v1/media/${media.id}`, { description, focus: focus ? `${focus.x},${focus.y}` : undefined })
+            .catch((e) => toast(e.message, 'error'));
+        }
       }}
     />
   ));
@@ -233,7 +266,11 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
     try {
       let status;
       if (s.editId) {
-        body.media_attributes = s.media.map((m) => ({ id: m.id, description: m.description || '' }));
+        body.media_attributes = s.media.map((m) => ({
+          id: m.id,
+          description: m.description || '',
+          focus: m.meta?.focus ? `${m.meta.focus.x},${m.meta.focus.y}` : undefined,
+        }));
         status = await api().put(`/api/v1/statuses/${s.editId}`, body);
       } else {
         status = await api().post('/api/v1/statuses', body, { headers: { 'Idempotency-Key': randomString(16) } });

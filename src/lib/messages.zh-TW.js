@@ -501,6 +501,7 @@ export const messages = {
   'compose.uploadFailed': '上傳失敗',
   'compose.markSensitive': '將媒體標記為敏感內容',
   'compose.describe': '加入說明',
+  'compose.focusHint': '點圖片選擇焦點：縮圖裁切時會保留這個位置。',
   'compose.describeLabel': '為視障者描述這個媒體',
   'compose.describeHint': '替代文字（ALT）會在無法看到圖片時被讀出來。',
   'compose.addPoll': '加入投票',

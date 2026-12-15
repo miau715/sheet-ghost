@@ -93,7 +93,6 @@
 .compose-form__submit { display: flex; }
 
 .compose-form__describe { display: flex; flex-direction: column; gap: var(--space-8); }
-.compose-form__describe-preview { max-height: calc(var(--size-media-height) * 1.2); object-fit: contain; border-radius: var(--radius-surface); }
 
 /* Header arrangement (Mastodon 5): visibility and language above the text; the tools,
    counter and submit button in a row under the box. */
@@ -102,3 +101,20 @@
 .compose-form__spoiler > :first-child { flex: 1; min-width: 0; }
 .compose-form--header .compose-form__toolbar { padding: 0; border-top: 0; gap: var(--space-2); }
 .compose-form--header .compose-form__counter { font-family: var(--font-family-mono); font-size: var(--font-size-sm); }
+
+/* Choosing an image's focal point in the description dialog. */
+.focal-picker { display: flex; flex-direction: column; gap: var(--space-4); align-items: center; }
+.focal-picker__image { position: relative; display: inline-flex; padding: 0; border: 0; border-radius: var(--radius-surface); background: none; cursor: crosshair; overflow: hidden; }
+.focal-picker__image img { display: block; max-width: 100%; max-height: calc(var(--size-media-height) * 1.2); object-fit: contain; }
+.focal-picker__image:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+.focal-picker__marker {
+  position: absolute;
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+  border: var(--border-width-thick) solid var(--color-text-on-media);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 0 0 1px var(--color-bg-media-overlay), inset 0 0 0 1px var(--color-bg-media-overlay);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.focal-picker__hint { margin: 0; color: var(--color-text-muted); font-size: var(--font-size-sm); }
