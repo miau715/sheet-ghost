@@ -35,6 +35,8 @@ export const messages = {
   'status.bookmark': '儲存嘟文',
   'status.unbookmark': '取消儲存',
   'status.favouritesCount': '個喜歡',
+  'status.repliesCount': '則回嘟',
+  'status.boostsCount': '則轉嘟',
   'status.redraftConfirm': '確定要刪除這則嘟文並重新編輯嗎？喜歡和轉嘟會消失，回覆會變成孤立的嘟文。',
   'compose.title': '發表嘟文',
   'compose.newPost': '新增嘟文',

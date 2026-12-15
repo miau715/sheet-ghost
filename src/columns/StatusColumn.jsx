@@ -4,7 +4,10 @@ import { Column, ColumnEmpty } from '../components/Column.jsx';
 import { Loading } from '../components/LoadMore.jsx';
 import { StatusCard } from '../components/StatusCard.jsx';
 import { api, streaming } from '../store/session.js';
-import { putStatus, statuses } from '../store/entities.js';
+import { putStatus, statuses, useStatus } from '../store/entities.js';
+import { BookmarkButton, StatusMenu } from '../components/ActionBar.jsx';
+import { useStore } from '../lib/store.js';
+import { appearanceStore } from '../store/appearance.js';
 import { t } from '../lib/i18n.js';
 import './StatusColumn.css';
 
@@ -71,8 +74,18 @@ export function StatusColumn({ column, frame }) {
   }, [state.loading]);
 
   const exists = statuses.get(statusId);
+  const status = useStatus(state.loading ? null : statusId);
+  // The centred header of Mastodon 5 also holds the post's bookmark and more buttons.
+  const centred = useStore(appearanceStore, (a) => a.columnHeader) === 'center';
+  const title = status ? t('column.threadBy', { name: status.account.display_name || status.account.username }) : t('column.thread');
+  const headerActions = status && centred && (
+    <>
+      <BookmarkButton status={status} size="lg" />
+      <StatusMenu status={status} variant="detail" size="lg" />
+    </>
+  );
   return (
-    <Column {...frame} icon="chat" title={t('column.thread')}>
+    <Column {...frame} icon="chat" title={title} label={t('column.thread')} headerActions={headerActions}>
       {state.loading && <Loading />}
       {state.error && <ColumnEmpty>{state.error.status === 404 ? t('status.notFound') : t('error.loadFailed')}</ColumnEmpty>}
       {!state.loading && !state.error && exists && (

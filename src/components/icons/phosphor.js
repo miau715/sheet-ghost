@@ -55,6 +55,7 @@ import i_mute from "@phosphor-icons/core/assets/regular/speaker-slash.svg?raw";
 import i_flag from "@phosphor-icons/core/assets/regular/flag.svg?raw";
 import i_copy from "@phosphor-icons/core/assets/regular/copy.svg?raw";
 import i_translate from "@phosphor-icons/core/assets/regular/translate.svg?raw";
+import i_share from "@phosphor-icons/core/assets/regular/share-network.svg?raw";
 import i_refresh from "@phosphor-icons/core/assets/regular/arrow-clockwise.svg?raw";
 import i_check from "@phosphor-icons/core/assets/regular/check.svg?raw";
 import i_info from "@phosphor-icons/core/assets/regular/info.svg?raw";
@@ -143,6 +144,7 @@ const icons = {
   flag: i_flag,
   copy: i_copy,
   translate: i_translate,
+  share: i_share,
   refresh: i_refresh,
   check: i_check,
   info: i_info,

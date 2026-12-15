@@ -106,8 +106,8 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
 
   const time = (
     <a class="status__time" href={`#${statusPath(status)}`} title={fullDate(status.created_at)}>
-      {/* Classic layout shows the visibility icon on every post, like Mastodon 4; the indented one only when it is not public. */}
-      {(!indented || status.visibility !== 'public') && <Icon name={VIS_ICON[status.visibility]} className="icon--sm" label={t(`visibility.${status.visibility}`)} />}
+      {/* Classic layout shows the visibility icon on every post, like Mastodon 4; the indented one names it in words instead. */}
+      {!indented && <Icon name={VIS_ICON[status.visibility]} className="icon--sm" label={t(`visibility.${status.visibility}`)} />}
       <time datetime={status.created_at}>{relativeTime(status.created_at)}</time>
       {status.edited_at && <span class="status__edited">*</span>}
     </a>
@@ -179,7 +179,13 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
               <a class="status__account" href={`#${accountPath(status.account)}`}>
                 <DisplayName account={status.account} part="name" />
               </a>
-              {!isDetail && time}
+              {status.visibility !== 'public' && (
+                <span class="status__audience">
+                  {t(`status.audience.${status.visibility}`)}
+                  {status.mentions?.length > 0 && ` ${t('status.audienceOthers', { count: status.mentions.length })}`}
+                </span>
+              )}
+              {time}
             </div>
             <a class="status__account" href={`#${accountPath(status.account)}`} tabIndex={-1}>
               <DisplayName account={status.account} part="acct" />
@@ -207,7 +213,7 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
       ) : body}
 
 
-      {isDetail && (
+      {isDetail && !indented && (
         <div class="status__detail-meta">
           <a href={httpUrl(status.url)} target="_blank" rel="noopener noreferrer">
             <time datetime={status.created_at}>{fullDate(status.created_at)}</time>
@@ -223,6 +229,26 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
       )}
 
       {!isEmbedded && <ActionBar status={status} variant={isDetail ? 'detail' : 'timeline'} arrangement={indented ? 'grouped' : 'spread'} />}
+
+      {/* Indented layout, like Mastodon 5: date, app and visibility, then every count, under the buttons. */}
+      {isDetail && indented && (
+        <div class="status__detail-info">
+          <div class="status__detail-line">
+            <a href={httpUrl(status.url)} target="_blank" rel="noopener noreferrer">
+              <time datetime={status.created_at}>{fullDate(status.created_at)}</time>
+            </a>
+            {status.edited_at && <span>{t('status.editedAt', { date: fullDate(status.edited_at) })}</span>}
+            {status.application?.name && <span>{status.application.name}</span>}
+            <span>{t(`visibility.${status.visibility}`)}</span>
+          </div>
+          <div class="status__detail-line">
+            <span>{shortNumber(status.replies_count || 0)} {t('status.repliesCount', { count: status.replies_count })}</span>
+            {typeof status.quotes_count === 'number' && <span>{shortNumber(status.quotes_count)} {t('status.quotesCount', { count: status.quotes_count })}</span>}
+            <span>{shortNumber(status.reblogs_count || 0)} {t('status.boostsCount', { count: status.reblogs_count })}</span>
+            <span>{shortNumber(status.favourites_count || 0)} {t('status.favouritesCount', { count: status.favourites_count })}</span>
+          </div>
+        </div>
+      )}
     </article>
   );
 }

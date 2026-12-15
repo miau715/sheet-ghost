@@ -373,6 +373,13 @@ export const messages = {
   'status.original': '元の投稿',
   'status.boostsCount': '件のブースト',
   'status.favouritesCount': '件のお気に入り',
+  'status.repliesCount': '件の返信',
+  'status.quotesCount': '件の引用',
+  'status.audience.unlisted': '未収載',
+  'status.audience.private': 'フォロワー限定',
+  'status.audience.direct': '非公開の返信',
+  'status.audienceOthers': 'ほか{count}人',
+  'column.threadBy': '{name}さんの投稿',
   'status.notFound': 'この投稿は見つかりません。削除された可能性があります。',
   'status.attachments': '添付ファイル {count} 件',
 

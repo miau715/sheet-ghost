@@ -99,3 +99,18 @@
 .status__name-line { display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; }
 .status--indented .status__time { gap: var(--space-2); }
 .status--indented .status__time::before { content: '•'; color: var(--color-text-muted); }
+.status__audience { flex: none; color: var(--color-text-muted); font-size: var(--font-size-md); }
+
+/* Under the buttons of an open post in the indented layout: lines of items joined by dots. */
+.status__detail-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5) 0;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.status__detail-info a { color: inherit; }
+.status__detail-line { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2); }
+.status__detail-line > * + *::before { content: '•'; margin-right: var(--space-2); }

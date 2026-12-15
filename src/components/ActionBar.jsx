@@ -19,30 +19,24 @@ function run(promise) {
   promise.catch((e) => toast(e.message || t('error.generic'), 'error'));
 }
 
+function copyLink(status) {
+  navigator.clipboard?.writeText(status.url || status.uri).then(() => toast(t('status.linkCopied')));
+}
+
+/** The system share sheet where there is one, otherwise the link is copied. */
+export function shareStatus(status) {
+  if (navigator.share) navigator.share({ url: status.url || status.uri }).catch(() => {});
+  else copyLink(status);
+}
+
 /**
- * Reply / boost / favourite / bookmark / more buttons under a post.
- * variant: timeline | detail (larger)
- * arrangement: spread (buttons spaced across the bar)
- *            | grouped (reply / boost / favourite with counts on the left, the rest on the right)
+ * The "more" menu of a post. Used under the post and in the header of a post's own page.
+ * variant: timeline | detail (the post is already open, so no "open" item)
  */
-export function ActionBar({ status, variant = 'timeline', arrangement = 'spread' }) {
+export function StatusMenu({ status, variant = 'timeline', size = 'md' }) {
   const me = useStore(sessionStore, (s) => s.me);
   const isOwn = me && status.account.id === me.id;
-  const canBoost = status.visibility === 'public' || status.visibility === 'unlisted' || (isOwn && status.visibility === 'private');
   const remote = httpUrl(status.url) && !status.url.startsWith(sessionStore.get().client.origin);
-  const size = variant === 'detail' ? 'lg' : 'md';
-  const grouped = arrangement === 'grouped';
-  const showCounts = grouped || variant !== 'detail';
-  // Grouped bars show every count, zero included; spread bars hide empty boost/favourite counts.
-  const count = (n) => (grouped ? shortNumber(n || 0) : n ? shortNumber(n) : undefined);
-
-  const boostLabel = !canBoost
-    ? (status.visibility === 'direct' ? t('status.cannotBoostDirect') : t('status.cannotBoostPrivate'))
-    : status.reblogged ? t('status.unboost') : (isOwn && status.visibility === 'private' ? t('status.boostPrivate') : t('status.boost'));
-
-  const copyLink = () => {
-    navigator.clipboard?.writeText(status.url || status.uri).then(() => toast(t('status.linkCopied')));
-  };
 
   const doDelete = async (redraft) => {
     const ok = await confirmDialog({
@@ -71,9 +65,9 @@ export function ActionBar({ status, variant = 'timeline', arrangement = 'spread'
 
   const items = [
     variant !== 'detail' && { label: t('status.open'), icon: 'external', onClick: () => navigate(statusPath(status)) },
-    { label: t('status.copyLink'), icon: 'copy', onClick: copyLink },
+    { label: t('status.copyLink'), icon: 'copy', onClick: () => copyLink(status) },
     remote && { label: t('status.openOriginal'), icon: 'external', href: status.url, external: true },
-    navigator.share && { label: t('status.share'), icon: 'link', onClick: () => navigator.share({ url: status.url }).catch(() => {}) },
+    navigator.share && { label: t('status.share'), icon: 'share', onClick: () => shareStatus(status) },
     status.edited_at && { label: t('status.editHistory'), icon: 'edit', onClick: () => openModal((close) => <EditHistoryDialog status={status} onClose={close} />) },
     null,
     ...(isOwn
@@ -84,8 +78,8 @@ export function ActionBar({ status, variant = 'timeline', arrangement = 'spread'
           { label: status.muted ? t('status.unmuteConversation') : t('status.muteConversation'), icon: 'mute', onClick: () => run(toggleStatus(status.id, 'mute')) },
           null,
           { label: t('status.edit'), icon: 'edit', onClick: doEdit },
-          { label: t('status.redraft'), icon: 'refresh', onClick: () => doDelete(true), danger: true },
           { label: t('status.delete'), icon: 'delete', onClick: () => doDelete(false), danger: true },
+          { label: t('status.redraft'), icon: 'refresh', onClick: () => doDelete(true), danger: true },
         ]
       : [
           { label: t('status.mention', { name: status.account.acct }), icon: 'mail', onClick: () => startMention(status.account) },
@@ -96,6 +90,54 @@ export function ActionBar({ status, variant = 'timeline', arrangement = 'spread'
           { label: t('status.report', { name: status.account.acct }), icon: 'flag', danger: true, onClick: () => openModal((close) => <ReportDialog account={status.account} status={status} onClose={close} />) },
         ]),
   ];
+
+  return (
+    <DropdownMenu
+      items={items}
+      trigger={({ toggle, open }) => (
+        <IconButton icon="more" label={t('status.more')} size={size} active={open} aria-haspopup="menu" aria-expanded={open} onClick={toggle} />
+      )}
+    />
+  );
+}
+
+/** Bookmark toggle; under the post and in the header of a post's own page. */
+export function BookmarkButton({ status, size = 'md' }) {
+  return (
+    <IconButton
+      icon="bookmark"
+      label={status.bookmarked ? t('status.unbookmark') : t('status.bookmark')}
+      tone="bookmark"
+      size={size}
+      active={status.bookmarked}
+      aria-pressed={!!status.bookmarked}
+      onClick={() => run(toggleStatus(status.id, 'bookmark'))}
+      data-hotkey="bookmark"
+    />
+  );
+}
+
+/**
+ * Reply / boost / favourite / bookmark / more buttons under a post.
+ * variant: timeline | detail (larger)
+ * arrangement: spread (buttons spaced across the bar)
+ *            | grouped (reply / boost / favourite with counts on the left; share, bookmark and
+ *              more on the right)
+ */
+export function ActionBar({ status, variant = 'timeline', arrangement = 'spread' }) {
+  const me = useStore(sessionStore, (s) => s.me);
+  const isOwn = me && status.account.id === me.id;
+  const canBoost = status.visibility === 'public' || status.visibility === 'unlisted' || (isOwn && status.visibility === 'private');
+  const grouped = arrangement === 'grouped';
+  // Grouped bars keep the timeline size on a post's own page, like Mastodon 5.
+  const size = variant === 'detail' && !grouped ? 'lg' : 'md';
+  const showCounts = grouped || variant !== 'detail';
+  // Grouped bars show every count, zero included; spread bars hide empty boost/favourite counts.
+  const count = (n) => (grouped ? shortNumber(n || 0) : n ? shortNumber(n) : undefined);
+
+  const boostLabel = !canBoost
+    ? (status.visibility === 'direct' ? t('status.cannotBoostDirect') : t('status.cannotBoostPrivate'))
+    : status.reblogged ? t('status.unboost') : (isOwn && status.visibility === 'private' ? t('status.boostPrivate') : t('status.boost'));
 
   return (
     <div class={`action-bar action-bar--${variant} action-bar--${arrangement}`}>
@@ -132,22 +174,9 @@ export function ActionBar({ status, variant = 'timeline', arrangement = 'spread'
         data-hotkey="favourite"
       />
       {grouped && <span class="action-bar__spacer" />}
-      <IconButton
-        icon="bookmark"
-        label={status.bookmarked ? t('status.unbookmark') : t('status.bookmark')}
-        tone="bookmark"
-        size={size}
-        active={status.bookmarked}
-        aria-pressed={!!status.bookmarked}
-        onClick={() => run(toggleStatus(status.id, 'bookmark'))}
-        data-hotkey="bookmark"
-      />
-      <DropdownMenu
-        items={items}
-        trigger={({ toggle, open }) => (
-          <IconButton icon="more" label={t('status.more')} size={size} active={open} aria-haspopup="menu" aria-expanded={open} onClick={toggle} />
-        )}
-      />
+      {grouped && <IconButton icon="share" label={t('status.share')} size={size} onClick={() => shareStatus(status)} />}
+      <BookmarkButton status={status} size={size} />
+      <StatusMenu status={status} variant={variant} size={size} />
     </div>
   );
 }

@@ -373,6 +373,13 @@ export const messages = {
   'status.original': '原始版本',
   'status.boostsCount': '次轉嘟',
   'status.favouritesCount': '次最愛',
+  'status.repliesCount': '則回覆',
+  'status.quotesCount': '則引用嘟文',
+  'status.audience.unlisted': '不公開',
+  'status.audience.private': '對跟隨者',
+  'status.audience.direct': '私下提及',
+  'status.audienceOthers': '與 {count} 位其他人',
+  'column.threadBy': '由 {name} 發嘟',
   'status.notFound': '找不到這則嘟文，可能已被刪除。',
   'status.attachments': '{count} 個附件',
 
