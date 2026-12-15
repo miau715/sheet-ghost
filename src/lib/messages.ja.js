@@ -519,6 +519,7 @@ export const messages = {
   'feedback.type': '種類',
   'feedback.type.bug': '不具合の報告',
   'feedback.type.wish': '要望',
+  'feedback.subject': '件名',
   'feedback.message': '内容',
   'feedback.messageHint.bug': '何が起きましたか？本来はどうなるはずでしたか？再現できる場合は手順を書いてください。',
   'feedback.messageHint.wish': 'Sheet Ghost にどんなことができてほしいですか？',

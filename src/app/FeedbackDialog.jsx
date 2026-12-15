@@ -9,7 +9,7 @@ import { t, locale } from '../lib/i18n.js';
 import { loadTurnstile } from '../lib/turnstile.js';
 import { resolveTone, appearanceStore } from '../store/appearance.js';
 import {
-  CONTACT_MAX, debugInfo, isEmail, FEEDBACK_TYPES, FeedbackError, MESSAGE_MAX, sendFeedback, TURNSTILE_SITE_KEY,
+  CONTACT_MAX, SUBJECT_MAX, debugInfo, isEmail, FEEDBACK_TYPES, FeedbackError, MESSAGE_MAX, sendFeedback, TURNSTILE_SITE_KEY,
 } from '../store/feedback.js';
 import './FeedbackDialog.css';
 
@@ -45,6 +45,7 @@ function Verification({ onToken, resetKey }) {
 
 function FeedbackDialog({ onClose }) {
   const [type, setType] = useState('bug');
+  const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   const [contact, setContact] = useState('');
   const [contactLeft, setContactLeft] = useState(false); // judged only after leaving the field
@@ -55,12 +56,12 @@ function FeedbackDialog({ onClose }) {
   const debug = useRef(debugInfo()).current;
 
   const contactOk = !contact.trim() || isEmail(contact.trim());
-  const canSend = message.trim() && contactOk && token && !busy;
+  const canSend = subject.trim() && message.trim() && contactOk && token && !busy;
   const send = async () => {
     if (!canSend) return;
     setBusy(true);
     try {
-      await sendFeedback({ type, message: message.trim(), contact: contact.trim(), debug: withDebug ? debug : null, token });
+      await sendFeedback({ type, subject: subject.trim(), message: message.trim(), contact: contact.trim(), debug: withDebug ? debug : null, token });
       toast(t('feedback.sent'));
       onClose();
     } catch (e) {
@@ -90,6 +91,9 @@ function FeedbackDialog({ onClose }) {
             ))}
           </div>
         </fieldset>
+        <Field id="feedback-subject" label={t('feedback.subject')}>
+          <TextInput id="feedback-subject" value={subject} onInput={setSubject} maxLength={SUBJECT_MAX} required />
+        </Field>
         <Field id="feedback-message" label={t('feedback.message')} hint={t(`feedback.messageHint.${type}`)}>
           <Textarea id="feedback-message" value={message} onInput={setMessage} maxLength={MESSAGE_MAX} rows={6} required />
         </Field>

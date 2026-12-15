@@ -1,14 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
-import { allowedOrigins, parseReport, rawEmail, reportText, MESSAGE_MAX } from '../worker/src/feedback.js';
+import { allowedOrigins, parseReport, rawEmail, reportText, MESSAGE_MAX, SUBJECT_MAX } from '../worker/src/feedback.js';
 
 vi.mock('../src/store/session.js', () => ({ api: () => ({ get: vi.fn() }), streaming: () => ({ subscribe: () => () => {} }) }));
 const { debugInfo, isEmail } = await import('../src/store/feedback.js');
 
-const ok = { type: 'bug', message: ' 按鈕壞了 ', contact: 'me@example.com', debug: { a: 1 }, token: 't' };
+const ok = { type: 'bug', subject: ' 按鈕\n壞了 ', message: ' 點了沒反應 ', contact: 'me@example.com', debug: { a: 1 }, token: 't' };
 
 describe('feedback worker', () => {
   it('accepts a well-formed report and trims it', () => {
-    expect(parseReport(ok)).toMatchObject({ type: 'bug', message: '按鈕壞了', contact: 'me@example.com', token: 't' });
+    expect(parseReport(ok)).toMatchObject({ type: 'bug', subject: '按鈕 壞了', message: '點了沒反應', contact: 'me@example.com', token: 't' });
     expect(parseReport({ ...ok, debug: null }).debugText).toBe('');
   });
 
@@ -16,6 +16,9 @@ describe('feedback worker', () => {
     expect(parseReport(null)).toBe(null);
     expect(parseReport({ ...ok, type: 'spam' })).toBe(null);
     expect(parseReport({ ...ok, message: '   ' })).toBe(null);
+    expect(parseReport({ ...ok, subject: undefined })).toBe(null);
+    expect(parseReport({ ...ok, subject: '  ' })).toBe(null);
+    expect(parseReport({ ...ok, subject: 'x'.repeat(SUBJECT_MAX + 1) })).toBe(null);
     expect(parseReport({ ...ok, message: 'x'.repeat(MESSAGE_MAX + 1) })).toBe(null);
     expect(parseReport({ ...ok, token: '' })).toBe(null);
     expect(parseReport({ ...ok, debug: 'text' })).toBe(null);
@@ -39,7 +42,7 @@ describe('feedback worker', () => {
 
   it('builds a UTF-8 email that decodes back to the report', () => {
     const { subject, body } = reportText(parseReport(ok));
-    expect(subject).toBe('[Sheet Ghost 問題回報] 按鈕壞了');
+    expect(subject).toBe('[Sheet Ghost 問題回報] 按鈕 壞了');
     const raw = rawEmail({ from: 'feedback@sksp.diy', to: 'hello@sksp.diy', subject, body, replyTo: 'me@example.com', date: new Date(Date.UTC(2026, 11, 15, 1, 2, 3)), id: 'abc' });
     const [head, content] = raw.split('\r\n\r\n');
     expect(head).toContain('Reply-To: <me@example.com>');

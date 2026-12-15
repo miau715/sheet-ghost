@@ -519,6 +519,7 @@ export const messages = {
   'feedback.type': '類型',
   'feedback.type.bug': '問題回報',
   'feedback.type.wish': '許願',
+  'feedback.subject': '主旨',
   'feedback.message': '內容',
   'feedback.messageHint.bug': '發生了什麼事？你原本預期會怎樣？如果能重現，請寫下步驟。',
   'feedback.messageHint.wish': '你希望 Sheet Ghost 能做到什麼？',

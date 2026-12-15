@@ -12,6 +12,7 @@ export const feedbackEnabled = () => Boolean(FEEDBACK_URL && TURNSTILE_SITE_KEY)
 
 export const FEEDBACK_TYPES = ['bug', 'wish'];
 /** Limits, the same as the Worker's. */
+export const SUBJECT_MAX = 80;
 export const MESSAGE_MAX = 5000;
 export const CONTACT_MAX = 200;
 
@@ -47,13 +48,13 @@ export function debugInfo() {
 export class FeedbackError extends Error {}
 
 /** Send one report. Throws FeedbackError('verify' | 'failed'). */
-export async function sendFeedback({ type, message, contact, debug, token }) {
+export async function sendFeedback({ type, subject, message, contact, debug, token }) {
   let res;
   try {
     res = await fetch(FEEDBACK_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type, message, contact, debug, token }),
+      body: JSON.stringify({ type, subject, message, contact, debug, token }),
     });
   } catch {
     throw new FeedbackError('failed');

@@ -2,6 +2,7 @@
 // so they can be tested with the rest of the project.
 
 export const TYPES = ['bug', 'wish'];
+export const SUBJECT_MAX = 80;
 export const MESSAGE_MAX = 5000;
 export const CONTACT_MAX = 200;
 export const DEBUG_MAX = 4000; // characters of JSON
@@ -9,8 +10,9 @@ export const DEBUG_MAX = 4000; // characters of JSON
 /** The request body as a report, or null when it is not acceptable. */
 export function parseReport(body) {
   if (!body || typeof body !== 'object') return null;
-  const { type, message, contact = '', debug = null, token } = body;
+  const { type, subject, message, contact = '', debug = null, token } = body;
   if (!TYPES.includes(type)) return null;
+  if (typeof subject !== 'string' || !subject.trim() || subject.length > SUBJECT_MAX) return null;
   if (typeof message !== 'string' || !message.trim() || message.length > MESSAGE_MAX) return null;
   if (typeof contact !== 'string' || contact.length > CONTACT_MAX) return null;
   if (contact.trim() && !EMAIL.test(contact.trim())) return null; // email only, or nothing
@@ -21,7 +23,8 @@ export function parseReport(body) {
     debugText = JSON.stringify(debug, null, 2);
     if (debugText.length > DEBUG_MAX) return null;
   }
-  return { type, message: message.trim(), contact: contact.trim(), debugText, token };
+  // The subject goes in a header: one line.
+  return { type, subject: subject.replace(/\s+/g, ' ').trim(), message: message.trim(), contact: contact.trim(), debugText, token };
 }
 
 /** Allowed browser origins from the comma-separated setting. */
@@ -54,12 +57,11 @@ function encodeHeader(text) {
 }
 
 /** Subject and body of the email. */
-export function reportText({ type, message, contact, debugText }) {
+export function reportText({ type, subject, message, contact, debugText }) {
   const label = type === 'bug' ? '問題回報' : '許願';
-  const firstLine = message.split('\n')[0].slice(0, 60);
   const parts = [message, '', '—', `聯絡 email：${contact || '（未填）'}`];
   if (debugText) parts.push('', '除錯資訊：', debugText);
-  return { subject: `[Sheet Ghost ${label}] ${firstLine}`, body: parts.join('\n') };
+  return { subject: `[Sheet Ghost ${label}] ${subject}`, body: parts.join('\n') };
 }
 
 /** A complete plain-text email (RFC 5322 / MIME) for Cloudflare's send_email binding. */

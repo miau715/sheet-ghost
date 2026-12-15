@@ -533,6 +533,7 @@ export const messages = {
   'feedback.type': 'Type',
   'feedback.type.bug': 'Problem',
   'feedback.type.wish': 'Wish',
+  'feedback.subject': 'Subject',
   'feedback.message': 'Message',
   'feedback.messageHint.bug': 'What happened, and what did you expect? If you can make it happen again, list the steps.',
   'feedback.messageHint.wish': 'What would you like Sheet Ghost to do?',
