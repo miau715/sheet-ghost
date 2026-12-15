@@ -13,10 +13,43 @@ import { navigate } from '../lib/router.js';
 import { useStore } from '../lib/store.js';
 import { relationships, accountAction } from '../store/actions.js';
 import { sessionStore, api } from '../store/session.js';
+import { appearanceStore } from '../store/appearance.js';
 import { startMention } from '../store/compose.js';
 import { ReportDialog } from './ReportDialog.jsx';
 import { AddToListDialog } from './AddToListDialog.jsx';
 import './AccountHeader.css';
+
+/**
+ * The full @username@server, which opens a short explanation of what a handle is, with a
+ * button that copies it (the "summary" profile header).
+ */
+function HandleInfo({ username, server }) {
+  const handle = `@${username}@${server}`;
+  const copy = (close) => navigator.clipboard?.writeText(handle).then(() => { toast(t('account.handleInfo.copied')); close(); });
+  return (
+    <DropdownMenu
+      align="start"
+      label={t('account.handleInfo')}
+      trigger={({ toggle, open }) => (
+        <button type="button" class="account-header__handle" onClick={toggle} aria-expanded={open} aria-label={`${handle}, ${t('account.handleInfo')}`}>
+          <span>{handle}</span>
+          <Icon name="help" className="icon--sm" />
+        </button>
+      )}
+      content={({ close }) => (
+        <div class="handle-info">
+          <p class="handle-info__title">{t('account.handleInfo.title')}</p>
+          <ul class="handle-info__parts">
+            <li><Icon name="at" /><span><strong>{username}</strong> {t('account.handleInfo.username')}</span></li>
+            <li><Icon name="public" /><span><strong>{server}</strong> {t('account.handleInfo.server')}</span></li>
+          </ul>
+          <p class="handle-info__body">{t('account.handleInfo.body')}</p>
+          <Button variant="secondary" icon="copy" onClick={() => copy(close)}>{t('account.handleInfo.copy')}</Button>
+        </div>
+      )}
+    />
+  );
+}
 
 function FollowButton({ account, rel }) {
   if (!rel) return null;
@@ -40,6 +73,8 @@ export function AccountHeader({ account }) {
   const me = useStore(sessionStore, (s) => s.me);
   const rel = useStore(relationships, (r) => r[account.id]);
   const isMe = me?.id === account.id;
+  const profile = useStore(appearanceStore, (a) => a.profile);
+  const summary = profile === 'summary';
   const instance = sessionStore.get().instance;
   const serverDomain = instance?.domain || instance?.uri || new URL(sessionStore.get().client.origin).host;
   const domain = account.acct.includes('@') ? account.acct.split('@')[1] : null;
@@ -92,46 +127,70 @@ export function AccountHeader({ account }) {
 
   const joined = new Date(account.created_at).toLocaleDateString(locale, { year: 'numeric', month: 'short', day: 'numeric' });
   const base = `/@${account.acct}`;
+  const joinedYear = new Date(account.created_at).toLocaleDateString(locale, { year: 'numeric' });
+
+  const buttons = (
+    <div class="account-header__buttons">
+      {rel?.notifying && <Icon name="notifications" filled label={t('account.notifying')} className="account-header__notify" />}
+      {isMe ? (
+        <Button variant="secondary" href={`${sessionStore.get().client.origin}/settings/profile`} target="_blank" rel="noopener noreferrer">{t('account.editProfile')}</Button>
+      ) : (
+        <FollowButton account={account} rel={rel} />
+      )}
+      <DropdownMenu
+        items={menu}
+        trigger={({ toggle, open }) => <IconButton icon="more" size="lg" label={t('status.more')} active={open} onClick={toggle} aria-haspopup="menu" aria-expanded={open} />}
+      />
+    </div>
+  );
+  const badges = (
+    <div class="account-header__badges">
+      {(account.roles || []).filter((r) => r?.name).map((r) => (
+        // A role the server shows on the profile (sponsor, moderator ...), with the server
+        // that gave it. Drawn like the other badges, as Mastodon 4.5 does, whatever colour
+        // the server gives the role.
+        <span key={r.id || r.name} class="account-header__badge">
+          <Icon name="person" className="icon--sm" />
+          {r.name} <span class="account-header__badge-domain">({domain || serverDomain})</span>
+        </span>
+      ))}
+      {rel?.followed_by && <span class="account-header__badge">{t('account.followsYou')}</span>}
+      {account.bot && <span class="account-header__badge">{t('account.bot')}</span>}
+      {account.group && <span class="account-header__badge">{t('account.group')}</span>}
+      {account.locked && <span class="account-header__badge"><Icon name="lock" className="icon--sm" /> {t('account.locked')}</span>}
+      {rel?.blocking && <span class="account-header__badge">{t('account.blocked')}</span>}
+      {rel?.muting && <span class="account-header__badge">{t('account.muted')}</span>}
+    </div>
+  );
 
   return (
-    <div class="account-header">
+    <div class={`account-header account-header--${profile}`}>
       <div class="account-header__image">
         {account.header_static && !/missing\.png$/.test(account.header_static) && <img src={account.header_static} alt="" />}
       </div>
       <div class="account-header__bar">
         <Avatar account={account} size="lg" ring />
-        <div class="account-header__buttons">
-          {rel?.notifying && <Icon name="notifications" filled label={t('account.notifying')} className="account-header__notify" />}
-          {isMe ? (
-            <Button variant="secondary" href={`${sessionStore.get().client.origin}/settings/profile`} target="_blank" rel="noopener noreferrer">{t('account.editProfile')}</Button>
-          ) : (
-            <FollowButton account={account} rel={rel} />
-          )}
-          <DropdownMenu
-            items={menu}
-            trigger={({ toggle, open }) => <IconButton icon="more" size="lg" label={t('status.more')} active={open} onClick={toggle} aria-haspopup="menu" aria-expanded={open} />}
-          />
-        </div>
+        {!summary && buttons}
       </div>
       <div class="account-header__info">
-        <DisplayName account={account} size="lg" />
-        <div class="account-header__badges">
-          {(account.roles || []).filter((r) => r?.name).map((r) => (
-            // A role the server shows on the profile (sponsor, moderator ...), with the server
-            // that gave it. Drawn like the other badges, as Mastodon 4.5 does, whatever colour
-            // the server gives the role.
-            <span key={r.id || r.name} class="account-header__badge">
-              <Icon name="person" className="icon--sm" />
-              {r.name} <span class="account-header__badge-domain">({domain || serverDomain})</span>
-            </span>
-          ))}
-          {rel?.followed_by && <span class="account-header__badge">{t('account.followsYou')}</span>}
-          {account.bot && <span class="account-header__badge">{t('account.bot')}</span>}
-          {account.group && <span class="account-header__badge">{t('account.group')}</span>}
-          {account.locked && <span class="account-header__badge"><Icon name="lock" className="icon--sm" /> {t('account.locked')}</span>}
-          {rel?.blocking && <span class="account-header__badge">{t('account.blocked')}</span>}
-          {rel?.muting && <span class="account-header__badge">{t('account.muted')}</span>}
-        </div>
+        {summary ? (
+          <div class="account-header__title">
+            <div class="account-header__names">
+              <DisplayName account={account} size="lg" part="name" />
+              <HandleInfo username={account.username} server={domain || serverDomain} />
+            </div>
+            {buttons}
+          </div>
+        ) : <DisplayName account={account} size="lg" />}
+        {badges}
+        {summary && (
+          <div class="account-header__stats">
+            <a class="account-header__stat" href={`#${base}/followers`}><span>{t('account.followers')}</span><strong>{shortNumber(account.followers_count)}</strong></a>
+            <a class="account-header__stat" href={`#${base}/following`}><span>{t('account.following')}</span><strong>{shortNumber(account.following_count)}</strong></a>
+            <a class="account-header__stat" href={`#${base}`}><span>{t('account.posts')}</span><strong>{shortNumber(account.statuses_count)}</strong></a>
+            <span class="account-header__stat"><span>{t('account.joinedLabel')}</span><strong>{joinedYear}</strong></span>
+          </div>
+        )}
         {account.note && (
           <div
             class="account-header__note rich-text rich-text--compact"
@@ -155,12 +214,16 @@ export function AccountHeader({ account }) {
             ))}
           </dl>
         )}
-        <div class="account-header__joined">{t('account.joined', { date: joined })}</div>
-        <div class="account-header__counts">
-          <a href={`#${base}`}><strong>{shortNumber(account.statuses_count)}</strong> {t('account.posts')}</a>
-          <a href={`#${base}/following`}><strong>{shortNumber(account.following_count)}</strong> {t('account.following')}</a>
-          <a href={`#${base}/followers`}><strong>{shortNumber(account.followers_count)}</strong> {t('account.followers')}</a>
-        </div>
+        {!summary && (
+          <>
+            <div class="account-header__joined">{t('account.joined', { date: joined })}</div>
+            <div class="account-header__counts">
+              <a href={`#${base}`}><strong>{shortNumber(account.statuses_count)}</strong> {t('account.posts')}</a>
+              <a href={`#${base}/following`}><strong>{shortNumber(account.following_count)}</strong> {t('account.following')}</a>
+              <a href={`#${base}/followers`}><strong>{shortNumber(account.followers_count)}</strong> {t('account.followers')}</a>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

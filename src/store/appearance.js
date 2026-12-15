@@ -25,6 +25,7 @@ export const APPEARANCE_OPTIONS = {
   navStyle: ['large', 'compact'], // side panel links: large (Mastodon 4) | compact (Mastodon 5)
   deck: ['spaced', 'flush'], // multi-column frame: gaps all round | wider columns down to the bottom edge
   card: ['classic', 'indented'], // post layout
+  profile: ['classic', 'summary'], // profile header: buttons by the avatar, counts at the bottom | buttons by the name, counts above the bio
   columnHeader: ['start', 'center'],
   wording: ['m4', 'm5'],
   emojiSize: ['small', 'medium', 'large'], // emoji in the emoji picker
@@ -37,11 +38,11 @@ const NOT_IN_PRESETS = ['emojiSize', 'language'];
 export const PRESETS = {
   m4: {
     scheme: 'dark', palette: 'tinted', contrast: 'normal', accent: 'mastodon', font: 'roboto',
-    icons: 'material', shape: 'compact', avatar: 'rounded', navStyle: 'large', deck: 'spaced', card: 'classic', columnHeader: 'start', wording: 'm4',
+    icons: 'material', shape: 'compact', avatar: 'rounded', navStyle: 'large', deck: 'spaced', card: 'classic', profile: 'classic', columnHeader: 'start', wording: 'm4',
   },
   m5: {
     scheme: 'dark', palette: 'neutral', contrast: 'normal', accent: 'indigo', font: 'inter',
-    icons: 'phosphor', shape: 'rounded', avatar: 'circle', navStyle: 'compact', deck: 'flush', card: 'indented', columnHeader: 'center', wording: 'm5',
+    icons: 'phosphor', shape: 'rounded', avatar: 'circle', navStyle: 'compact', deck: 'flush', card: 'indented', profile: 'summary', columnHeader: 'center', wording: 'm5',
   },
 };
 

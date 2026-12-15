@@ -48,3 +48,50 @@
 .account-header__counts { display: flex; flex-wrap: wrap; gap: var(--space-7); font-size: var(--font-size-md); }
 .account-header__counts a { color: var(--color-text-secondary); }
 .account-header__counts strong { color: var(--color-text); }
+
+/* "Summary" header (Mastodon 5): name and handle with the buttons beside them, then the
+ * counts above the bio, and the fields as cards that share a row when they are short. */
+.account-header__title { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-5); }
+.account-header__names { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.account-header--summary .account-header__buttons { padding-bottom: 0; }
+.account-header__handle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--font-size-md);
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.account-header__handle:hover { color: var(--color-text); }
+
+.account-header__stats { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-9); }
+.account-header__stat { display: flex; flex-direction: column; gap: var(--space-1); color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+.account-header__stat strong { color: var(--color-text); font-size: var(--font-size-base); font-weight: var(--font-weight-bold); }
+a.account-header__stat:hover strong { text-decoration: underline; }
+
+.account-header--summary .account-header__fields { display: flex; flex-wrap: wrap; gap: var(--space-2); border: 0; border-radius: 0; }
+.account-header--summary .account-header__field,
+.account-header--summary .account-header__field:last-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-surface);
+}
+
+/* What a handle is: opened from the handle in the summary header. */
+.handle-info { display: flex; flex-direction: column; gap: var(--space-5); width: min(var(--size-popover-width), calc(100vw - var(--space-4) * 4)); padding: var(--space-2); }
+.handle-info__title { margin: 0; font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); }
+.handle-info__parts { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; padding: 0; list-style: none; font-size: var(--font-size-md); }
+.handle-info__parts li { display: flex; align-items: flex-start; gap: var(--space-4); }
+.handle-info__parts .icon { flex: none; color: var(--color-text-secondary); }
+.handle-info__body { margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-md); }
+.handle-info .button { align-self: flex-start; }

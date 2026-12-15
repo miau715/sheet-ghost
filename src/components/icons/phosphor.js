@@ -75,6 +75,8 @@ import i_drag from "@phosphor-icons/core/assets/regular/dots-six-vertical.svg?ra
 import i_download from "@phosphor-icons/core/assets/regular/download-simple.svg?raw";
 import i_upload from "@phosphor-icons/core/assets/regular/upload-simple.svg?raw";
 import i_feedback from "@phosphor-icons/core/assets/regular/chat-centered-text.svg?raw";
+import i_help from "@phosphor-icons/core/assets/regular/question.svg?raw";
+import i_at from "@phosphor-icons/core/assets/regular/at.svg?raw";
 import i_emojiFrequent from "@phosphor-icons/core/assets/regular/clock.svg?raw";
 import i_emojiCustom from "@phosphor-icons/core/assets/regular/asterisk.svg?raw";
 import i_emojiSmileys from "@phosphor-icons/core/assets/regular/smiley.svg?raw";
@@ -161,6 +163,8 @@ const icons = {
   download: i_download,
   upload: i_upload,
   feedback: i_feedback,
+  help: i_help,
+  at: i_at,
   emojiFrequent: i_emojiFrequent,
   emojiCustom: i_emojiCustom,
   emojiSmileys: i_emojiSmileys,
