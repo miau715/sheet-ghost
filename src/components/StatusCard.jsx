@@ -69,6 +69,9 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
   const isDetail = variant === 'detail';
   const isEmbedded = variant === 'embedded';
   const indented = cardLayout === 'indented' && !isEmbedded;
+  // Media shown at first, by the account's setting. With the default one, sensitive media
+  // (always the case behind a content warning) stays covered after the warning is opened,
+  // and takes a second click, as in Mastodon.
   const mediaPref = prefs['reading:expand:media'];
   const mediaVisible = mediaPref === 'show_all' ? true : mediaPref === 'hide_all' ? false : !status.sensitive;
   const translation = showTranslation && status.translation;
@@ -134,7 +137,7 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
       )}
       {!isEmbedded && status.media_attachments?.length > 0 && (
         // Opening a content warning also reveals its media, like Mastodon.
-        <MediaGallery media={status.media_attachments} sensitive={status.sensitive} defaultVisible={mediaPref !== 'hide_all' && (mediaVisible || !!status.spoiler_text)} />
+        <MediaGallery media={status.media_attachments} sensitive={status.sensitive} defaultVisible={mediaVisible} />
       )}
       {!isEmbedded && !status.media_attachments?.length && !status.poll && status.card && <PreviewCard card={status.card} large={isDetail} />}
     </>

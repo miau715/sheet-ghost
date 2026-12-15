@@ -38,9 +38,9 @@ export function MediaGrid({ items, children }) {
  * Grid of a post's media attachments with the sensitive-media cover.
  * Clicking an image opens the full-screen viewer.
  */
-export function MediaGallery({ media, sensitive, defaultVisible = false }) {
-  const [visible, setVisible] = useState(!sensitive || defaultVisible);
-  useEffect(() => setVisible(!sensitive || defaultVisible), [sensitive, defaultVisible]);
+export function MediaGallery({ media, sensitive, defaultVisible = !sensitive }) {
+  const [visible, setVisible] = useState(defaultVisible);
+  useEffect(() => setVisible(defaultVisible), [defaultVisible]);
   if (!media?.length) return null;
 
   const items = media.slice(0, 4);
