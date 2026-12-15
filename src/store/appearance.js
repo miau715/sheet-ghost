@@ -27,6 +27,7 @@ export const APPEARANCE_OPTIONS = {
   card: ['classic', 'indented'], // post layout
   profile: ['classic', 'summary'], // profile header: buttons by the avatar, counts at the bottom | buttons by the name, counts above the bio
   columnHeader: ['start', 'center'],
+  compose: ['toolbar', 'header'], // compose box: every button under the text | visibility and language above it
   wording: ['m4', 'm5'],
   emojiSize: ['small', 'medium', 'large'], // emoji in the emoji picker
   postText: ['small', 'medium', 'large', 'xlarge'], // size of the text of posts
@@ -39,11 +40,11 @@ const NOT_IN_PRESETS = ['emojiSize', 'postText', 'language'];
 export const PRESETS = {
   m4: {
     scheme: 'dark', palette: 'tinted', contrast: 'normal', accent: 'mastodon', font: 'roboto',
-    icons: 'material', shape: 'compact', avatar: 'rounded', navStyle: 'large', deck: 'spaced', card: 'classic', profile: 'classic', columnHeader: 'start', wording: 'm4',
+    icons: 'material', shape: 'compact', avatar: 'rounded', navStyle: 'large', deck: 'spaced', card: 'classic', profile: 'classic', columnHeader: 'start', compose: 'toolbar', wording: 'm4',
   },
   m5: {
     scheme: 'dark', palette: 'neutral', contrast: 'normal', accent: 'indigo', font: 'inter',
-    icons: 'phosphor', shape: 'rounded', avatar: 'circle', navStyle: 'compact', deck: 'flush', card: 'indented', profile: 'summary', columnHeader: 'center', wording: 'm5',
+    icons: 'phosphor', shape: 'rounded', avatar: 'circle', navStyle: 'compact', deck: 'flush', card: 'indented', profile: 'summary', columnHeader: 'center', compose: 'header', wording: 'm5',
   },
 };
 

@@ -16,6 +16,7 @@ import { htmlToText } from '../lib/html.js';
 import { countChars, tokenAtCaret, insertSuggestion, insertAtCaret, POLL_DURATIONS } from '../lib/compose-utils.js';
 import { EmojiPicker } from '../components/EmojiPicker.jsx';
 import { composeStore, resetCompose } from '../store/compose.js';
+import { appearanceStore } from '../store/appearance.js';
 import { api, sessionStore, instanceLimits } from '../store/session.js';
 import { putStatus, putAccount } from '../store/entities.js';
 import { randomString } from '../api/auth.js';
@@ -109,6 +110,9 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
   const me = useStore(sessionStore, (x) => x.me);
   const customEmojis = useStore(sessionStore, (x) => x.customEmojis);
   const limits = instanceLimits();
+  // Mastodon 5 arrangement: visibility and language above the text, submit beside the tools.
+  const header = useStore(appearanceStore, (a) => a.compose) === 'header';
+  const spoilerRef = useRef(null);
   const [busy, setBusy] = useState(false);
   const [token, setToken] = useState(null);
   const [languages, setLanguages] = useState([]);
@@ -258,8 +262,82 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
     onClick: () => update({ visibility: v }),
   }));
 
+  const visibilityMenu = (
+    <DropdownMenu
+      align="start"
+      items={visItems}
+      trigger={({ toggle, open }) => (header
+        ? <Button variant="tonal" size="sm" icon={VIS_ICON[s.visibility]} aria-label={t('compose.visibility', { v: t(`visibility.${s.visibility}`) })} aria-haspopup="menu" aria-expanded={open} onClick={toggle} disabled={!!s.editId}>{t(`visibility.${s.visibility}`)}</Button>
+        : <IconButton icon={VIS_ICON[s.visibility]} label={t('compose.visibility', { v: t(`visibility.${s.visibility}`) })} active={open} aria-haspopup="menu" aria-expanded={open} onClick={toggle} disabled={!!s.editId} />
+      )}
+    />
+  );
+  const languageMenu = languages.length > 0 && (
+    <DropdownMenu
+      align={header ? 'end' : 'start'}
+      items={[{ code: '', name: t('compose.languageAuto') }, ...languages].map((l) => ({
+        label: l.name, active: (s.language || '') === l.code, onClick: () => update({ language: l.code }),
+      }))}
+      trigger={({ toggle, open }) => (header
+        ? <Button variant="tonal" size="sm" icon="translate" aria-label={t('compose.language')} title={t('compose.language')} aria-expanded={open} onClick={toggle}>{(s.language || 'auto').toUpperCase()}</Button>
+        : (
+          <button type="button" class="compose-form__language" aria-label={t('compose.language')} title={t('compose.language')} aria-expanded={open} onClick={toggle}>
+            {(s.language || 'auto').toUpperCase()}
+          </button>
+        )
+      )}
+    />
+  );
+  const openSpoiler = () => {
+    update({ spoilerOn: true });
+    requestAnimationFrame(() => spoilerRef.current?.querySelector('input')?.focus());
+  };
+  const counter = (
+    <span class={`compose-form__counter${remaining < 0 ? ' is-over' : ''}`} aria-live="polite">
+      {header ? `${used.toLocaleString()}/${limits.maxChars.toLocaleString()}` : remaining}
+    </span>
+  );
+  const submitLabel = s.editId ? t('compose.save') : s.inReplyTo ? t('compose.reply') : t('compose.publish');
+  const pollButton = (
+    <IconButton
+      icon="poll"
+      label={s.poll ? t('compose.removePoll') : t('compose.addPoll')}
+      active={!!s.poll}
+      disabled={s.media.length > 0}
+      onClick={() => update((st) => ({ poll: st.poll ? null : { options: ['', ''], expires_in: 86400, multiple: false } }))}
+    />
+  );
+  const toolbar = (
+    <div class="compose-form__toolbar">
+      <input
+        ref={fileRef}
+        type="file"
+        multiple
+        hidden
+        accept={(sessionStore.get().instance?.configuration?.media_attachments?.supported_mime_types || ['image/*', 'video/*', 'audio/*']).join(',')}
+        onChange={(e) => { addFiles(e.currentTarget.files); e.currentTarget.value = ''; }}
+      />
+      <IconButton icon="media" label={t('compose.addMedia')} disabled={!!s.poll || s.media.length >= limits.maxMedia} onClick={() => fileRef.current.click()} />
+      {!header && pollButton}
+      {!header && visibilityMenu}
+      <DropdownMenu
+        align="start"
+        label={t('emoji.picker')}
+        content={({ close }) => <EmojiPicker emojis={customEmojis} onPick={(e) => { close(); insertEmoji(e); }} />}
+        trigger={({ toggle, open }) => (
+          <IconButton icon="emoji" label={t('emoji.picker')} active={open} aria-haspopup="dialog" aria-expanded={open} onClick={toggle} />
+        )}
+      />
+      {header && pollButton}
+      {!header && <IconButton icon="warning" label={t('compose.contentWarning')} active={s.spoilerOn} aria-pressed={s.spoilerOn} onClick={() => update((st) => ({ spoilerOn: !st.spoilerOn }))} />}
+      {!header && languageMenu}
+      {counter}
+      {header && <Button type="submit" size="sm" disabled={!canPost}>{submitLabel}</Button>}
+    </div>
+  );
+
   return (
-    <form class="compose-form" onSubmit={submit}>
+    <form class={`compose-form${header ? ' compose-form--header' : ''}`} onSubmit={submit}>
       {showAccount && me && !s.inReplyTo && (
         <AccountRow account={me} size="sm" flush />
       )}
@@ -286,10 +364,21 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
         </div>
       )}
 
+      {header && (
+        <div class="compose-form__header">
+          {visibilityMenu}
+          {languageMenu}
+        </div>
+      )}
+      {header && !s.spoilerOn && (
+        <Button variant="link" size="sm" icon="add" className="compose-form__add-cw" onClick={openSpoiler}>{t('compose.addContentWarning')}</Button>
+      )}
+
       <div class={`compose-form__box${dropping ? ' is-drop-target' : ''}`} {...dropHandlers}>
         {s.spoilerOn && (
-          <div class="compose-form__spoiler">
+          <div class="compose-form__spoiler" ref={spoilerRef}>
             <TextInput variant="bare" value={s.spoiler} onInput={(v) => update({ spoiler: v })} placeholder={t('compose.spoilerPlaceholder')} aria-label={t('compose.spoilerPlaceholder')} />
+            {header && <IconButton icon="close" size="sm" label={t('compose.removeContentWarning')} onClick={() => update({ spoilerOn: false })} />}
           </div>
         )}
         <div class="compose-form__text">
@@ -366,62 +455,14 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
           </div>
         )}
 
-        <div class="compose-form__toolbar">
-          <input
-            ref={fileRef}
-            type="file"
-            multiple
-            hidden
-            accept={(sessionStore.get().instance?.configuration?.media_attachments?.supported_mime_types || ['image/*', 'video/*', 'audio/*']).join(',')}
-            onChange={(e) => { addFiles(e.currentTarget.files); e.currentTarget.value = ''; }}
-          />
-          <IconButton icon="media" label={t('compose.addMedia')} disabled={!!s.poll || s.media.length >= limits.maxMedia} onClick={() => fileRef.current.click()} />
-          <IconButton
-            icon="poll"
-           
-            label={s.poll ? t('compose.removePoll') : t('compose.addPoll')}
-            active={!!s.poll}
-            disabled={s.media.length > 0}
-            onClick={() => update((st) => ({ poll: st.poll ? null : { options: ['', ''], expires_in: 86400, multiple: false } }))}
-          />
-          <DropdownMenu
-            align="start"
-            items={visItems}
-            trigger={({ toggle, open }) => (
-              <IconButton icon={VIS_ICON[s.visibility]} label={t('compose.visibility', { v: t(`visibility.${s.visibility}`) })} active={open} aria-haspopup="menu" aria-expanded={open} onClick={toggle} disabled={!!s.editId} />
-            )}
-          />
-          <DropdownMenu
-            align="start"
-            label={t('emoji.picker')}
-            content={({ close }) => <EmojiPicker emojis={customEmojis} onPick={(e) => { close(); insertEmoji(e); }} />}
-            trigger={({ toggle, open }) => (
-              <IconButton icon="emoji" label={t('emoji.picker')} active={open} aria-haspopup="dialog" aria-expanded={open} onClick={toggle} />
-            )}
-          />
-          <IconButton icon="warning" label={t('compose.contentWarning')} active={s.spoilerOn} aria-pressed={s.spoilerOn} onClick={() => update((st) => ({ spoilerOn: !st.spoilerOn }))} />
-          {languages.length > 0 && (
-            <DropdownMenu
-              align="start"
-              items={[{ code: '', name: t('compose.languageAuto') }, ...languages].map((l) => ({
-                label: l.name, active: (s.language || '') === l.code, onClick: () => update({ language: l.code }),
-              }))}
-              trigger={({ toggle, open }) => (
-                <button type="button" class="compose-form__language" aria-label={t('compose.language')} title={t('compose.language')} aria-expanded={open} onClick={toggle}>
-                  {(s.language || 'auto').toUpperCase()}
-                </button>
-              )}
-            />
-          )}
-          <span class={`compose-form__counter${remaining < 0 ? ' is-over' : ''}`} aria-live="polite">{remaining}</span>
-        </div>
+        {!header && toolbar}
       </div>
 
-      <div class="compose-form__submit">
-        <Button type="submit" block disabled={!canPost}>
-          {s.editId ? t('compose.save') : s.inReplyTo ? t('compose.reply') : t('compose.publish')}
-        </Button>
-      </div>
+      {header ? toolbar : (
+        <div class="compose-form__submit">
+          <Button type="submit" block disabled={!canPost}>{submitLabel}</Button>
+        </div>
+      )}
     </form>
   );
 }

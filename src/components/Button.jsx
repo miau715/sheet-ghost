@@ -2,7 +2,7 @@ import { Icon } from './Icon.jsx';
 import './Button.css';
 
 /**
- * Text button. variant: primary | secondary | danger | link ; size: md | sm ; block: full width.
+ * Text button. variant: primary | secondary | tonal (filled, quiet) | danger | link ; size: md | sm ; block: full width.
  * Renders <a> when href is given.
  */
 export function Button({ variant = 'primary', size = 'md', block = false, icon, href, children, className = '', ...rest }) {
