@@ -190,10 +190,9 @@ function load() {
   }
 }
 
+// Saved only once changed, like the appearance: an untouched layout follows the current
+// default instead of keeping the one from the first visit.
 export const layoutStore = createStore(load());
-// Save at once, so settings moved over from an older version do not depend on the old
-// appearance setting still being there next time.
-try { localStorage.setItem(KEY, JSON.stringify(layoutStore.get())); } catch { /* storage full or disabled */ }
 layoutStore.subscribe((s) => {
   try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* storage full or disabled */ }
 });
