@@ -18,7 +18,8 @@ function ListFrame({ list, empty, children }) {
       {children}
       {error && (
         <ColumnEmpty>
-          {t('error.loadFailed')} <Button variant="link" size="sm" onClick={reload}>{t('common.retry')}</Button>
+          {/* A rate limit says when to try again; other failures get the general message. */}
+          {error.status === 429 ? error.message : t('error.loadFailed')} <Button variant="link" size="sm" onClick={reload}>{t('common.retry')}</Button>
         </ColumnEmpty>
       )}
       {!error && loaded && items.length === 0 && !loading && <ColumnEmpty>{empty}</ColumnEmpty>}

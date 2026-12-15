@@ -6,6 +6,7 @@ export const messages = {
   'common.loadMore': 'Load more',
   'common.retry': 'Try again',
   'common.save': 'Save',
+  'error.rateLimited': 'The server got too many requests and is refusing new ones for now. Try again after {time}.',
   'error.generic': 'Something went wrong. Please try again.',
   'error.loadFailed': 'Could not load.',
   'dialog.close': 'Close',

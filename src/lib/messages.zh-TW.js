@@ -5,6 +5,7 @@ export const messages = {
   'common.loadMore': '載入更多',
   'common.retry': '重試',
   'common.save': '儲存',
+  'error.rateLimited': '伺服器收到的請求太多，暫時不接受新的請求。請在 {time} 之後再試。',
   'error.generic': '發生錯誤，請再試一次',
   'error.loadFailed': '無法載入。',
   'dialog.close': '關閉',

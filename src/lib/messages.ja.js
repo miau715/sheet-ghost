@@ -5,6 +5,7 @@ export const messages = {
   'common.loadMore': 'さらに読み込む',
   'common.retry': '再試行',
   'common.save': '保存',
+  'error.rateLimited': 'リクエストが多すぎるため、サーバーが一時的に受け付けていません。{time} 以降にもう一度お試しください。',
   'error.generic': 'エラーが発生しました。もう一度お試しください。',
   'error.loadFailed': '読み込めませんでした。',
   'dialog.close': '閉じる',

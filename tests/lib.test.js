@@ -205,3 +205,26 @@ describe('api client', () => {
     expect(calls).toEqual([['https://a.example/api/v1/timelines/home?max_id=1', 'Bearer secret']]);
   });
 });
+
+describe('API client rate limit', () => {
+  it('stops sending after a 429 until the limit resets', async () => {
+    const reset = new Date(Date.now() + 120000).toISOString();
+    const calls = [];
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = async (url) => {
+      calls.push(url);
+      return new Response('{"error":"Too many requests"}', { status: 429, headers: { 'X-RateLimit-Reset': reset } });
+    };
+    try {
+      const client = createClient({ origin: 'https://example.social', token: 'x' });
+      const first = await client.get('/api/v1/timelines/home').catch((e) => e);
+      expect(first.status).toBe(429);
+      expect(first.retryAt).toBeGreaterThan(Date.now());
+      const second = await client.get('/api/v1/notifications').catch((e) => e);
+      expect(second.status).toBe(429);
+      expect(calls).toHaveLength(1);
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+});
