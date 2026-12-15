@@ -68,6 +68,21 @@ describe('wording', () => {
   });
 });
 
+describe('column parameters', () => {
+  it('drops saved columns whose tag or list id is not a single path segment', async () => {
+    const { sanitizeLayout } = await import('../src/store/layout.js');
+    const l = sanitizeLayout({ columns: [
+      { id: 'a', type: 'home' },
+      { id: 'b', type: 'list', params: { listId: '42', title: 'Friends' } },
+      { id: 'c', type: 'list', params: { listId: '../statuses/1' } },
+      { id: 'd', type: 'hashtag', params: { tag: '貓' } },
+      { id: 'e', type: 'hashtag', params: { tag: 'a/b?c' } },
+      { id: 'f', type: 'list', params: { listId: 42 } },
+    ] });
+    expect(l.columns.map((c) => c.id)).toEqual(['a', 'b', 'd']);
+  });
+});
+
 describe('column widths', () => {
   it('keeps a dragged width within the limits and drops invalid ones', async () => {
     const { sanitizeLayout, COLUMN_WIDTH_MIN, COLUMN_WIDTH_MAX } = await import('../src/store/layout.js');

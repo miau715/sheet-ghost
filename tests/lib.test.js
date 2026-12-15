@@ -102,6 +102,20 @@ describe('router', () => {
     expect(matchRoute(routes, '/tags/%E8%B2%93?x=1')).toMatchObject({ params: { tag: '貓' }, query: { x: '1' } });
     expect(matchRoute(routes, '/nope')).toBe(null);
   });
+  it('does not match when a parameter is not a single path segment', () => {
+    const lists = [{ path: '/lists/:listId', type: 'list' }];
+    expect(matchRoute(lists, '/lists/42')).toMatchObject({ params: { listId: '42' } });
+    // Decoded, these would point an API request at another path.
+    expect(matchRoute(lists, '/lists/..%2Fstatuses%2F1')).toBe(null);
+    expect(matchRoute(lists, '/lists/1%3Fx=')).toBe(null);
+    expect(matchRoute(lists, '/lists/1%23x')).toBe(null);
+    expect(matchRoute(lists, '/lists/..')).toBe(null);
+    expect(matchRoute(lists, '/lists/a%5Cb')).toBe(null);
+    expect(matchRoute(routes, '/@..%2F..%2Fx/1')).toBe(null);
+    expect(matchRoute(routes, '/@bob/1%2F..%2F2')).toBe(null);
+    // A malformed escape is not a match either, instead of an error.
+    expect(matchRoute(lists, '/lists/%E0%A4%A')).toBe(null);
+  });
 });
 
 describe('layout', () => {

@@ -1,6 +1,7 @@
 // User layout: which column blocks are shown and in what order, and what the side panels
 // (left / right in single-column mode, the drawer in multi-column mode) contain. Saved in the browser.
 import { createStore } from '../lib/store.js';
+import { isPathSegment } from '../lib/router.js';
 
 const KEY = 'sg.layout';
 let idCounter = 0;
@@ -153,12 +154,15 @@ export const SINGLE_WIDTH_MIN = 400;
 export const SINGLE_WIDTH_MAX = 1200;
 export const clampSingleWidth = (w) => Math.round(Math.min(SINGLE_WIDTH_MAX, Math.max(SINGLE_WIDTH_MIN, w)));
 
+/** A column's tag / list id go into API paths: each, when present, must be one path segment. */
+const safeColumnParams = (p) => ['tag', 'listId'].every((k) => p?.[k] === undefined || isPathSegment(p[k]));
+
 export function sanitizeLayout(raw, legacyNav) {
   if (!raw || typeof raw !== 'object') return structuredClone(DEFAULT_LAYOUT);
   const mode = raw.mode === 'advanced' ? 'advanced' : 'single';
   const columns = Array.isArray(raw.columns)
     ? raw.columns
-        .filter((c) => c && typeof c.type === 'string')
+        .filter((c) => c && typeof c.type === 'string' && safeColumnParams(c.params))
         .map((c) => {
           const col = { id: String(c.id || newId()), type: c.type, params: c.params && typeof c.params === 'object' ? c.params : {} };
           // width: px set by dragging; absent = the default width of the current appearance.
