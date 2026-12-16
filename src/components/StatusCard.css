@@ -45,6 +45,9 @@
 }
 .status__prepend-icon { color: var(--color-boost); }
 .status__prepend-link { color: var(--color-text-secondary); font-weight: var(--font-weight-bold); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* "Replied to Name": one line, the name in the text's own weight, as Mastodon shows it. */
+.status__prepend-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.status__prepend-link--plain { font-weight: inherit; }
 
 .status__header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
 .status__account { display: flex; align-items: center; gap: var(--space-5); min-width: 0; color: inherit; text-decoration: none; }

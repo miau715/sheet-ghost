@@ -12,13 +12,37 @@ import { relativeTime, fullDate, shortNumber } from '../lib/format.js';
 import { t, locale } from '../lib/i18n.js';
 import { navigate, statusPath, accountPath } from '../lib/router.js';
 import { useStore } from '../lib/store.js';
-import { useStatus } from '../store/entities.js';
+import { useStatus, useAccount } from '../store/entities.js';
 import { sessionStore } from '../store/session.js';
 import { appearanceStore, playsAnimations } from '../store/appearance.js';
 import { translateStatus } from '../store/actions.js';
 import './StatusCard.css';
 
 const VIS_ICON = { public: 'public', unlisted: 'unlisted', private: 'lock', direct: 'mail' };
+
+/**
+ * "Replied to Name" above a reply to someone else, as in Mastodon. The name comes from the
+ * account if it is already loaded, else from the post's mention of it; with neither (the
+ * mention was taken out), nothing is shown rather than a request per post.
+ */
+function ReplyTo({ status }) {
+  const account = useAccount(status.in_reply_to_account_id);
+  const mention = (status.mentions || []).find((m) => m.id === status.in_reply_to_account_id);
+  const acct = account?.acct || mention?.acct;
+  if (!acct) return null;
+  const name = account ? emojifyText(account.display_name || account.username, account.emojis) : emojifyText(mention.username, []);
+  const [before, after] = t('status.replyTo', { name: '\u0000' }).split('\u0000');
+  return (
+    <div class="status__prepend">
+      <span class="status__thread-mark" aria-hidden="true" />
+      <span class="status__prepend-text">
+        {before}
+        <a href={`#${accountPath(acct)}`} class="status__prepend-link status__prepend-link--plain"><bdi dangerouslySetInnerHTML={{ __html: name }} /></a>
+        {after}
+      </span>
+    </div>
+  );
+}
 
 /** Which server-side filter (if any) applies to a status in this context. */
 function matchFilter(status, context) {
@@ -199,6 +223,8 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
           <span>{t('status.continuedThread')}</span>
         </div>
       )}
+      {!wrapper.reblog && context !== 'thread' && variant !== 'embedded' && !isDetail
+        && status.in_reply_to_id && status.in_reply_to_account_id !== status.account.id && <ReplyTo status={status} />}
       {!wrapper.reblog && status.pinned && context === 'account' && (
         <div class="status__prepend">
           <Icon name="pin" className="status__prepend-icon icon--sm" />

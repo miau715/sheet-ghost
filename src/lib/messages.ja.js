@@ -457,6 +457,7 @@ export const messages = {
   'status.boostsCount': '件のブースト',
   'status.favouritesCount': '件のお気に入り',
   'status.continuedThread': 'スレッドの続き',
+  'status.replyTo': '{name}さんへの返信',
   'status.repliesCount': '件の返信',
   'status.quotesCount': '件の引用',
   'status.audience.unlisted': '未収載',

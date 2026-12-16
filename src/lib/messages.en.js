@@ -467,6 +467,7 @@ export const messages = {
   'status.favouritesCount': 'favourites',
   'status.favouritesCount.one': 'favourite',
   'status.continuedThread': 'Continued thread',
+  'status.replyTo': 'Replied to {name}',
   'status.repliesCount': 'replies',
   'status.repliesCount.one': 'reply',
   'status.quotesCount': 'quotes',

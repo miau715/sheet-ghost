@@ -457,6 +457,7 @@ export const messages = {
   'status.boostsCount': '次轉嘟',
   'status.favouritesCount': '次最愛',
   'status.continuedThread': '接續討論串',
+  'status.replyTo': '回覆 {name}',
   'status.repliesCount': '則回覆',
   'status.quotesCount': '則引用嘟文',
   'status.audience.unlisted': '不公開',
