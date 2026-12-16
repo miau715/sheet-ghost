@@ -30,6 +30,11 @@ describe('emoji picker groups', () => {
     ]);
   });
 
+  it('puts capitalised category names before lowercase ones, like Mastodon', () => {
+    const names = ['animal', 'Rolling', 'blob', 'ACG', 'LOGO'].map((category, i) => ({ shortcode: `e${i}`, category }));
+    expect(groupEmojis(names, 'Custom').map((g) => g.name)).toEqual(['ACG', 'LOGO', 'Rolling', 'animal', 'blob']);
+  });
+
   it('mixes custom and Unicode emojis in the most used, skipping ones that are gone', () => {
     const blob = { shortcode: 'blob' };
     const smile = { emoji: '😀' };

@@ -9,7 +9,11 @@ import { loadNativeEmojis, searchNative, withTone, NATIVE_GROUPS, SKIN_TONES, TO
 import { frequentCodes, loadUsage, recordUse, loadTone, saveTone } from '../store/emojiUsage.js';
 import './EmojiPicker.css';
 
-/** Group the server's custom emojis by category (uncategorised first). */
+/**
+ * Group the server's custom emojis by category (uncategorised first). Categories go by plain
+ * character order, as Mastodon's picker has them: capitalised names (A-Z) before lowercase ones
+ * (a-z), not mixed by letter. Within a category, the server's order is kept.
+ */
 export function groupEmojis(emojis, uncategorized) {
   const visible = emojis.filter((e) => e.visible_in_picker !== false);
   const cats = new Map();
@@ -19,7 +23,7 @@ export function groupEmojis(emojis, uncategorized) {
     cats.get(name).push(e);
   });
   return [...cats.keys()]
-    .sort((a, b) => (a === uncategorized ? -1 : b === uncategorized ? 1 : a.localeCompare(b)))
+    .sort((a, b) => (a === uncategorized ? -1 : b === uncategorized ? 1 : a < b ? -1 : a > b ? 1 : 0))
     .map((name) => ({ key: `c:${name}`, name, list: cats.get(name) }));
 }
 
