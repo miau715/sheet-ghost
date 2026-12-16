@@ -1,11 +1,21 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { matchRoute, isServerHost, setPathServer, statusPath, accountPath, serverOrigin, pathOfMastodonUrl, isMastodonPostUrl, originalUrl } from '../src/lib/router.js';
+import { matchRoute, isServerHost, setPathServer, statusPath, accountPath, serverOrigin, profileAcctOfHref, pathOfMastodonUrl, isMastodonPostUrl, originalUrl } from '../src/lib/router.js';
 import { ROUTES } from '../src/app/columns.js';
 import { localAccountPath } from '../src/columns/RemoteColumn.jsx';
 
 afterEach(() => setPathServer(null));
 
 describe('server-prefixed paths', () => {
+  it('finds the profile a link opens, for the account hover card', () => {
+    setPathServer('example.social');
+    expect(profileAcctOfHref(`#${accountPath('bob')}`)).toBe('bob');
+    expect(profileAcctOfHref(`#${accountPath('bob@other.net')}`)).toBe('bob@other.net');
+    expect(profileAcctOfHref('#/@bob')).toBe('bob');
+    expect(profileAcctOfHref('#/other.net/@carol')).toBe('carol@other.net');
+    expect(profileAcctOfHref('#/example.social/@bob/123')).toBe(null);
+    expect(profileAcctOfHref('#/example.social/@bob/followers')).toBe(null);
+    expect(profileAcctOfHref('#/tags/cats')).toBe(null);
+  });
   it('tells server names from handles and words', () => {
     expect(isServerHost('mastodon.social')).toBe(true);
     expect(isServerHost('localhost:4000')).toBe(true);

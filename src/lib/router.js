@@ -91,6 +91,19 @@ export const accountPath = (account, rest = '') => `${prefix()}/@${typeof accoun
 export const statusPath = (status) => `${prefix()}/@${status.account.acct}/${status.id}`;
 
 /**
+ * The handle a link's href opens the profile of ("#/server/@acct", or the older "#/@acct"), or
+ * null. A handle on another server's path gets that server added, so it names the same person
+ * here.
+ */
+export function profileAcctOfHref(href) {
+  const m = /^#\/(?:([^/@?#]+)\/)?@([^/?#]+)$/.exec(href || '');
+  if (!m || (m[1] && !isServerHost(m[1]))) return null;
+  const acct = decodeURIComponent(m[2]);
+  const server = m[1]?.toLowerCase();
+  return server && server !== pathServer?.toLowerCase() && !acct.includes('@') ? `${acct}@${server}` : acct;
+}
+
+/**
  * Path of a Mastodon web address ("https://x.y/@bob/123", "https://x.y/users/bob/statuses/123",
  * "https://x.y/@bob") with its server in front, or null for other addresses. Lets a guest, who
  * cannot search, open links to Mastodon servers.

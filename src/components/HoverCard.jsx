@@ -16,18 +16,17 @@ import { sessionStore } from '../store/session.js';
 import { FollowButton } from '../app/AccountHeader.jsx';
 import { AccountFields } from './AccountFields.jsx';
 import './HoverCard.css';
-import { accountPath } from '../lib/router.js';
+import { accountPath, profileAcctOfHref } from '../lib/router.js';
 
 const SHOW_DELAY = 600; // ms the pointer rests on a link before the card opens
 const HIDE_DELAY = 250; // ms after leaving the link and the card
-const PROFILE_LINK = /^#\/@([^/?#]+)$/;
 
 /** The profile a link points to, or null. Links in places that already show the account are skipped. */
 function acctOf(el) {
   const a = el?.closest?.('a[href]');
   if (!a || a.closest('.hover-card, .side-panel, .dropdown-menu, .account-header')) return null;
-  const m = PROFILE_LINK.exec(a.getAttribute('href'));
-  return m ? { acct: decodeURIComponent(m[1]), anchor: a } : null;
+  const acct = profileAcctOfHref(a.getAttribute('href'));
+  return acct ? { acct, anchor: a } : null;
 }
 
 function Card({ acct }) {
