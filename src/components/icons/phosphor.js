@@ -43,7 +43,6 @@ import i_collapse from "@phosphor-icons/core/assets/regular/caret-up.svg?raw";
 import i_delete from "@phosphor-icons/core/assets/regular/trash.svg?raw";
 import i_pin from "@phosphor-icons/core/assets/regular/push-pin.svg?raw";
 import i_reply from "@phosphor-icons/core/assets/regular/chat-circle.svg?raw";
-import i_reply_all from "@phosphor-icons/core/assets/regular/chats-circle.svg?raw";
 import i_boost from "@phosphor-icons/core/assets/regular/repeat.svg?raw";
 import i_more from "@phosphor-icons/core/assets/regular/dots-three.svg?raw";
 import i_tune from "@phosphor-icons/core/assets/regular/sliders-horizontal.svg?raw";
@@ -136,7 +135,7 @@ const icons = {
   delete: i_delete,
   pin: i_pin,
   reply: i_reply,
-  reply_all: i_reply_all,
+  reply_all: i_reply, // Mastodon 5 draws replies to replies with the same bubble
   boost: i_boost,
   more: i_more,
   tune: i_tune,
