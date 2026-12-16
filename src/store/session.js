@@ -124,6 +124,9 @@ export function instanceLimits() {
     maxMedia: cfg.statuses?.max_media_attachments || 4,
     maxPollOptions: cfg.polls?.max_options || 4,
     charsPerUrl: cfg.statuses?.characters_reserved_per_url || 23,
+    // Upload size limits in bytes, or null when the server does not say (before 3.4.2).
+    imageBytes: cfg.media_attachments?.image_size_limit || null,
+    videoBytes: cfg.media_attachments?.video_size_limit || null,
   };
 }
 

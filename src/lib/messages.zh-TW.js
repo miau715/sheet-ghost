@@ -529,6 +529,7 @@ export const messages = {
   'compose.addMedia': '加入圖片、影片或音訊',
   'compose.removeMedia': '移除',
   'compose.uploadFailed': '上傳失敗',
+  'compose.fileTooLarge': '「{name}」超過伺服器的檔案大小上限 {limit}，沒有上傳。',
   'compose.markSensitive': '將媒體標記為敏感內容',
   'compose.describe': '加入說明',
   'compose.focusHint': '點圖片選擇焦點：縮圖裁切時會保留這個位置。',

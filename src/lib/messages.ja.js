@@ -529,6 +529,7 @@ export const messages = {
   'compose.addMedia': '画像・動画・音声を追加',
   'compose.removeMedia': '削除',
   'compose.uploadFailed': 'アップロードに失敗しました',
+  'compose.fileTooLarge': '「{name}」はサーバーのファイルサイズ上限（{limit}）を超えているため、アップロードしませんでした。',
   'compose.markSensitive': 'メディアを閲覧注意にする',
   'compose.describe': '説明を追加',
   'compose.focusHint': '画像をクリックして焦点を選んでください。サムネイルでこの位置が表示されます。',

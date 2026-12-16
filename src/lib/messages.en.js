@@ -547,6 +547,7 @@ export const messages = {
   'compose.addMedia': 'Add images, a video or an audio file',
   'compose.removeMedia': 'Remove',
   'compose.uploadFailed': 'Upload failed',
+  'compose.fileTooLarge': '“{name}” is over the server’s file size limit of {limit}, so it wasn’t uploaded.',
   'compose.markSensitive': 'Mark media as sensitive',
   'compose.describe': 'Add description',
   'compose.focusHint': 'Click the image to choose its focal point, which thumbnails keep in view.',

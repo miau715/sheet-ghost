@@ -56,3 +56,29 @@ export function urlsIn(text) {
   const found = (text || '').match(URL_IN_TEXT) || [];
   return [...new Set(found.map((u) => u.replace(TRAILING, '')))];
 }
+
+/**
+ * The server's size limit in bytes for a file, or null when it gives none. Audio has no limit
+ * of its own in the server settings: Mastodon holds it to the video one.
+ */
+export function uploadLimitOf(file, { imageBytes, videoBytes }) {
+  const kind = (file.type || '').split('/')[0];
+  if (kind === 'image') return imageBytes || null;
+  if (kind === 'video' || kind === 'audio') return videoBytes || null;
+  return null;
+}
+
+/** Files split into those within the server's limits and those over them (with the limit). */
+export function splitBySize(files, limits) {
+  const fit = [];
+  const tooLarge = [];
+  for (const file of files) {
+    const limit = uploadLimitOf(file, limits);
+    if (limit && file.size > limit) tooLarge.push({ file, limit });
+    else fit.push(file);
+  }
+  return { fit, tooLarge };
+}
+
+/** Bytes as megabytes for people (Mastodon's 16777216 is "16 MB"), at most one decimal. */
+export const megabytes = (bytes) => `${Math.round((bytes / 1048576) * 10) / 10} MB`;

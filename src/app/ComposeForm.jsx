@@ -13,7 +13,7 @@ import { toast } from '../components/Toast.jsx';
 import { useStore } from '../lib/store.js';
 import { t } from '../lib/i18n.js';
 import { htmlToText } from '../lib/html.js';
-import { countChars, tokenAtCaret, insertSuggestion, insertAtCaret, POLL_DURATIONS, urlsIn } from '../lib/compose-utils.js';
+import { countChars, tokenAtCaret, insertSuggestion, insertAtCaret, POLL_DURATIONS, urlsIn, splitBySize, megabytes } from '../lib/compose-utils.js';
 import { withoutTracking } from '../lib/tracking.js';
 import { EmojiPicker } from '../components/EmojiPicker.jsx';
 import { composeStore, resetCompose } from '../store/compose.js';
@@ -195,7 +195,13 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
   };
 
   const addFiles = async (files) => {
-    const list = [...files].slice(0, limits.maxMedia - s.media.length);
+    // Files over the server's size limit are not sent at all; the rest go up as usual.
+    const { fit, tooLarge } = splitBySize([...files], limits);
+    tooLarge.forEach(({ file, limit }) => addNotice({
+      kind: `tooLarge:${file.name}`,
+      message: t('compose.fileTooLarge', { name: file.name, limit: megabytes(limit) }),
+    }));
+    const list = fit.slice(0, limits.maxMedia - s.media.length);
     for (const file of list) {
       const tempId = `tmp-${randomString(6)}`;
       update((st) => ({ media: [...st.media, { id: tempId, uploading: true, type: file.type.split('/')[0], preview_url: URL.createObjectURL(file) }] }));
@@ -230,8 +236,9 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
   // Pasting copied images (a screenshot, "Copy image" in a browser) attaches them like the
   // media button does; pasted text is left to the browser. Not while a poll is set, which
   // cannot go with media.
-  // Notices about pasted links (original address, tracking parameters), shown right above the
-  // submit button until acted on, closed or the post is sent. One per kind: a new one replaces it.
+  // Notices about pasted links (original address, tracking parameters) and files too large to
+  // upload, shown right above the submit button until acted on, closed or the post is sent.
+  // One per kind: a new one replaces it.
   const [notices, setNotices] = useState([]);
   const dropNotice = (kind) => setNotices((list) => list.filter((n) => n.kind !== kind));
   const addNotice = (notice) => setNotices((list) => [...list.filter((n) => n.kind !== notice.kind), notice]);
@@ -418,7 +425,7 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
       {notices.map((n) => (
         <div key={n.kind} class="compose-form__notice">
           <span class="compose-form__notice-text">{n.message}</span>
-          <Button variant="link" size="sm" onClick={() => { dropNotice(n.kind); n.onAction(); }}>{n.actionLabel}</Button>
+          {n.onAction && <Button variant="link" size="sm" onClick={() => { dropNotice(n.kind); n.onAction(); }}>{n.actionLabel}</Button>}
           <IconButton icon="close" size="sm" label={t('compose.dismissNotice')} onClick={() => dropNotice(n.kind)} />
         </div>
       ))}

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { parseLinkHeader, buildQuery, createClient } from '../src/api/client.js';
 import { normalizeServer, pkceChallenge } from '../src/api/auth.js';
 import { streamKey } from '../src/api/streaming.js';
-import { countChars, tokenAtCaret, insertSuggestion } from '../src/lib/compose-utils.js';
+import { countChars, tokenAtCaret, insertSuggestion, uploadLimitOf, splitBySize, megabytes } from '../src/lib/compose-utils.js';
 import { renderContent, emojifyText, htmlToText, httpUrl } from '../src/lib/html.js';
 import { matchRoute } from '../src/lib/router.js';
 import { sanitizeLayout, sameColumn, DEFAULT_LAYOUT } from '../src/store/layout.js';
@@ -233,5 +233,32 @@ describe('API client rate limit', () => {
     } finally {
       globalThis.fetch = realFetch;
     }
+  });
+});
+
+describe('upload size limits', () => {
+  const limits = { imageBytes: 16777216, videoBytes: 103809024 };
+  const file = (type, size, name = 'f') => ({ type, size, name });
+  it('uses the image limit for images and the video one for video and audio', () => {
+    expect(uploadLimitOf(file('image/png', 1), limits)).toBe(16777216);
+    expect(uploadLimitOf(file('video/mp4', 1), limits)).toBe(103809024);
+    expect(uploadLimitOf(file('audio/mpeg', 1), limits)).toBe(103809024);
+  });
+  it('keeps files within the limits and sets aside the ones over them', () => {
+    const big = file('image/jpeg', 16777217, 'big.jpg');
+    const ok = file('image/jpeg', 16777216, 'ok.jpg');
+    const clip = file('video/mp4', 50000000, 'clip.mp4');
+    const { fit, tooLarge } = splitBySize([big, ok, clip], limits);
+    expect(fit).toEqual([ok, clip]);
+    expect(tooLarge).toEqual([{ file: big, limit: 16777216 }]);
+  });
+  it('lets everything through when the server gives no limits', () => {
+    const huge = file('video/mp4', 5e9);
+    expect(splitBySize([huge], { imageBytes: null, videoBytes: null })).toEqual({ fit: [huge], tooLarge: [] });
+  });
+  it('shows limits in megabytes', () => {
+    expect(megabytes(16777216)).toBe('16 MB');
+    expect(megabytes(103809024)).toBe('99 MB');
+    expect(megabytes(10485760 * 1.25)).toBe('12.5 MB');
   });
 });
