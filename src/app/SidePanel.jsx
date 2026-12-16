@@ -162,9 +162,10 @@ function Block({ type, nav, path, compact, composeMode }) {
     case 'profile': return <NavLink href={`#${accountPath(me)}`} icon="person" label={t('nav.profile')} active={is(accountPath(me))} />;
     case 'lists':
       return compact ? (
+        // "Create" first, above the lists, like Mastodon's.
         <NavSection id="lists" label={t('column.lists')} count={lists.length} alwaysToggle>
-          {lists.map((l) => <NavLink key={l.id} href={`#/lists/${l.id}`} icon="list" label={l.title} active={is(`/lists/${l.id}`)} />)}
           <NavLink href="#/lists" icon="add" label={t('lists.create')} active={path === '/lists'} />
+          {lists.map((l) => <NavLink key={l.id} href={`#/lists/${l.id}`} icon="list" label={l.title} active={is(`/lists/${l.id}`)} />)}
         </NavSection>
       ) : (
         <NavSection id="lists" href="#/lists" icon="list" label={t('column.lists')} active={path === '/lists'} count={lists.length}>
