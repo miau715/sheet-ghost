@@ -2,6 +2,7 @@
 // compose mode, what the side panels hold (left / right in single-column mode, the drawer in
 // multi-column mode; only the ones the current mode uses are listed, each edited in its own
 // dialog), and which columns are pinned (multi-column mode only).
+import { useEffect, useState } from 'preact/hooks';
 import { Dialog, openModal } from '../components/Dialog.jsx';
 import { Button } from '../components/Button.jsx';
 import { Check, Field, Select, TextInput } from '../components/Form.jsx';
@@ -69,15 +70,20 @@ function PanelDialog({ panel, onClose }) {
   );
 }
 
-/** Post area width for the single-column layout, typed in. Empty = the default width. */
+/**
+ * Post area width for the single-column layout, typed in. Empty = the default width. Applied
+ * (and held to the allowed range) only on leaving the field or pressing Enter: while typing
+ * "800", the "8" on its way must not turn into the minimum.
+ */
 function SingleWidthField() {
   const width = useStore(layoutStore, (l) => l.singleWidth);
-  const commit = (e) => {
-    const text = e.currentTarget.value.trim();
-    const n = Number(text);
-    if (text === '' || !Number.isFinite(n)) setSingleWidth(null);
+  const [text, setText] = useState(String(width ?? ''));
+  useEffect(() => setText(String(width ?? '')), [width]); // changed elsewhere (a reset, a backup)
+  const commit = () => {
+    const n = Number(text.trim());
+    if (text.trim() === '' || !Number.isFinite(n)) setSingleWidth(null);
     else setSingleWidth(n);
-    e.currentTarget.value = layoutStore.get().singleWidth ?? ''; // show the value after clamping
+    setText(String(layoutStore.get().singleWidth ?? '')); // show the value after clamping
   };
   return (
     <Field
@@ -92,9 +98,11 @@ function SingleWidthField() {
         min={SINGLE_WIDTH_MIN}
         max={SINGLE_WIDTH_MAX}
         step="10"
-        value={width ?? ''}
+        value={text}
         placeholder={String(cssPx('--size-single-column-max'))}
-        onChange={commit}
+        onInput={setText}
+        onBlur={commit}
+        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } }}
       />
     </Field>
   );

@@ -21,11 +21,16 @@ export function Dialog({ title, onClose, size = 'md', footer, children }) {
     e.preventDefault();
     onClose?.();
   };
+  // A click on the backdrop closes, but only one that also started there: dragging to select
+  // text inside and letting go outside ends with a click on the dialog itself too.
+  const downOnBackdrop = useRef(false);
+  const onPointerDown = (e) => { downOnBackdrop.current = e.target === ref.current; };
   const onClick = (e) => {
-    if (e.target === ref.current) onClose?.(); // click on backdrop
+    if (e.target === ref.current && downOnBackdrop.current) onClose?.();
+    downOnBackdrop.current = false;
   };
   return (
-    <dialog ref={ref} class={`dialog dialog--${size}`} onCancel={onCancel} onClick={onClick} aria-label={title}>
+    <dialog ref={ref} class={`dialog dialog--${size}`} onCancel={onCancel} onPointerDown={onPointerDown} onClick={onClick} aria-label={title}>
       <div class="dialog__panel">
         {(title || size !== 'media') && (
           <header class="dialog__header">
