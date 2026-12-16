@@ -167,7 +167,8 @@
 /* Indented layout: the line starts above the middle of the avatar, the words stay by the name. */
 /* A clear gap before the words, as in Mastodon; the line is shorter by as much. */
 .status--indented .status__thread-mark {
-  width: calc(var(--size-avatar-md) / 2 + var(--space-5) - var(--space-2) - var(--space-3));
-  margin-left: calc((var(--size-avatar-md) / 2 + var(--space-5)) * -1);
+  width: calc(var(--size-avatar-md) / 2 + var(--space-5) - var(--space-2) - var(--space-3) + var(--border-width-thick) / 2);
+  /* Back by half the line's width, so the line's middle (not its left edge) is over the avatar's. */
+  margin-left: calc((var(--size-avatar-md) / 2 + var(--space-5)) * -1 - var(--border-width-thick) / 2);
   margin-right: var(--space-3);
 }
