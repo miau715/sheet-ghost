@@ -40,8 +40,9 @@
 .compose-form__media { display: flex; flex-direction: column; gap: var(--space-4); padding: 0 var(--space-5) var(--space-5); }
 /* Under the box (header arrangement) the previews line up with it, without the inner margin. */
 .compose-form > .compose-form__media { padding: 0; }
-/* Previews stay small, as in Mastodon 5: at most --size-compose-media wide or tall. */
-.compose-form__media .media-gallery { width: min(100%, var(--size-compose-media), calc(var(--size-compose-media) * var(--media-aspect))); }
+/* One preview stays small, as in Mastodon 5: at most --size-compose-media wide or tall.
+   Two or more use the whole width. */
+.compose-form__media .media-gallery--count-1 { width: min(100%, var(--size-compose-media), calc(var(--size-compose-media) * var(--media-aspect))); }
 /* One preview in the shared media grid (MediaGrid): it only adds the centred file icon. */
 .compose-form__thumb {
   display: flex;
@@ -49,10 +50,18 @@
   justify-content: center;
   color: var(--color-text-secondary);
 }
-.compose-form__thumb img { width: 100%; height: 100%; object-fit: cover; }
+.compose-form__thumb img,
+.compose-form__thumb video { width: 100%; height: 100%; object-fit: cover; }
 .compose-form__thumb.is-uploading { opacity: 0.5; }
 /* Marked as sensitive: blurred, as readers will first see it. */
-.compose-form__thumb.is-sensitive img { filter: blur(var(--blur-sensitive)); }
+.compose-form__thumb.is-sensitive img,
+.compose-form__thumb.is-sensitive video { filter: blur(var(--blur-sensitive)); }
+/* Shown while the pointer is over the preview or a button in it has focus, as in Mastodon 5;
+   always on touch screens, which have no hover. */
+.compose-form__on-hover { opacity: 0; }
+.compose-form__thumb:hover .compose-form__on-hover,
+.compose-form__thumb:focus-within .compose-form__on-hover { opacity: 1; }
+@media (hover: none) { .compose-form__on-hover { opacity: 1; } }
 .compose-form__thumb-actions { position: absolute; inset: var(--space-2); display: flex; align-items: flex-start; justify-content: space-between; pointer-events: none; }
 .compose-form__thumb-actions > * { pointer-events: auto; }
 .compose-form__thumb-end { display: flex; gap: var(--space-1); margin-left: auto; }

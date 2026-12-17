@@ -559,6 +559,7 @@ export const messages = {
   'compose.markSensitive': '將媒體標記為敏感內容',
   'compose.unmarkSensitive': '取消將媒體標記為敏感內容',
   'compose.altMissing': '你的附加檔案缺少 ALT 說明文字。',
+  'compose.altMissingMany': '你的部分附加檔案缺少 ALT 說明文字。',
   'compose.quotePolicy': '誰能引用此嘟文',
   'compose.quotePolicy.public': '所有人',
   'compose.quotePolicy.followers': '跟隨者',

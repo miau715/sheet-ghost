@@ -78,6 +78,21 @@ function FocalPointPicker({ src, focus, onChange }) {
   );
 }
 
+/**
+ * What an attachment preview shows: the image, or for a video its server-made thumbnail; while a
+ * video is still uploading, its first frame from the file itself. Audio (and anything with no
+ * picture yet) gets an icon.
+ */
+function AttachmentPreview({ media }) {
+  const src = media.preview_url;
+  const local = src?.startsWith('blob:');
+  if ((media.type === 'video' || media.type === 'gifv') && local) {
+    return <video src={src} muted playsInline preload="metadata" aria-hidden="true" />;
+  }
+  if (src && media.type !== 'audio') return <img src={src} alt={media.description || ''} />;
+  return <Icon name={media.type === 'audio' ? 'audio' : 'play'} className="icon--lg" />;
+}
+
 function MediaDescriptionDialog({ media, onSave, onClose }) {
   const [text, setText] = useState(media.description || '');
   const [focus, setFocus] = useState(() => focusOf(media));
@@ -494,7 +509,7 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
       <MediaGrid items={s.media}>
         {s.media.slice(0, 4).map((m) => (
           <div key={m.id} class={`media-gallery__item compose-form__thumb${m.uploading ? ' is-uploading' : ''}${s.sensitive ? ' is-sensitive' : ''}`}>
-            {m.type === 'image' || m.type === 'gifv' ? <img src={m.preview_url} alt={m.description || ''} /> : <Icon name={m.type === 'audio' ? 'audio' : 'play'} className="icon--lg" />}
+            <AttachmentPreview media={m} />
             <div class="compose-form__thumb-actions">
               {!m.uploading && (
                 <button type="button" class="compose-form__alt" aria-label={t('compose.describe')} title={t('compose.describe')} onClick={() => describe(m)}>
@@ -504,6 +519,7 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
               <span class="compose-form__thumb-end">
                 <IconButton
                   overlay
+                  className="compose-form__on-hover"
                   icon={s.sensitive ? 'visibility' : 'visibility_off'}
                   label={s.sensitive ? t('compose.unmarkSensitive') : t('compose.markSensitive')}
                   aria-pressed={s.sensitive}
@@ -518,7 +534,7 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
       {missingAlt && (
         <p class="compose-form__notice compose-form__notice--warning">
           <Icon name="warning" />
-          <span class="compose-form__notice-text">{t('compose.altMissing')}</span>
+          <span class="compose-form__notice-text">{t(s.media.length > 1 ? 'compose.altMissingMany' : 'compose.altMissing')}</span>
         </p>
       )}
     </div>
