@@ -564,6 +564,7 @@ export const messages = {
   'compose.attachmentN': '第 {n} 份附加檔案',
   'compose.altMissing': '你的附加檔案缺少 ALT 說明文字。',
   'compose.altMissingMany': '你的部分附加檔案缺少 ALT 說明文字。',
+  'compose.videoAlone': '影片和音訊只能單獨發布，不能跟其他附加檔案放在同一則嘟文。',
   'compose.quotePolicy': '誰能引用此嘟文',
   'compose.quotePolicy.public': '所有人',
   'compose.quotePolicy.followers': '跟隨者',

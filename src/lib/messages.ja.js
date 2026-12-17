@@ -564,6 +564,7 @@ export const messages = {
   'compose.attachmentN': '添付 {n}',
   'compose.altMissing': '添付に代替テキストがありません。',
   'compose.altMissingMany': '1つ以上の添付に代替テキストがありません。',
+  'compose.videoAlone': '動画や音声は、ほかの添付ファイルと一緒には投稿できません。',
   'compose.quotePolicy': '引用できるユーザー',
   'compose.quotePolicy.public': '全員',
   'compose.quotePolicy.followers': 'フォロワーのみ',

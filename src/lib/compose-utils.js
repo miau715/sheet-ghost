@@ -93,3 +93,21 @@ export function reorderById(list, ids) {
   const ordered = ids.map((id) => byId.get(id)).filter(Boolean);
   return [...ordered, ...list.filter((m) => !ids.includes(m.id))];
 }
+
+/**
+ * What the attachments allow, by the types the server gave them (files still uploading do not
+ * count yet: a silent video may turn into a GIF-like "gifv"). Mastodon takes a video or audio
+ * file only on its own; images and gifvs go together, up to the limit.
+ *   closed:  no more attachments (a video or audio file is attached)
+ *   imagesOnly: only images may be added
+ *   invalid: the server would refuse the post (a video or audio file with anything else)
+ */
+export function attachmentRules(media) {
+  const done = media.filter((m) => !m.uploading);
+  const alone = done.some((m) => m.type === 'video' || m.type === 'audio');
+  return {
+    closed: alone,
+    imagesOnly: done.some((m) => m.type === 'image' || m.type === 'gifv'),
+    invalid: alone && media.length > 1,
+  };
+}

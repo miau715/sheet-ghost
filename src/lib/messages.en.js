@@ -582,6 +582,7 @@ export const messages = {
   'compose.attachmentN': 'Attachment {n}',
   'compose.altMissing': 'Your attachment is missing alt text.',
   'compose.altMissingMany': 'One or more of your attachments are missing alt text.',
+  'compose.videoAlone': 'A video or audio file can only be posted on its own, without other attachments.',
   'compose.quotePolicy': 'Who can quote',
   'compose.quotePolicy.public': 'Anyone',
   'compose.quotePolicy.followers': 'Followers only',

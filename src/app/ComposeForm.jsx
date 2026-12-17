@@ -13,7 +13,7 @@ import { toast } from '../components/Toast.jsx';
 import { useStore } from '../lib/store.js';
 import { t } from '../lib/i18n.js';
 import { htmlToText } from '../lib/html.js';
-import { countChars, tokenAtCaret, insertSuggestion, insertAtCaret, POLL_DURATIONS, urlsIn, splitBySize, megabytes, reorderById } from '../lib/compose-utils.js';
+import { countChars, tokenAtCaret, insertSuggestion, insertAtCaret, POLL_DURATIONS, urlsIn, splitBySize, megabytes, reorderById, attachmentRules } from '../lib/compose-utils.js';
 import { withoutTracking } from '../lib/tracking.js';
 import { EmojiPicker } from '../components/EmojiPicker.jsx';
 import { ReorderableList } from '../components/ReorderableList.jsx';
@@ -214,7 +214,9 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
   const remaining = limits.maxChars - used;
   const uploading = s.media.some((m) => m.uploading);
   const pollValid = !s.poll || s.poll.options.filter((o) => o.trim()).length >= 2;
-  const canPost = !busy && !uploading && remaining >= 0 && pollValid && (s.text.trim() || s.media.length);
+  // Mastodon takes a video or audio file only on its own (see attachmentRules).
+  const rules = attachmentRules(s.media);
+  const canPost = !busy && !uploading && !rules.invalid && remaining >= 0 && pollValid && (s.text.trim() || s.media.length);
 
   const onTextInput = (value, e) => {
     update({ text: value });
@@ -249,7 +251,12 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
       kind: `tooLarge:${file.name}`,
       message: t('compose.fileTooLarge', { name: file.name, limit: megabytes(limit) }),
     }));
-    const list = fit.slice(0, limits.maxMedia - s.media.length);
+    // Dropped or pasted files follow the same rules as the media button: nothing after a video
+    // or audio file, only images after images.
+    const current = attachmentRules(composeStore.get().media);
+    const allowed = current.closed ? [] : current.imagesOnly ? fit.filter((f) => f.type.startsWith('image/')) : fit;
+    if (allowed.length < fit.length) addNotice({ kind: 'videoAlone', message: t('compose.videoAlone') });
+    const list = allowed.slice(0, limits.maxMedia - s.media.length);
     for (const file of list) {
       const tempId = `tmp-${randomString(6)}`;
       update((st) => ({ media: [...st.media, { id: tempId, uploading: true, type: file.type.split('/')[0], preview_url: URL.createObjectURL(file) }] }));
@@ -267,7 +274,7 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
   // the elements inside, hence the counter.
   const dragDepth = useRef(0);
   const [dropping, setDropping] = useState(false);
-  const canDrop = (e) => e.dataTransfer?.types?.includes('Files') && !s.poll && !s.quote && s.media.length < limits.maxMedia;
+  const canDrop = (e) => e.dataTransfer?.types?.includes('Files') && !s.poll && !s.quote && !rules.closed && s.media.length < limits.maxMedia;
   const dropHandlers = {
     onDragEnter: (e) => { if (canDrop(e)) { dragDepth.current++; setDropping(true); } },
     onDragOver: (e) => { if (canDrop(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } },
@@ -508,10 +515,11 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
         type="file"
         multiple
         hidden
-        accept={(sessionStore.get().instance?.configuration?.media_attachments?.supported_mime_types || ['image/*', 'video/*', 'audio/*']).join(',')}
+        accept={(sessionStore.get().instance?.configuration?.media_attachments?.supported_mime_types || ['image/*', 'video/*', 'audio/*'])
+          .filter((type) => !rules.imagesOnly || type.startsWith('image/')).join(',')}
         onChange={(e) => { addFiles(e.currentTarget.files); e.currentTarget.value = ''; }}
       />
-      <IconButton {...toolStyle} icon="media" label={t('compose.addMedia')} disabled={!!s.poll || !!s.quote || s.media.length >= limits.maxMedia} onClick={() => fileRef.current.click()} />
+      <IconButton {...toolStyle} icon="media" label={t('compose.addMedia')} disabled={!!s.poll || !!s.quote || rules.closed || s.media.length >= limits.maxMedia} onClick={() => fileRef.current.click()} />
       {!header && pollButton}
       {!header && visibilityMenu}
       <DropdownMenu
@@ -585,6 +593,12 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
           <span class="compose-form__notice-text">{t('compose.blurNotice')}</span>
           <Button variant="link" size="sm" onClick={() => update({ sensitive: false })}>{t('compose.blurUndo')}</Button>
         </div>
+      )}
+      {rules.invalid && (
+        <p class="compose-form__notice compose-form__notice--warning" role="alert">
+          <Icon name="warning" />
+          <span class="compose-form__notice-text">{t('compose.videoAlone')}</span>
+        </p>
       )}
       {missingAlt && (
         <p class="compose-form__notice compose-form__notice--warning">

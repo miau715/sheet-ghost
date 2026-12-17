@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { parseLinkHeader, buildQuery, createClient } from '../src/api/client.js';
 import { normalizeServer, pkceChallenge } from '../src/api/auth.js';
 import { streamKey } from '../src/api/streaming.js';
-import { countChars, tokenAtCaret, insertSuggestion, uploadLimitOf, splitBySize, megabytes, reorderById } from '../src/lib/compose-utils.js';
+import { countChars, tokenAtCaret, insertSuggestion, uploadLimitOf, splitBySize, megabytes, reorderById, attachmentRules } from '../src/lib/compose-utils.js';
 import { renderContent, emojifyText, htmlToText, httpUrl } from '../src/lib/html.js';
 import { matchRoute } from '../src/lib/router.js';
 import { sanitizeLayout, sameColumn, DEFAULT_LAYOUT } from '../src/store/layout.js';
@@ -272,5 +272,19 @@ describe('rearranging attachments', () => {
   it('drops removed attachments and keeps new ones at the end', () => {
     const now = [{ id: 'b' }, { id: 'c' }];
     expect(reorderById(now, ['b', 'a'])).toEqual([{ id: 'b' }, { id: 'c' }]);
+  });
+});
+
+describe('attachment rules', () => {
+  it('lets images and gifvs go together, only images after them', () => {
+    expect(attachmentRules([{ type: 'image' }, { type: 'gifv' }])).toEqual({ closed: false, imagesOnly: true, invalid: false });
+  });
+  it('takes a video or audio file only on its own', () => {
+    expect(attachmentRules([{ type: 'video' }])).toEqual({ closed: true, imagesOnly: false, invalid: false });
+    expect(attachmentRules([{ type: 'video' }, { type: 'video' }]).invalid).toBe(true);
+    expect(attachmentRules([{ type: 'image' }, { type: 'audio' }]).invalid).toBe(true);
+  });
+  it('does not judge a file before the server has said what it is', () => {
+    expect(attachmentRules([{ type: 'video', uploading: true }, { type: 'video', uploading: true }])).toEqual({ closed: false, imagesOnly: false, invalid: false });
   });
 });
