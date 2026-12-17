@@ -188,7 +188,7 @@ function SingleLayout({ path, viewport }) {
   const key = `${column.type}:${JSON.stringify(column.params)}`;
   // The page scrolls (like Mastodon 4), so a new page starts at the top.
   useLayoutEffect(() => { window.scrollTo(0, 0); }, [key]);
-  useEffect(() => scrollToTopRequests.subscribe(() => window.scrollTo({ top: 0, behavior: 'smooth' })), []);
+  useEffect(() => scrollToTopRequests.subscribe(() => window.scrollTo(0, 0)), []);
   const { left, right } = placePanels(panels, viewport);
   const composeShown = panelHasCompose([...(left || []), ...(right || [])]);
   const cls = ['layout-single', `layout-single--${viewport}`, `layout-single--nav-${navStyle}`];
@@ -257,7 +257,7 @@ function AdvancedLayout({ path }) {
   routedColumn.current = pinnedMatch ? pinnedMatch.id : 'routed';
   useEffect(() => scrollToTopRequests.subscribe(() => {
     const body = containerRef.current?.querySelector(`[data-column-id="${routedColumn.current}"] .column__body`);
-    body?.scrollTo({ top: 0, behavior: 'smooth' });
+    body?.scrollTo(0, 0);
   }), []);
 
   const def = COLUMN_TYPES[routed.type];
