@@ -30,15 +30,26 @@ export function searchPath(query) {
  * Search box with Mastodon's menu under it while it has focus: recent searches (each can be
  * removed) and the search operators. Submitting opens the search page with the query.
  *   inPanel:   it is a side-panel block (counted in panelSearchForms)
- *   onClose:   shows a close button (the side panel's search mode)
+ *   onQueryChange: called with the text as it is typed
+ *   onClose:   shows a close button (the side panel's search mode); also called when focus
+ *              leaves the form while the box is empty
  */
-export function SearchForm({ initial = '', inPanel = false, autoFocus = false, onClose }) {
+export function SearchForm({ initial = '', inPanel = false, autoFocus = false, onClose, onQueryChange }) {
   const [q, setQ] = useState(initial);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const recent = useStore(recentSearches);
   const inputRef = useRef(null);
   useEffect(() => setQ(initial), [initial]);
+  useEffect(() => { onQueryChange?.(q); }, [q]);
+  // The autofocus attribute only works for the first such field on a page: focus it ourselves,
+  // with the cursor after any text kept from before.
+  useEffect(() => {
+    if (!autoFocus) return;
+    const el = inputRef.current?.querySelector('input');
+    el?.focus();
+    el?.setSelectionRange(el.value.length, el.value.length);
+  }, []);
   useEffect(() => {
     if (!inPanel) return undefined;
     panelSearchForms.set((n) => n + 1);
@@ -88,9 +99,14 @@ export function SearchForm({ initial = '', inPanel = false, autoFocus = false, o
       else onClose?.();
     }
   };
-  // Focus leaving the form (not moving inside it) closes the menu.
+  // Focus leaving the form (not moving inside it) closes the menu, and, like Mastodon's, the
+  // side panel's search mode too while nothing is typed. Switching to another window or tab
+  // is not leaving.
   const onFocusOut = (e) => {
-    if (!e.currentTarget.contains(e.relatedTarget)) { setOpen(false); setActive(-1); }
+    if (e.currentTarget.contains(e.relatedTarget)) return;
+    setOpen(false);
+    setActive(-1);
+    if (onClose && !q.trim() && document.hasFocus()) onClose();
   };
   const keepFocus = (e) => e.preventDefault(); // clicking the menu must not blur the box first
   const isActive = (key) => active >= 0 && items[active]?.key === key;

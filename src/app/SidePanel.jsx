@@ -8,6 +8,7 @@
 // do not apply, and separators are tidied afterwards so none sit at an edge or next to another.
 // Links, sections and separators next to each other share one <nav> list; the "navigation link
 // style" appearance option decides whether they are large (Mastodon 4) or compact (Mastodon 5).
+import { useEffect, useRef } from 'preact/hooks';
 import { Avatar } from '../components/Avatar.jsx';
 import { AccountRow } from '../components/AccountRow.jsx';
 import { Button } from '../components/Button.jsx';
@@ -104,6 +105,8 @@ function accountMenu({ me, origin, requests, logout, openLayout }) {
 
 /** Whether the side panel's icon bar has turned into a search box. */
 const sidePanelSearch = createStore(false);
+/** What was typed there: kept when the box turns back into the icon bar, as in Mastodon. */
+const sidePanelSearchText = createStore('');
 
 function Block({ type, nav, path, compact, composeMode }) {
   const searching = useStore(sidePanelSearch);
@@ -118,7 +121,17 @@ function Block({ type, nav, path, compact, composeMode }) {
       );
     case 'iconBar':
       // Mastodon 5: the search button turns the bar into a search box until it is closed.
-      if (searching) return <SearchForm inPanel autoFocus onClose={() => sidePanelSearch.set(false)} />;
+      if (searching) {
+        return (
+          <SearchForm
+            inPanel
+            autoFocus
+            initial={sidePanelSearchText.get()}
+            onQueryChange={(q) => sidePanelSearchText.set(q)}
+            onClose={() => sidePanelSearch.set(false)}
+          />
+        );
+      }
       return (
         <NavIconBar
           label={t('nav.label')}
@@ -211,6 +224,14 @@ export function SidePanel({ blocks, path }) {
   const composeMode = useStore(layoutStore, (l) => l.compose);
   const nav = useNavData(path);
   const compact = navStyle === 'compact';
+  // Going to another page turns the search box back into the icon bar (the search page itself,
+  // where a search leads, keeps it).
+  const lastPath = useRef(path);
+  useEffect(() => {
+    if (path === lastPath.current) return;
+    lastPath.current = path;
+    if (!path.startsWith('/search')) sidePanelSearch.set(false);
+  }, [path]);
 
   const draw = (b) => <Block key={b.id} type={b.type} nav={nav} path={path} compact={compact} composeMode={composeMode} />;
 
