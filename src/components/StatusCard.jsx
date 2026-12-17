@@ -293,9 +293,10 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
           </div>
           <div class="status__detail-line">
             <span>{shortNumber(status.replies_count || 0)} {t('status.repliesCount', { count: status.replies_count })}</span>
-            {typeof status.quotes_count === 'number' && <span>{shortNumber(status.quotes_count)} {t('status.quotesCount', { count: status.quotes_count })}</span>}
-            <span>{shortNumber(status.reblogs_count || 0)} {t('status.boostsCount', { count: status.reblogs_count })}</span>
-            <span>{shortNumber(status.favourites_count || 0)} {t('status.favouritesCount', { count: status.favourites_count })}</span>
+            {/* Quotes, boosts and favourites open the list of who did it, as in Mastodon. */}
+            {typeof status.quotes_count === 'number' && <a href={`#${statusPath(status)}/quotes`}>{shortNumber(status.quotes_count)} {t('status.quotesCount', { count: status.quotes_count })}</a>}
+            <a href={`#${statusPath(status)}/reblogs`}>{shortNumber(status.reblogs_count || 0)} {t('status.boostsCount', { count: status.reblogs_count })}</a>
+            <a href={`#${statusPath(status)}/favourites`}>{shortNumber(status.favourites_count || 0)} {t('status.favouritesCount', { count: status.favourites_count })}</a>
           </div>
         </div>
       )}

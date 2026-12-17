@@ -5,7 +5,10 @@ import { Loading } from '../components/LoadMore.jsx';
 import { StatusCard } from '../components/StatusCard.jsx';
 import { api, streaming } from '../store/session.js';
 import { RECONNECTED } from '../api/streaming.js';
-import { putStatus, statuses, useStatus } from '../store/entities.js';
+import { putStatus, putAccount, statuses, useStatus } from '../store/entities.js';
+import { loadRelationships } from '../store/actions.js';
+import { usePagedList } from './usePagedList.js';
+import { AccountList, StatusList } from './Lists.jsx';
 import { BookmarkButton, StatusMenu } from '../components/ActionBar.jsx';
 import { useStore } from '../lib/store.js';
 import { appearanceStore } from '../store/appearance.js';
@@ -118,9 +121,35 @@ export function StatusColumn({ column, frame }) {
             <StatusCard id={statusId} variant="detail" context="thread" thread={links.get(statusId)} />
           </div>
           {state.descendants.map((id) => <StatusCard key={id} id={id} context="thread" thread={links.get(id)} />)}
-          <p class="thread__end">{t('thread.end')}</p>
+          <p class="thread__end">{t(state.descendants.length ? 'thread.end' : 'thread.none')}</p>
         </div>
       )}
+    </Column>
+  );
+}
+
+/** Who boosted or favourited a post (reached from the counts under an open post). */
+export function StatusAccountsColumn({ column, frame }) {
+  const { statusId, kind } = column.params; // kind: reblogs | favourites
+  const list = usePagedList({ path: `/api/v1/statuses/${statusId}/${kind === 'reblogs' ? 'reblogged_by' : 'favourited_by'}`, normalize: putAccount });
+  // Follow buttons beside each person need the relationships.
+  useEffect(() => {
+    if (list.items.length) loadRelationships(list.items.map((a) => a.id)).catch(() => {});
+  }, [list.items.length]);
+  const icon = kind === 'reblogs' ? 'boost' : 'star';
+  return (
+    <Column {...frame} icon={icon} title={t(`column.${kind}Of`)}>
+      <AccountList list={list} empty={t(`status.${kind}.empty`)} />
+    </Column>
+  );
+}
+
+/** Posts that quote a post (Mastodon 4.5+). */
+export function StatusQuotesColumn({ column, frame }) {
+  const list = usePagedList({ path: `/api/v1/statuses/${column.params.statusId}/quotes`, normalize: putStatus });
+  return (
+    <Column {...frame} icon="quote" title={t('column.quotesOf')}>
+      <StatusList list={list} empty={t('status.quotes.empty')} />
     </Column>
   );
 }

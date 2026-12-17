@@ -33,6 +33,8 @@ export const messages = {
   'status.bookmark': '投稿を保存',
   'status.unbookmark': '保存を取り消す',
   'status.favouritesCount': '件のいいね',
+  'column.favouritesOf': 'いいね',
+  'status.favourites.empty': 'まだ誰もいいねしていません。いいねされるとここに表示されます。',
   'status.redraftConfirm': 'この投稿を削除して下書きに戻しますか？いいねとブーストは失われ、返信は元の投稿のない状態になります。',
   'compose.title': '新規投稿',
   'compose.newPost': '新規投稿',

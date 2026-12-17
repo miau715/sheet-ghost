@@ -35,6 +35,8 @@ export const messages = {
   'status.bookmark': 'Save post',
   'status.unbookmark': 'Unsave',
   'status.favouritesCount': 'likes',
+  'column.favouritesOf': 'Likes',
+  'status.favourites.empty': 'No one has liked this post yet. When someone does, they will show up here.',
   'status.favouritesCount.one': 'like',
   'status.redraftConfirm': 'Are you sure you want to delete this post and redraft it? Likes and boosts will be lost, and replies to it will be orphaned.',
   'compose.title': 'New post',

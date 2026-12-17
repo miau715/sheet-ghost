@@ -1,7 +1,7 @@
 // Registry of column blocks. Each block can be shown from a route and (if pinnable) saved in the layout.
 import { HomeColumn, PublicColumn, HashtagColumn, ListColumn, BookmarksColumn, FavouritesColumn, DirectColumn } from '../columns/TimelineColumns.jsx';
 import { NotificationsColumn } from '../columns/NotificationsColumn.jsx';
-import { StatusColumn } from '../columns/StatusColumn.jsx';
+import { StatusColumn, StatusAccountsColumn, StatusQuotesColumn } from '../columns/StatusColumn.jsx';
 import { NotificationRequestsColumn, NotificationRequestColumn } from '../columns/NotificationRequests.jsx';
 import { AccountColumn, FollowersColumn, FollowRequestsColumn, BlocksColumn, MutesColumn, FollowedTagsColumn } from '../columns/AccountColumns.jsx';
 import { ExploreColumn, TrendingColumn, SearchColumn, ListsColumn, ListMembersColumn } from '../columns/ExploreColumns.jsx';
@@ -28,6 +28,8 @@ export const COLUMN_TYPES = {
   account: { component: AccountColumn, pinnable: false, back: true },
   followers: { component: FollowersColumn, pinnable: false, back: true },
   status: { component: StatusColumn, pinnable: false, back: true },
+  status_accounts: { component: StatusAccountsColumn, pinnable: false, back: true },
+  status_quotes: { component: StatusQuotesColumn, pinnable: false, back: true },
   remote: { component: RemoteColumn, pinnable: false, back: true },
   notification_requests: { component: NotificationRequestsColumn, pinnable: false, back: true },
   notification_request: { component: NotificationRequestColumn, pinnable: false, back: true },
@@ -72,6 +74,9 @@ export const ROUTES = [
   { path: '/@:acct/featured', type: 'account', params: { tab: 'featured' } },
   { path: '/@:acct/followers', type: 'followers', params: { kind: 'followers' } },
   { path: '/@:acct/following', type: 'followers', params: { kind: 'following' } },
+  { path: '/@:acct/:statusId/reblogs', type: 'status_accounts', params: { kind: 'reblogs' } },
+  { path: '/@:acct/:statusId/favourites', type: 'status_accounts', params: { kind: 'favourites' } },
+  { path: '/@:acct/:statusId/quotes', type: 'status_quotes' },
   { path: '/@:acct/:statusId', type: 'status' },
 ];
 // The same profile and post pages with the server in front ("#/mastodon.social/@bob/123"):
