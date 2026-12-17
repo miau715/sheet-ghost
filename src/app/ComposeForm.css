@@ -119,7 +119,25 @@
 /* A standing warning (attachments without a description): an icon, no close button. */
 .compose-form__notice--warning { gap: var(--space-4); margin: 0; padding: var(--space-4) var(--space-5); color: var(--color-text); }
 
-.compose-form__describe { display: flex; flex-direction: column; gap: var(--space-8); }
+.compose-form__describe { display: flex; flex-direction: column; gap: var(--space-6); }
+/* The description editor: the attachment on a dark band, the text, then its count and help. */
+.alt-editor__preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-6);
+  border-radius: var(--radius-surface);
+  background: var(--color-bg-page);
+}
+.alt-editor__media { display: block; max-width: 100%; max-height: calc(var(--size-media-height) * 1.2); border-radius: var(--radius-surface); }
+.alt-editor__audio { width: 100%; }
+.alt-editor__footer { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.alt-editor__count { color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+.alt-help { display: flex; flex-direction: column; gap: var(--space-3); width: min(var(--size-popover-width), calc(100vw - var(--space-4) * 4)); padding: var(--space-4); font-size: var(--font-size-sm); }
+.alt-help p { margin: 0; }
+.alt-help__title { font-weight: var(--font-weight-bold); }
+.alt-help__tips { margin: 0; padding-left: var(--space-7); color: var(--color-text-secondary); }
 
 /* Header arrangement (Mastodon 5): visibility and language above the text; the tools,
    counter and submit button in a row under the box. */

@@ -6,7 +6,7 @@ import { AccountRow } from '../components/AccountRow.jsx';
 import { Button, IconButton } from '../components/Button.jsx';
 import { DropdownMenu } from '../components/DropdownMenu.jsx'; // also provides the suggestion list styles
 import { Dialog, openModal } from '../components/Dialog.jsx';
-import { Field, Select, Textarea, TextInput, Toggle } from '../components/Form.jsx';
+import { Select, Textarea, TextInput, Toggle } from '../components/Form.jsx';
 import { MediaGrid } from '../components/MediaGallery.jsx';
 import { Icon } from '../components/Icon.jsx';
 import { toast } from '../components/Toast.jsx';
@@ -123,22 +123,87 @@ function RearrangeDialog({ media, onSave, onClose }) {
   );
 }
 
-function MediaDescriptionDialog({ media, onSave, onClose }) {
+/** The server's limit on an attachment description (Mastodon 4.4+ says it), else 1500. */
+const descriptionLimit = () => sessionStore.get().instance?.configuration?.media_attachments?.description_limit || 1500;
+
+/** "What is alt text?" behind a question mark, as in Mastodon's description editor. */
+function AltTextHelp() {
+  return (
+    <DropdownMenu
+      align="end"
+      label={t('compose.altHelp')}
+      trigger={({ toggle, open }) => (
+        <IconButton tonal size="lg" icon="help" label={t('compose.altHelp')} active={open} filledWhenActive={false} aria-expanded={open} onClick={toggle} />
+      )}
+      content={() => (
+        <div class="alt-help">
+          <p class="alt-help__title">{t('compose.altHelp')}</p>
+          <p>{t('compose.altHelpBody')}</p>
+          <ul class="alt-help__tips">
+            {[1, 2, 3, 4, 5].map((n) => <li key={n}>{t(`compose.altHelpTip${n}`)}</li>)}
+          </ul>
+        </div>
+      )}
+    />
+  );
+}
+
+/**
+ * Editing an attachment's description (ALT text), as in Mastodon: the image (click it to choose
+ * the focal point) or the playable video or audio above, the text and its count below. A video
+ * or audio file can get its own preview picture, sent with Done (only before posting: the
+ * server does not change an attachment that is already in a post).
+ */
+function MediaDescriptionDialog({ media, editing, onSave, onClose }) {
   const [text, setText] = useState(media.description || '');
   const [focus, setFocus] = useState(() => focusOf(media));
+  const [thumbnail, setThumbnail] = useState(null); // { file, url } chosen with "change thumbnail"
+  const thumbRef = useRef(null);
+  useEffect(() => () => thumbnail && URL.revokeObjectURL(thumbnail.url), [thumbnail]);
   const isImage = media.type === 'image';
+  const isAudio = media.type === 'audio';
+  const limit = descriptionLimit();
+  const poster = thumbnail?.url || (isAudio ? undefined : media.preview_url);
+  const pickThumbnail = (file) => file && setThumbnail({ file, url: URL.createObjectURL(file) });
   return (
     <Dialog
-      title={t('compose.describe')}
+      title={t('compose.editAlt')}
       size="wide"
       onClose={onClose}
-      footer={<Button onClick={() => { onSave(text, isImage ? focus : undefined); onClose(); }}>{t('common.save')}</Button>}
+      confirm={{ label: t('common.done'), onClick: () => { onSave(text, isImage ? focus : undefined, thumbnail?.file); onClose(); } }}
     >
       <div class="compose-form__describe">
-        {isImage && <FocalPointPicker src={media.preview_url || media.url} focus={focus} onChange={setFocus} />}
-        <Field label={t('compose.describeLabel')} hint={t('compose.describeHint')} id="media-desc">
-          <Textarea id="media-desc" value={text} onInput={setText} maxLength={1500} rows={5} />
-        </Field>
+        <div class="alt-editor__preview">
+          {isImage && <FocalPointPicker src={media.preview_url || media.url} focus={focus} onChange={setFocus} />}
+          {(media.type === 'video' || media.type === 'gifv') && (
+            <video class="alt-editor__media" src={media.url} poster={poster} controls playsInline preload="metadata" />
+          )}
+          {isAudio && (
+            <>
+              {poster && <img class="alt-editor__media" src={poster} alt="" />}
+              <audio class="alt-editor__audio" src={media.url} controls preload="metadata" />
+            </>
+          )}
+          {!isImage && !editing && (
+            <>
+              <input ref={thumbRef} type="file" accept="image/*" hidden onChange={(e) => { pickThumbnail(e.currentTarget.files[0]); e.currentTarget.value = ''; }} />
+              <Button onClick={() => thumbRef.current.click()}>{t('compose.changeThumbnail')}</Button>
+            </>
+          )}
+        </div>
+        <Textarea
+          id="media-desc"
+          value={text}
+          onInput={setText}
+          maxLength={limit}
+          rows={4}
+          placeholder={t(isImage ? 'compose.describeVisual' : 'compose.describeHearing')}
+          aria-label={t('compose.editAlt')}
+        />
+        <div class="alt-editor__footer">
+          <span class="alt-editor__count">{t('compose.altCount', { n: [...text].length, max: limit })}</span>
+          <AltTextHelp />
+        </div>
       </div>
     </Dialog>
   );
@@ -364,14 +429,28 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
   const describe = (media) => openModal((close) => (
     <MediaDescriptionDialog
       media={media}
+      editing={!!s.editId}
       onClose={close}
-      onSave={async (description, focus) => {
+      onSave={async (description, focus, thumbnail) => {
         const withFocus = (m) => (focus ? { ...m, meta: { ...m.meta, focus } } : m);
-        update((st) => ({ media: st.media.map((m) => (m.id === media.id ? withFocus({ ...m, description }) : m)) }));
+        const merge = (next) => update((st) => ({ media: st.media.map((m) => (m.id === media.id ? next(m) : m)) }));
+        merge((m) => withFocus({ ...m, description }));
         // Editing a published post sends both with the post itself (media_attributes).
-        if (!s.editId) {
-          api().put(`/api/v1/media/${media.id}`, { description, focus: focus ? `${focus.x},${focus.y}` : undefined })
-            .catch((e) => toast(e.message, 'error'));
+        if (s.editId) return;
+        try {
+          if (thumbnail) {
+            // A new preview picture goes up with the rest, as a form.
+            const form = new FormData();
+            form.append('description', description);
+            if (focus) form.append('focus', `${focus.x},${focus.y}`);
+            form.append('thumbnail', thumbnail);
+            const saved = await api().request('PUT', `/api/v1/media/${media.id}`, { form }).then((r) => r.data);
+            merge((m) => ({ ...m, preview_url: saved.preview_url || m.preview_url }));
+          } else {
+            await api().put(`/api/v1/media/${media.id}`, { description, focus: focus ? `${focus.x},${focus.y}` : undefined });
+          }
+        } catch (e) {
+          toast(e.message, 'error');
         }
       }}
     />
