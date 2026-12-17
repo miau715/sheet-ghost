@@ -25,3 +25,13 @@ describe('serverAtLeast', () => {
     expect(serverAtLeast('4.4')).toBe(true);
   });
 });
+
+describe('editProfileUrl', async () => {
+  const { editProfileUrl } = await import('../src/app/AccountHeader.jsx');
+  it('opens the web app editor from Mastodon 5, the settings page before', () => {
+    sessionStore.set((s) => ({ ...s, client: { origin: 'https://example.social' }, instance: { version: '5.0.3' } }));
+    expect(editProfileUrl()).toBe('https://example.social/profile/edit');
+    withVersion('4.5.2');
+    expect(editProfileUrl()).toBe('https://example.social/settings/profile');
+  });
+});

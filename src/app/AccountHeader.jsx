@@ -58,6 +58,10 @@ function HandleInfo({ username, server }) {
 const runAction = (p) => p.then(() => toast(t('status.done'))).catch((e) => { if (!isSignInRequired(e)) toast(e.message, 'error'); });
 
 /** Menu item: feature a followed account on one's own profile (Mastodon 4.4+), or stop. */
+
+/** The server's own profile editor: in the web app from Mastodon 5, a settings page before. */
+export const editProfileUrl = () => `${sessionStore.get().client.origin}${serverAtLeast('5.0') ? '/profile/edit' : '/settings/profile'}`;
+
 export const endorseItem = (account, rel) => rel?.following && serverAtLeast('4.4') && {
   label: rel.endorsed ? t('account.unendorse') : t('account.endorse'),
   icon: 'person',
@@ -110,7 +114,7 @@ export function AccountHeader({ account }) {
   const menu = !me ? [httpUrl(account.url) && { label: t('status.openOriginal'), icon: 'external', href: account.url, external: true }]
     : isMe
     ? [
-        { label: t('account.editProfile'), icon: 'edit', href: `${sessionStore.get().client.origin}/settings/profile`, external: true },
+        { label: t('account.editProfile'), icon: 'edit', href: editProfileUrl(), external: true },
         { label: t('nav.preferences'), icon: 'settings', href: `${sessionStore.get().client.origin}/settings/preferences`, external: true },
         null,
         { label: t('column.blocks'), icon: 'block', onClick: () => navigate('/blocks') },
@@ -158,7 +162,7 @@ export function AccountHeader({ account }) {
     <div class="account-header__buttons">
       {rel?.notifying && <Icon name="notifications" filled label={t('account.notifying')} className="account-header__notify" />}
       {isMe ? (
-        <Button variant="secondary" href={`${sessionStore.get().client.origin}/settings/profile`} target="_blank" rel="noopener noreferrer">{t('account.editProfile')}</Button>
+        <Button variant="secondary" href={editProfileUrl()} target="_blank" rel="noopener noreferrer">{t('account.editProfile')}</Button>
       ) : (
         <FollowButton account={account} rel={rel} />
       )}
