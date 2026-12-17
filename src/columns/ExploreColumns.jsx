@@ -16,23 +16,12 @@ import { StatusList, AccountList } from './Lists.jsx';
 import { usePagedList } from './usePagedList.js';
 import { putAccount, putStatus } from '../store/entities.js';
 import { api } from '../store/session.js';
-import { accountAction, loadRelationships } from '../store/actions.js';
+import { loadRelationships } from '../store/actions.js';
 import { navigate } from '../lib/router.js';
 import { useStore } from '../lib/store.js';
-import { relationships } from '../store/actions.js';
 import { t } from '../lib/i18n.js';
+import { AccountRowActions } from '../app/AccountRowActions.jsx';
 import './ExploreColumns.css';
-
-function FollowToggle({ account }) {
-  const rel = useStore(relationships, (r) => r[account.id]);
-  if (!rel) return null;
-  const following = rel.following || rel.requested;
-  return (
-    <Button size="sm" variant={following ? 'secondary' : 'primary'} onClick={() => accountAction(account.id, following ? 'unfollow' : 'follow')}>
-      {rel.requested ? t('account.requested') : following ? t('account.unfollow') : t('account.follow')}
-    </Button>
-  );
-}
 
 function TrendingPosts() {
   const list = usePagedList({ path: '/api/v1/trends/statuses' });
@@ -66,7 +55,7 @@ function Suggestions() {
   useEffect(() => {
     if (list.items.length) loadRelationships(list.items.map((a) => a.id)).catch(() => {});
   }, [list.items.length]);
-  return <AccountList list={list} empty={t('explore.empty')} actionsFor={(a) => <FollowToggle account={a} />} />;
+  return <AccountList list={list} empty={t('explore.empty')} actionsFor={(a) => <AccountRowActions account={a} />} />;
 }
 
 /** The server's trending posts as a column of its own (the "熱門" link). */
@@ -156,7 +145,7 @@ export function SearchColumn({ column, frame }) {
       {error && <ColumnEmpty>{t('error.loadFailed')}</ColumnEmpty>}
       {result && (
         <div class="search-results">
-          {section('search.accounts', result.accounts, (a) => <AccountRow key={a.id} account={a} actions={<FollowToggle account={a} />} />, 'accounts')}
+          {section('search.accounts', result.accounts, (a) => <AccountRow key={a.id} account={a} actions={<AccountRowActions account={a} />} />, 'accounts')}
           {section('search.hashtags', result.hashtags, (tag) => <HashtagRow key={tag.name} tag={tag} />, 'hashtags')}
           {section('search.statuses', result.statuses, (s) => <StatusCard key={s.id} id={s.id} context="public" />, 'statuses')}
           {!result.accounts.length && !result.hashtags.length && !result.statuses.length && <ColumnEmpty>{t('search.noResults')}</ColumnEmpty>}
