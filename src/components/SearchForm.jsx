@@ -108,6 +108,8 @@ export function SearchForm({ initial = '', inPanel = false, autoFocus = false, o
     setActive(-1);
     if (onClose && !q.trim() && document.hasFocus()) onClose();
   };
+  // The close button also empties the box, so the text is not there next time.
+  const closeAndClear = () => { setQ(''); onQueryChange?.(''); onClose(); };
   const keepFocus = (e) => e.preventDefault(); // clicking the menu must not blur the box first
   const isActive = (key) => active >= 0 && items[active]?.key === key;
 
@@ -128,7 +130,7 @@ export function SearchForm({ initial = '', inPanel = false, autoFocus = false, o
           autoFocus={autoFocus}
           autoComplete="off"
         />
-        {onClose && <IconButton icon="close" size="sm" label={t('search.close')} className="search-form__close" onClick={onClose} />}
+        {onClose && <IconButton icon="close" size="sm" label={t('search.close')} className="search-form__close" onClick={closeAndClear} />}
       </span>
       {open && (
         <div class="search-form__menu" id="search-form-menu" onMouseDown={keepFocus}>
