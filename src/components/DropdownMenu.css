@@ -36,6 +36,11 @@
   text-decoration: none;
 }
 .dropdown-menu__item--danger { color: var(--color-danger); }
+/* Shown but not available: dimmed, no hover; the description (why) stays readable. */
+.dropdown-menu__item:disabled { cursor: default; }
+.dropdown-menu__item:disabled:hover { background: none; color: inherit; }
+.dropdown-menu__item:disabled .dropdown-menu__icon,
+.dropdown-menu__item:disabled .dropdown-menu__label { opacity: var(--opacity-disabled); }
 .dropdown-menu__item.is-active { font-weight: var(--font-weight-bold); }
 .dropdown-menu__icon { margin-top: var(--space-1); }
 .dropdown-menu__text { display: flex; flex-direction: column; min-width: 0; }

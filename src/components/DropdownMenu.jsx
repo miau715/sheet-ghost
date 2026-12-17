@@ -8,7 +8,8 @@ import './DropdownMenu.css';
 /**
  * Menu that opens from a trigger. Rendered in a portal so it is never clipped by a column.
  *   trigger: ({ open, toggle, ref }) => JSX    the element that opens the menu
- *   items:   [{ label, icon, description, onClick, href, danger, active } | null]   null = separator
+ *   items:   [{ label, icon, description, onClick, href, danger, active, disabled } | null]   null = separator
+ *            disabled: shown but cannot be chosen (its description can say why)
  *            { heading }          a small section title
  *            { account, href }    an account card (avatar, name, handle) that links somewhere
  *   content: ({ close }) => JSX   panel variant: free content (e.g. emoji picker) instead of items
@@ -34,7 +35,7 @@ export function DropdownMenu({ trigger, items = [], content, align = 'end', labe
     let left = align === 'end' ? r.right - m.width : r.left;
     left = Math.min(Math.max(4, left), window.innerWidth - m.width - 4);
     setPos({ top, left });
-    menuRef.current.querySelector('.dropdown-menu__item, input')?.focus();
+    menuRef.current.querySelector('.dropdown-menu__item:not(:disabled), input')?.focus();
   }, [open]);
 
   useEffect(() => {
@@ -45,7 +46,7 @@ export function DropdownMenu({ trigger, items = [], content, align = 'end', labe
     const onKey = (e) => {
       if (e.key === 'Escape') { close(); triggerRef.current?.querySelector('button, a')?.focus(); }
       if (!content && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
-        const els = [...menuRef.current.querySelectorAll('.dropdown-menu__item')];
+        const els = [...menuRef.current.querySelectorAll('.dropdown-menu__item:not(:disabled)')];
         const i = els.indexOf(document.activeElement);
         const next = e.key === 'ArrowDown' ? (i + 1) % els.length : (i - 1 + els.length) % els.length;
         els[next]?.focus();
@@ -109,6 +110,7 @@ export function DropdownMenu({ trigger, items = [], content, align = 'end', labe
                 role={item.active !== undefined ? 'menuitemradio' : 'menuitem'}
                 aria-checked={item.active !== undefined ? String(!!item.active) : undefined}
                 class={`dropdown-menu__item${item.danger ? ' dropdown-menu__item--danger' : ''}${item.active ? ' is-active' : ''}`}
+                disabled={item.disabled}
                 onClick={(e) => choose(item, e)}
               >
                 <MenuItemBody item={item} />

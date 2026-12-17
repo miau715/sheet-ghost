@@ -159,6 +159,7 @@
   --shadow-dialog: 0 8px 40px rgba(0, 0, 0, 0.6);
   --shadow-fab: 0 2px 8px rgba(0, 0, 0, 0.5);
   --shadow-focus: 0 0 0 2px var(--color-border-focus);
+  --opacity-disabled: 0.5; /* controls that cannot be used right now */
 
   /* ---- Motion / layering ---- */
   --duration-fast: 0.12s;
