@@ -4,6 +4,7 @@ import { sessionStore, requireSignIn } from './session.js';
 import { htmlToText } from '../lib/html.js';
 import { navigate } from '../lib/router.js';
 import { viewportKind } from '../lib/viewport.js';
+import { locale } from '../lib/i18n.js';
 
 function defaults() {
   const prefs = sessionStore.get().preferences || {};
@@ -13,7 +14,10 @@ function defaults() {
     spoiler: '',
     visibility: prefs['posting:default:visibility'] || 'public',
     sensitive: !!prefs['posting:default:sensitive'],
-    language: prefs['posting:default:language'] || '',
+    // The account's default posting language, else the interface language (never "detect").
+    language: prefs['posting:default:language'] || locale,
+    // Who may quote the post (Mastodon 4.5+): public | followers | nobody.
+    quotePolicy: prefs['posting:default:quote_policy'] || sessionStore.get().me?.source?.quote_policy || 'public',
     media: [], // { id, url, preview_url, description, type, uploading }
     poll: null, // { options: ['', ''], expires_in: 86400, multiple: false }
     inReplyTo: null, // status object
@@ -95,6 +99,14 @@ export function startMention(account, direct = false) {
   openCompose({ text: `@${account.acct} `, ...(direct ? { visibility: 'direct' } : {}) });
 }
 
+/** The quote policy a published post was given, from who may quote it automatically. */
+function quotePolicyOf(status) {
+  const auto = status.quote_approval?.automatic || [];
+  if (auto.includes('public')) return 'public';
+  if (auto.includes('followers')) return 'followers';
+  return status.quote_approval ? 'nobody' : defaults().quotePolicy;
+}
+
 /** Fill the form from a deleted post (delete & redraft) or an existing one (edit). */
 export function startFromSource(status, source, { edit = false } = {}) {
   const text = source?.text ?? htmlToText(status.content);
@@ -104,7 +116,8 @@ export function startFromSource(status, source, { edit = false } = {}) {
     spoiler: source?.spoiler_text ?? status.spoiler_text ?? '',
     visibility: status.visibility,
     sensitive: status.sensitive,
-    language: status.language || '',
+    language: status.language || defaults().language,
+    quotePolicy: quotePolicyOf(status),
     media: (status.media_attachments || []).map((m) => ({ ...m })),
     poll: status.poll
       ? { options: status.poll.options.map((o) => o.title), expires_in: 86400, multiple: status.poll.multiple }

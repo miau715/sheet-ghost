@@ -18,7 +18,7 @@ import { withoutTracking } from '../lib/tracking.js';
 import { EmojiPicker } from '../components/EmojiPicker.jsx';
 import { composeStore, resetCompose } from '../store/compose.js';
 import { appearanceStore } from '../store/appearance.js';
-import { api, sessionStore, instanceLimits } from '../store/session.js';
+import { api, sessionStore, instanceLimits, supportsQuotes } from '../store/session.js';
 import { putStatus, putAccount } from '../store/entities.js';
 import { randomString } from '../api/auth.js';
 import { appPostUrlsIn, replaceAppPostUrls } from '../store/originalPost.js';
@@ -28,6 +28,7 @@ import './ComposeForm.css';
 
 const VISIBILITIES = ['public', 'unlisted', 'private', 'direct'];
 const VIS_ICON = { public: 'public', unlisted: 'unlisted', private: 'lock', direct: 'mail' };
+const QUOTE_POLICIES = ['public', 'followers', 'nobody'];
 
 // How long sending waits to look up original post addresses before sending the text as it is.
 const POST_URL_LOOKUP_LIMIT = 5000;
@@ -336,6 +337,7 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
       sensitive: s.media.length ? s.sensitive || (s.spoilerOn && !!s.spoiler) : undefined,
       visibility: s.visibility,
       language: s.language || undefined,
+      quote_approval_policy: supportsQuotes() ? s.quotePolicy : undefined,
       in_reply_to_id: s.inReplyTo?.id,
       // A quote is set when the post is made; an edit cannot change it.
       quoted_status_id: s.editId ? undefined : s.quote?.id,
@@ -387,7 +389,7 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
       align="start"
       items={visItems}
       trigger={({ toggle, open }) => (header
-        ? <Button variant="tonal" size="sm" icon={VIS_ICON[s.visibility]} aria-label={t('compose.visibility', { v: t(`visibility.${s.visibility}`) })} aria-haspopup="menu" aria-expanded={open} onClick={toggle} disabled={!!s.editId}>{t(`visibility.${s.visibility}`)}</Button>
+        ? <Button variant="tonal" trailingIcon="expand" aria-label={t('compose.visibility', { v: t(`visibility.${s.visibility}`) })} aria-haspopup="menu" aria-expanded={open} onClick={toggle} disabled={!!s.editId}>{t(`visibility.${s.visibility}`)}</Button>
         : <IconButton icon={VIS_ICON[s.visibility]} label={t('compose.visibility', { v: t(`visibility.${s.visibility}`) })} active={open} aria-haspopup="menu" aria-expanded={open} onClick={toggle} disabled={!!s.editId} />
       )}
     />
@@ -395,16 +397,31 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
   const languageMenu = languages.length > 0 && (
     <DropdownMenu
       align={header ? 'end' : 'start'}
-      items={[{ code: '', name: t('compose.languageAuto') }, ...languages].map((l) => ({
-        label: l.name, active: (s.language || '') === l.code, onClick: () => update({ language: l.code }),
+      items={languages.map((l) => ({
+        label: l.name, active: s.language === l.code, onClick: () => update({ language: l.code }),
       }))}
       trigger={({ toggle, open }) => (header
-        ? <Button variant="tonal" size="sm" icon="translate" aria-label={t('compose.language')} title={t('compose.language')} aria-expanded={open} onClick={toggle}>{(s.language || 'auto').toUpperCase()}</Button>
+        ? <Button variant="tonal" icon="translate" aria-label={t('compose.language')} title={t('compose.language')} aria-expanded={open} onClick={toggle}>{s.language.toUpperCase()}</Button>
         : (
           <button type="button" class="compose-form__language" aria-label={t('compose.language')} title={t('compose.language')} aria-expanded={open} onClick={toggle}>
-            {(s.language || 'auto').toUpperCase()}
+            {s.language.toUpperCase()}
           </button>
         )
+      )}
+    />
+  );
+  // Header arrangement: round tools with a background, as in Mastodon 5; plain in the toolbar.
+  const toolStyle = header ? { tonal: true, size: 'lg' } : {};
+  // Who may quote the post (Mastodon 4.5+), behind a gear button as in Mastodon 5.
+  const quotePolicyMenu = supportsQuotes() && (
+    <DropdownMenu
+      align={header ? 'end' : 'start'}
+      items={[
+        { heading: t('compose.quotePolicy') },
+        ...QUOTE_POLICIES.map((p) => ({ label: t(`compose.quotePolicy.${p}`), active: s.quotePolicy === p, onClick: () => update({ quotePolicy: p }) })),
+      ]}
+      trigger={({ toggle, open }) => (
+        <IconButton {...toolStyle} icon="settings" label={t('compose.quotePolicy')} active={open} filledWhenActive={false} aria-haspopup="menu" aria-expanded={open} onClick={toggle} />
       )}
     />
   );
@@ -420,6 +437,7 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
   const submitLabel = s.editId ? t('compose.save') : s.inReplyTo ? t('compose.reply') : t('compose.publish');
   const pollButton = (
     <IconButton
+      {...toolStyle}
       icon="poll"
       label={s.poll ? t('compose.removePoll') : t('compose.addPoll')}
       active={!!s.poll}
@@ -448,7 +466,7 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
         accept={(sessionStore.get().instance?.configuration?.media_attachments?.supported_mime_types || ['image/*', 'video/*', 'audio/*']).join(',')}
         onChange={(e) => { addFiles(e.currentTarget.files); e.currentTarget.value = ''; }}
       />
-      <IconButton icon="media" label={t('compose.addMedia')} disabled={!!s.poll || !!s.quote || s.media.length >= limits.maxMedia} onClick={() => fileRef.current.click()} />
+      <IconButton {...toolStyle} icon="media" label={t('compose.addMedia')} disabled={!!s.poll || !!s.quote || s.media.length >= limits.maxMedia} onClick={() => fileRef.current.click()} />
       {!header && pollButton}
       {!header && visibilityMenu}
       <DropdownMenu
@@ -456,14 +474,53 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
         label={t('emoji.picker')}
         content={({ close }) => <EmojiPicker emojis={customEmojis} onPick={(e) => { close(); insertEmoji(e); }} />}
         trigger={({ toggle, open }) => (
-          <IconButton icon="emoji" label={t('emoji.picker')} active={open} aria-haspopup="dialog" aria-expanded={open} onClick={toggle} />
+          <IconButton {...toolStyle} icon="emoji" label={t('emoji.picker')} active={open} aria-haspopup="dialog" aria-expanded={open} onClick={toggle} />
         )}
       />
       {header && pollButton}
-      {!header && <IconButton icon="warning" label={t('compose.contentWarning')} active={s.spoilerOn} aria-pressed={s.spoilerOn} onClick={() => update((st) => ({ spoilerOn: !st.spoilerOn }))} />}
+      {!header && <IconButton {...toolStyle} icon="warning" label={t('compose.contentWarning')} active={s.spoilerOn} aria-pressed={s.spoilerOn} onClick={() => update((st) => ({ spoilerOn: !st.spoilerOn }))} />}
       {!header && languageMenu}
+      {!header && quotePolicyMenu}
       {counter}
       {header && <Button type="submit" disabled={!canPost}>{submitLabel}</Button>}
+    </div>
+  );
+
+  // Previews of the attachments: ALT (description) at the top left, mark as sensitive and
+  // remove at the top right; a note under them while any has no description.
+  const missingAlt = s.media.some((m) => !m.uploading && !m.description);
+  const mediaBlock = s.media.length > 0 && (
+    <div class="compose-form__media">
+      <MediaGrid items={s.media}>
+        {s.media.slice(0, 4).map((m) => (
+          <div key={m.id} class={`media-gallery__item compose-form__thumb${m.uploading ? ' is-uploading' : ''}${s.sensitive ? ' is-sensitive' : ''}`}>
+            {m.type === 'image' || m.type === 'gifv' ? <img src={m.preview_url} alt={m.description || ''} /> : <Icon name={m.type === 'audio' ? 'audio' : 'play'} className="icon--lg" />}
+            <div class="compose-form__thumb-actions">
+              {!m.uploading && (
+                <button type="button" class="compose-form__alt" aria-label={t('compose.describe')} title={t('compose.describe')} onClick={() => describe(m)}>
+                  <Icon name={m.description ? 'check' : 'add'} className="icon--sm" />ALT
+                </button>
+              )}
+              <span class="compose-form__thumb-end">
+                <IconButton
+                  overlay
+                  icon={s.sensitive ? 'visibility' : 'visibility_off'}
+                  label={s.sensitive ? t('compose.unmarkSensitive') : t('compose.markSensitive')}
+                  aria-pressed={s.sensitive}
+                  onClick={() => update((st) => ({ sensitive: !st.sensitive }))}
+                />
+                <IconButton overlay icon="delete" label={t('compose.removeMedia')} onClick={() => update((st) => ({ media: st.media.filter((x) => x.id !== m.id) }))} />
+              </span>
+            </div>
+          </div>
+        ))}
+      </MediaGrid>
+      {missingAlt && (
+        <p class="compose-form__notice compose-form__notice--warning">
+          <Icon name="warning" />
+          <span class="compose-form__notice-text">{t('compose.altMissing')}</span>
+        </p>
+      )}
     </div>
   );
 
@@ -498,7 +555,10 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
       {header && (
         <div class="compose-form__header">
           {visibilityMenu}
-          {languageMenu}
+          <span class="compose-form__header-end">
+            {languageMenu}
+            {quotePolicyMenu}
+          </span>
         </div>
       )}
       {header && !s.spoilerOn && (
@@ -538,30 +598,7 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
           </div>
         )}
 
-        {s.media.length > 0 && (
-          <div class="compose-form__media">
-            <MediaGrid items={s.media}>
-              {s.media.slice(0, 4).map((m) => (
-                <div key={m.id} class={`media-gallery__item compose-form__thumb${m.uploading ? ' is-uploading' : ''}`}>
-                  {m.type === 'image' || m.type === 'gifv' ? <img src={m.preview_url} alt={m.description || ''} /> : <Icon name={m.type === 'audio' ? 'audio' : 'play'} className="icon--lg" />}
-                  <div class="compose-form__thumb-actions">
-                    <IconButton overlay icon="close" label={t('compose.removeMedia')} onClick={() => update((st) => ({ media: st.media.filter((x) => x.id !== m.id) }))} />
-                    {!m.uploading && (
-                      <button type="button" class="compose-form__alt" onClick={() => describe(m)}>
-                        {m.description ? <Icon name="check" className="icon--sm" /> : null}ALT
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </MediaGrid>
-          </div>
-        )}
-        {s.media.length > 0 && (
-          <div class="compose-form__sensitive">
-            <Toggle checked={s.sensitive} onChange={(v) => update({ sensitive: v })} label={t('compose.markSensitive')} />
-          </div>
-        )}
+        {!header && mediaBlock}
 
         {s.poll && (
           <div class="compose-form__poll">
@@ -599,6 +636,7 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
         {!header && toolbar}
       </div>
 
+      {header && mediaBlock}
       {noticeList}
       {header ? toolbar : (
         <div class="compose-form__submit">

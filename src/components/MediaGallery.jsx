@@ -30,7 +30,8 @@ export function MediaGrid({ items, children }) {
   const count = Math.min(items.length, 4);
   const aspect = count === 1 ? aspectOf(items[0]) : 16 / 9;
   return (
-    <div class={`media-gallery media-gallery--count-${count}`} style={{ aspectRatio: String(aspect) }}>
+    // --media-aspect lets a container size the grid by its shape (the compose previews cap it).
+    <div class={`media-gallery media-gallery--count-${count}`} style={{ aspectRatio: String(aspect), '--media-aspect': String(aspect) }}>
       {children}
     </div>
   );

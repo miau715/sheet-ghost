@@ -37,7 +37,11 @@
   list-style: none;
 }
 
-.compose-form__media { padding: 0 var(--space-5) var(--space-5); }
+.compose-form__media { display: flex; flex-direction: column; gap: var(--space-4); padding: 0 var(--space-5) var(--space-5); }
+/* Under the box (header arrangement) the previews line up with it, without the inner margin. */
+.compose-form > .compose-form__media { padding: 0; }
+/* Previews stay small, as in Mastodon 5: at most --size-compose-media wide or tall. */
+.compose-form__media .media-gallery { width: min(100%, var(--size-compose-media), calc(var(--size-compose-media) * var(--media-aspect))); }
 /* One preview in the shared media grid (MediaGrid): it only adds the centred file icon. */
 .compose-form__thumb {
   display: flex;
@@ -47,21 +51,25 @@
 }
 .compose-form__thumb img { width: 100%; height: 100%; object-fit: cover; }
 .compose-form__thumb.is-uploading { opacity: 0.5; }
-.compose-form__thumb-actions { position: absolute; inset: var(--space-2); display: flex; align-items: flex-start; justify-content: space-between; }
+/* Marked as sensitive: blurred, as readers will first see it. */
+.compose-form__thumb.is-sensitive img { filter: blur(var(--blur-sensitive)); }
+.compose-form__thumb-actions { position: absolute; inset: var(--space-2); display: flex; align-items: flex-start; justify-content: space-between; pointer-events: none; }
+.compose-form__thumb-actions > * { pointer-events: auto; }
+.compose-form__thumb-end { display: flex; gap: var(--space-1); margin-left: auto; }
 .compose-form__alt {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  padding: var(--space-1) var(--space-3);
+  height: var(--size-icon-button);
+  padding: 0 var(--space-3);
   border: 0;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
   background: var(--color-bg-media-overlay);
   color: var(--color-text-on-media);
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
   cursor: pointer;
 }
-.compose-form__sensitive { padding: 0 var(--space-5) var(--space-5); }
 
 .compose-form__poll { display: flex; flex-direction: column; gap: var(--space-4); padding: 0 var(--space-5) var(--space-5); }
 .compose-form__poll-option { display: flex; align-items: center; gap: var(--space-2); }
@@ -105,12 +113,15 @@
   font-size: var(--font-size-sm);
 }
 .compose-form__notice-text { flex: 1; min-width: 0; }
+/* A standing warning (attachments without a description): an icon, no close button. */
+.compose-form__notice--warning { gap: var(--space-4); margin: 0; padding: var(--space-4) var(--space-5); color: var(--color-text); }
 
 .compose-form__describe { display: flex; flex-direction: column; gap: var(--space-8); }
 
 /* Header arrangement (Mastodon 5): visibility and language above the text; the tools,
    counter and submit button in a row under the box. */
 .compose-form__header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.compose-form__header-end { display: flex; align-items: center; gap: var(--space-2); }
 .compose-form__add-cw { align-self: flex-start; }
 .compose-form__spoiler > :first-child { flex: 1; min-width: 0; }
 .compose-form--header .compose-form__toolbar { padding: 0; border-top: 0; gap: var(--space-2); }

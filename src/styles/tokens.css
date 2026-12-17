@@ -123,6 +123,7 @@
   --size-dialog-width: 480px;
   --size-dialog-width-wide: 600px;
   --size-media-height: 280px;
+  --size-compose-media: 400px; /* largest side of the attachment previews in the compose form */
   --size-header-image-height: 160px;
   --size-menu-min-width: 180px;
   --size-logo: 40px; /* the app icon next to the name on the sign-in page */
@@ -160,6 +161,7 @@
   --shadow-fab: 0 2px 8px rgba(0, 0, 0, 0.5);
   --shadow-focus: 0 0 0 2px var(--color-border-focus);
   --opacity-disabled: 0.5; /* controls that cannot be used right now */
+  --blur-sensitive: 16px; /* attachment previews marked as sensitive in the compose form */
 
   /* ---- Motion / layering ---- */
   --duration-fast: 0.12s;

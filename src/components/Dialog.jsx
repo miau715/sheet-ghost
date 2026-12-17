@@ -8,7 +8,7 @@ import './Dialog.css';
  * Modal dialog built on the native <dialog> element (focus trap and Esc for free).
  * size: md | wide | media (full-screen dark backdrop for the media viewer).
  */
-export function Dialog({ title, onClose, size = 'md', footer, children }) {
+export function Dialog({ title, onClose, size = 'md', divider = true, footer, children }) {
   const ref = useRef(null);
   // Layout effect: open before children's effects run, so a child can move focus inside
   // (showModal() would otherwise steal focus to the first button afterwards).
@@ -30,7 +30,7 @@ export function Dialog({ title, onClose, size = 'md', footer, children }) {
     downOnBackdrop.current = false;
   };
   return (
-    <dialog ref={ref} class={`dialog dialog--${size}`} onCancel={onCancel} onPointerDown={onPointerDown} onClick={onClick} aria-label={title}>
+    <dialog ref={ref} class={`dialog dialog--${size}${divider ? '' : ' dialog--no-divider'}`} onCancel={onCancel} onPointerDown={onPointerDown} onClick={onClick} aria-label={title}>
       <div class="dialog__panel">
         {(title || size !== 'media') && (
           <header class="dialog__header">
