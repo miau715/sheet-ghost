@@ -529,10 +529,33 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
   // Previews of the attachments: ALT (description) at the top left, mark as sensitive and
   // remove at the top right; a note under them while any has no description.
   const missingAlt = s.media.some((m) => !m.uploading && !m.description);
+  // Blur and rearrange act on all the attachments, so they appear once, in the top right corner
+  // of the whole area (before that preview's own remove button), as in Mastodon 5. In the grid
+  // that corner is the second preview, or the only one.
+  const cornerIndex = s.media.length > 1 ? 1 : 0;
+  const allMediaActions = (
+    <>
+      <IconButton
+        overlay
+        icon={s.sensitive ? 'visibility' : 'visibility_off'}
+        label={s.sensitive ? t('compose.unmarkSensitive') : t('compose.markSensitive')}
+        aria-pressed={s.sensitive}
+        onClick={() => update((st) => ({ sensitive: !st.sensitive }))}
+      />
+      {s.media.length > 1 && (
+        <IconButton
+          overlay
+          icon="rearrange"
+          label={t('compose.rearrange')}
+          onClick={() => openModal((close) => <RearrangeDialog media={s.media} onClose={close} onSave={(media) => update({ media })} />)}
+        />
+      )}
+    </>
+  );
   const mediaBlock = s.media.length > 0 && (
     <div class="compose-form__media">
       <MediaGrid items={s.media}>
-        {s.media.slice(0, 4).map((m) => (
+        {s.media.slice(0, 4).map((m, i) => (
           <div key={m.id} class={`media-gallery__item compose-form__thumb${m.uploading ? ' is-uploading' : ''}${s.sensitive ? ' is-sensitive' : ''}`}>
             <AttachmentPreview media={m} />
             <div class="compose-form__thumb-actions">
@@ -542,23 +565,7 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
                 </button>
               )}
               <span class="compose-form__thumb-end">
-                <IconButton
-                  overlay
-                  className="compose-form__on-hover"
-                  icon={s.sensitive ? 'visibility' : 'visibility_off'}
-                  label={s.sensitive ? t('compose.unmarkSensitive') : t('compose.markSensitive')}
-                  aria-pressed={s.sensitive}
-                  onClick={() => update((st) => ({ sensitive: !st.sensitive }))}
-                />
-                {s.media.length > 1 && (
-                  <IconButton
-                    overlay
-                    className="compose-form__on-hover"
-                    icon="rearrange"
-                    label={t('compose.rearrange')}
-                    onClick={() => openModal((close) => <RearrangeDialog media={s.media} onClose={close} onSave={(media) => update({ media })} />)}
-                  />
-                )}
+                {i === cornerIndex && allMediaActions}
                 <IconButton overlay icon="delete" label={t('compose.removeMedia')} onClick={() => update((st) => ({ media: st.media.filter((x) => x.id !== m.id) }))} />
               </span>
             </div>

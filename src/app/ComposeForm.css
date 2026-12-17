@@ -56,12 +56,6 @@
 /* Marked as sensitive: blurred, as readers will first see it. */
 .compose-form__thumb.is-sensitive img,
 .compose-form__thumb.is-sensitive video { filter: blur(var(--blur-sensitive)); }
-/* Shown while the pointer is over the preview or a button in it has focus, as in Mastodon 5;
-   always on touch screens, which have no hover. */
-.compose-form__on-hover { opacity: 0; }
-.compose-form__thumb:hover .compose-form__on-hover,
-.compose-form__thumb:focus-within .compose-form__on-hover { opacity: 1; }
-@media (hover: none) { .compose-form__on-hover { opacity: 1; } }
 .compose-form__thumb-actions { position: absolute; inset: var(--space-2); display: flex; align-items: flex-start; justify-content: space-between; pointer-events: none; }
 .compose-form__thumb-actions > * { pointer-events: auto; }
 .compose-form__thumb-end { display: flex; gap: var(--space-1); margin-left: auto; }
