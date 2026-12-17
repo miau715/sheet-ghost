@@ -21,6 +21,7 @@ const POSTS = [
   [['p'], 'shortcuts.profile'],
   [['f'], 'shortcuts.favourite'],
   [['b'], 'shortcuts.boost'],
+  [['q'], 'shortcuts.quote'],
   [['d'], 'shortcuts.bookmark'],
   [['x'], 'shortcuts.spoiler'],
   [['h'], 'shortcuts.media'],

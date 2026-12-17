@@ -17,6 +17,7 @@ function defaults() {
     media: [], // { id, url, preview_url, description, type, uploading }
     poll: null, // { options: ['', ''], expires_in: 86400, multiple: false }
     inReplyTo: null, // status object
+    quote: null, // the post being quoted (status object); sent as quoted_status_id
     editId: null,
     focusSeq: 0, // bump to ask the form to focus itself
     keepUrls: [], // this app's post addresses the writer chose to keep (undid the swap)
@@ -77,6 +78,19 @@ export function startReply(status) {
   });
 }
 
+/**
+ * Quote a post: a new post with it attached. Like a reply, this starts a fresh draft. A
+ * followers-only post (only its author can quote it) is quoted followers-only.
+ */
+export function startQuote(status) {
+  const base = defaults();
+  openCompose({
+    quote: status,
+    visibility: status.visibility === 'private' || base.visibility === 'direct' ? 'private' : base.visibility,
+    language: base.language,
+  });
+}
+
 export function startMention(account, direct = false) {
   openCompose({ text: `@${account.acct} `, ...(direct ? { visibility: 'direct' } : {}) });
 }
@@ -96,6 +110,8 @@ export function startFromSource(status, source, { edit = false } = {}) {
       ? { options: status.poll.options.map((o) => o.title), expires_in: 86400, multiple: status.poll.multiple }
       : null,
     inReplyTo: null,
+    // The post it quotes stays: an edit cannot change it, a redraft quotes it again.
+    quote: status.quote?.state === 'accepted' ? status.quote.quoted_status || null : null,
     editId: edit ? status.id : null,
   });
 }

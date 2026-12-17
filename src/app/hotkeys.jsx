@@ -4,8 +4,9 @@
 import { navigate, statusPath, accountPath } from '../lib/router.js';
 import { openModal } from '../components/Dialog.jsx';
 import { statuses } from '../store/entities.js';
-import { sessionStore } from '../store/session.js';
-import { openComposer, startMention } from '../store/compose.js';
+import { sessionStore, supportsQuotes } from '../store/session.js';
+import { openComposer, startMention, startQuote } from '../store/compose.js';
+import { quoteAbility } from '../lib/quote.js';
 import { KeyboardShortcutsDialog } from './KeyboardShortcutsDialog.jsx';
 
 /** "g" then one of these keys: where to go. */
@@ -39,10 +40,16 @@ function move(current, step) {
   next.scrollIntoView({ block: 'nearest' });
 }
 
-/** Click the control marked data-hotkey="name" in the post, if there is one. */
-function press(post, name) {
+/**
+ * Click the control marked data-hotkey="name" in the post, if there is one. With shift, as a
+ * Shift+click: the boost button then boosts at once instead of opening its boost / quote menu.
+ */
+function press(post, name, { shift = false } = {}) {
   const el = post.querySelector(`[data-hotkey="${name}"]`);
-  if (el && !el.disabled) el.click();
+  if (el && !el.disabled) {
+    if (shift) el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: true }));
+    else el.click();
+  }
   return !!el;
 }
 
@@ -52,7 +59,10 @@ function postAction(post, key) {
     case 'Enter':
     case 'o': if (status) navigate(statusPath(status)); return true;
     case 'r': return press(post, 'reply');
-    case 'b': return press(post, 'boost');
+    case 'b': return press(post, 'boost', { shift: true });
+    case 'q':
+      if (status && sessionStore.get().me && supportsQuotes() && quoteAbility(status).can) startQuote(status);
+      return !!status;
     case 'f': return press(post, 'favourite');
     case 'd': return press(post, 'bookmark');
     case 'x': return press(post, 'spoiler');

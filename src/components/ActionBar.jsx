@@ -5,9 +5,10 @@ import { obfuscatedCount, shortNumber } from '../lib/format.js';
 import { t } from '../lib/i18n.js';
 import { navigate, statusPath } from '../lib/router.js';
 import { useStore } from '../lib/store.js';
-import { sessionStore, isSignInRequired, requireSignIn } from '../store/session.js';
+import { sessionStore, isSignInRequired, requireSignIn, supportsQuotes } from '../store/session.js';
+import { quoteAbility } from '../lib/quote.js';
 import { toggleStatus, deleteStatus, accountAction } from '../store/actions.js';
-import { startReply, startMention, startFromSource } from '../store/compose.js';
+import { startReply, startMention, startFromSource, startQuote } from '../store/compose.js';
 import { api } from '../store/session.js';
 import { toast } from './Toast.jsx';
 import { ReportDialog } from '../app/ReportDialog.jsx';
@@ -122,6 +123,49 @@ export function BookmarkButton({ status, size = 'md' }) {
   );
 }
 
+const QUOTE_REASON = { followers: 'status.quoteFollowersOnly', denied: 'status.cannotQuote', direct: 'status.cannotQuote' };
+
+/**
+ * The boost button. On a server that takes quotes it opens a menu with "Boost" and "Quote",
+ * like Mastodon's; Shift+click (and the b key) still boosts at once. Quote is greyed out, with
+ * the reason under it, when the post's author does not let this person quote it.
+ */
+function BoostButton({ status, size, label, canBoost, counter }) {
+  const boost = () => requireSignIn() && run(toggleStatus(status.id, 'reblog', !status.reblogged ? { visibility: 'public' } : undefined));
+  const common = {
+    icon: 'boost', tone: 'boost', size, active: status.reblogged, filledWhenActive: false, counter, 'data-hotkey': 'boost',
+  };
+  if (!canBoost || !supportsQuotes() || !sessionStore.get().me) {
+    return <IconButton {...common} label={label} disabled={!canBoost} aria-pressed={!!status.reblogged} onClick={boost} />;
+  }
+  const quote = quoteAbility(status);
+  const items = [
+    { label, icon: 'boost', onClick: boost },
+    {
+      label: quote.manual ? t('status.requestQuote') : t('status.quote'),
+      icon: 'quote',
+      description: quote.manual ? t('status.quoteManualReview') : quote.can ? undefined : t(QUOTE_REASON[quote.reason]),
+      disabled: !quote.can,
+      onClick: () => startQuote(status),
+    },
+  ];
+  return (
+    <DropdownMenu
+      align="start"
+      items={items}
+      trigger={({ toggle, open }) => (
+        <IconButton
+          {...common}
+          label={t('status.reblogOrQuote')}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          onClick={(e) => (e.shiftKey ? boost() : toggle(e))}
+        />
+      )}
+    />
+  );
+}
+
 /**
  * Reply / boost / favourite / bookmark / more buttons under a post.
  * variant: timeline | detail (larger)
@@ -154,18 +198,12 @@ export function ActionBar({ status, variant = 'timeline', arrangement = 'spread'
         onClick={() => startReply(status)}
         data-hotkey="reply"
       />
-      <IconButton
-        icon="boost"
-        label={boostLabel}
-        tone="boost"
+      <BoostButton
+        status={status}
         size={size}
-        active={status.reblogged}
-        filledWhenActive={false}
-        disabled={!canBoost}
-        aria-pressed={!!status.reblogged}
+        label={boostLabel}
+        canBoost={canBoost}
         counter={showCounts ? count(status.reblogs_count) : undefined}
-        data-hotkey="boost"
-        onClick={() => requireSignIn() && run(toggleStatus(status.id, 'reblog', !status.reblogged ? { visibility: 'public' } : undefined))}
       />
       <IconButton
         icon="star"

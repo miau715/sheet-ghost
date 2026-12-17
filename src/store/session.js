@@ -115,6 +115,9 @@ export function endSession() {
   sessionStore.set((s) => ({ ...s, status: 'signed-out', client: null, streaming: null, me: null }));
 }
 
+/** Whether the server takes quote posts (Mastodon 4.5, API version 7); older ones only show them. */
+export const supportsQuotes = () => (sessionStore.get().instance?.api_versions?.mastodon ?? 0) >= 7;
+
 /** Server limits used by the compose form. */
 export function instanceLimits() {
   const inst = sessionStore.get().instance || {};

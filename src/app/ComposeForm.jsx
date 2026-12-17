@@ -1,4 +1,4 @@
-// The compose form: text, content warning, media, poll, visibility, language.
+// The compose form: text, content warning, media, poll, visibility, language, a quoted post.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Avatar } from '../components/Avatar.jsx';
 import { DisplayName } from '../components/DisplayName.jsx';
@@ -22,6 +22,8 @@ import { api, sessionStore, instanceLimits } from '../store/session.js';
 import { putStatus, putAccount } from '../store/entities.js';
 import { randomString } from '../api/auth.js';
 import { appPostUrlsIn, replaceAppPostUrls } from '../store/originalPost.js';
+import { StatusCard } from '../components/StatusCard.jsx';
+import { quoteVisibilities } from '../lib/quote.js';
 import './ComposeForm.css';
 
 const VISIBILITIES = ['public', 'unlisted', 'private', 'direct'];
@@ -219,7 +221,7 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
   // the elements inside, hence the counter.
   const dragDepth = useRef(0);
   const [dropping, setDropping] = useState(false);
-  const canDrop = (e) => e.dataTransfer?.types?.includes('Files') && !s.poll && s.media.length < limits.maxMedia;
+  const canDrop = (e) => e.dataTransfer?.types?.includes('Files') && !s.poll && !s.quote && s.media.length < limits.maxMedia;
   const dropHandlers = {
     onDragEnter: (e) => { if (canDrop(e)) { dragDepth.current++; setDropping(true); } },
     onDragOver: (e) => { if (canDrop(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } },
@@ -245,7 +247,7 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
 
   const onPaste = (e) => {
     const files = [...(e.clipboardData?.files || [])].filter((f) => /^(image|video|audio)\//.test(f.type));
-    if (files.length && !s.poll) {
+    if (files.length && !s.poll && !s.quote) {
       e.preventDefault();
       addFiles(files);
       return;
@@ -335,6 +337,8 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
       visibility: s.visibility,
       language: s.language || undefined,
       in_reply_to_id: s.inReplyTo?.id,
+      // A quote is set when the post is made; an edit cannot change it.
+      quoted_status_id: s.editId ? undefined : s.quote?.id,
       media_ids: s.media.map((m) => m.id),
       poll: s.poll ? { options: s.poll.options.filter((o) => o.trim()), expires_in: s.poll.expires_in, multiple: s.poll.multiple } : undefined,
     };
@@ -367,11 +371,14 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
     if (e.key === 'Escape') setToken(null);
   };
 
+  // Quoting a followers-only post keeps the quote followers-only: the other choices are off.
+  const allowedVis = quoteVisibilities(s.quote);
   const visItems = VISIBILITIES.map((v) => ({
     label: t(`visibility.${v}`),
     description: t(`visibility.${v}.hint`),
     icon: VIS_ICON[v],
     active: s.visibility === v,
+    disabled: allowedVis ? !allowedVis.includes(v) : false,
     onClick: () => update({ visibility: v }),
   }));
 
@@ -416,7 +423,7 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
       icon="poll"
       label={s.poll ? t('compose.removePoll') : t('compose.addPoll')}
       active={!!s.poll}
-      disabled={s.media.length > 0}
+      disabled={s.media.length > 0 || !!s.quote}
       onClick={() => update((st) => ({ poll: st.poll ? null : { options: ['', ''], expires_in: 86400, multiple: false } }))}
     />
   );
@@ -441,7 +448,7 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
         accept={(sessionStore.get().instance?.configuration?.media_attachments?.supported_mime_types || ['image/*', 'video/*', 'audio/*']).join(',')}
         onChange={(e) => { addFiles(e.currentTarget.files); e.currentTarget.value = ''; }}
       />
-      <IconButton icon="media" label={t('compose.addMedia')} disabled={!!s.poll || s.media.length >= limits.maxMedia} onClick={() => fileRef.current.click()} />
+      <IconButton icon="media" label={t('compose.addMedia')} disabled={!!s.poll || !!s.quote || s.media.length >= limits.maxMedia} onClick={() => fileRef.current.click()} />
       {!header && pollButton}
       {!header && visibilityMenu}
       <DropdownMenu
@@ -520,6 +527,16 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
           />
           <Autocomplete token={token} onPick={pick} />
         </div>
+
+        {/* The quoted post, as it will show; only a new post can drop it (an edit cannot). */}
+        {s.quote && (
+          <div class="compose-form__quote">
+            <div class="compose-form__quote-post" inert>
+              <StatusCard id={s.quote.id} variant="quote" />
+            </div>
+            {!s.editId && <IconButton icon="close" label={t('compose.removeQuote')} onClick={() => update({ quote: null })} />}
+          </div>
+        )}
 
         {s.media.length > 0 && (
           <div class="compose-form__media">

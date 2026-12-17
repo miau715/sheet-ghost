@@ -132,3 +132,7 @@
   pointer-events: none;
 }
 .focal-picker__hint { margin: 0; color: var(--color-text-muted); font-size: var(--font-size-sm); }
+
+/* The quoted post under the text, with the button that drops it beside it. */
+.compose-form__quote { display: flex; align-items: flex-start; gap: var(--space-2); }
+.compose-form__quote-post { flex: 1; min-width: 0; }
