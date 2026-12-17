@@ -54,6 +54,21 @@ function HandleInfo({ username, server }) {
   );
 }
 
+/** Runs an account action, then says it is done (or what went wrong). */
+const runAction = (p) => p.then(() => toast(t('status.done'))).catch((e) => { if (!isSignInRequired(e)) toast(e.message, 'error'); });
+
+/** Menu item: feature a followed account on one's own profile (Mastodon 4.4+), or stop. */
+export const endorseItem = (account, rel) => rel?.following && serverAtLeast('4.4') && {
+  label: rel.endorsed ? t('account.unendorse') : t('account.endorse'),
+  icon: 'person',
+  onClick: () => runAction(accountAction(account.id, rel.endorsed ? 'unendorse' : 'endorse')),
+};
+
+/** Menu item: add the account to custom feeds (lists) or take it out of them. */
+export const addToListItem = (account) => ({
+  label: t('account.addToList'), icon: 'list', onClick: () => openModal((close) => <AddToListDialog account={account} onClose={close} />),
+});
+
 export function FollowButton({ account, rel, block = false }) {
   // A guest sees the button, which offers to sign in.
   if (!rel) return isGuest() ? <Button block={block} onClick={requireSignIn}>{t('account.follow')}</Button> : null;
@@ -82,7 +97,7 @@ export function AccountHeader({ account }) {
   const instance = sessionStore.get().instance;
   const serverDomain = instance?.domain || instance?.uri || new URL(sessionStore.get().client.origin).host;
   const domain = account.acct.includes('@') ? account.acct.split('@')[1] : null;
-  const run = (p) => p.then(() => toast(t('status.done'))).catch((e) => { if (!isSignInRequired(e)) toast(e.message, 'error'); });
+  const run = runAction;
 
   const editNote = () => openModal((close) => <AccountNoteDialog account={account} note={rel?.note || ''} onClose={close} />);
 
@@ -115,13 +130,8 @@ export function AccountHeader({ account }) {
           icon: 'notifications',
           onClick: () => run(accountAction(account.id, 'follow', { notify: !rel.notifying })),
         },
-        // Featuring followed accounts on one's own profile came with Mastodon 4.4.
-        rel?.following && serverAtLeast('4.4') && {
-          label: rel.endorsed ? t('account.unendorse') : t('account.endorse'),
-          icon: 'person',
-          onClick: () => run(accountAction(account.id, rel.endorsed ? 'unendorse' : 'endorse')),
-        },
-        { label: t('account.addToList'), icon: 'list', onClick: () => openModal((close) => <AddToListDialog account={account} onClose={close} />) },
+        endorseItem(account, rel),
+        addToListItem(account),
         rel && { label: rel.note ? t('account.editNote') : t('account.addNote'), icon: 'edit', onClick: editNote },
         httpUrl(account.url) && { label: t('status.openOriginal'), icon: 'external', href: account.url, external: true },
         null,

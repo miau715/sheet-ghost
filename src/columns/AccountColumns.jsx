@@ -9,6 +9,7 @@ import { Loading } from '../components/LoadMore.jsx';
 import { HashtagRow } from '../components/HashtagRow.jsx';
 import { StatusCard } from '../components/StatusCard.jsx';
 import { AccountHeader } from '../app/AccountHeader.jsx';
+import { AccountRowActions } from '../app/AccountRowActions.jsx';
 import { StatusList, AccountList } from './Lists.jsx';
 import { usePagedList } from './usePagedList.js';
 import { putAccount, putStatus, accountIdByAcct, useAccount } from '../store/entities.js';
@@ -136,7 +137,7 @@ function AccountFeatured({ account }) {
       {!noAccounts && (
         <section>
           <h3 class="account-featured__heading">{t('account.endorsements')}</h3>
-          <AccountList list={endorsed} />
+          <AccountList list={endorsed} actionsFor={(a) => <AccountRowActions account={a} />} />
         </section>
       )}
     </>
@@ -179,7 +180,7 @@ function FollowList({ account, kind }) {
   useEffect(() => {
     if (list.items.length) loadRelationships(list.items.map((a) => a.id)).catch(() => {});
   }, [list.items.length]);
-  return <AccountList list={list} empty={t(kind === 'followers' ? 'account.noFollowers' : 'account.noFollowing')} />;
+  return <AccountList list={list} empty={t(kind === 'followers' ? 'account.noFollowers' : 'account.noFollowing')} actionsFor={(a) => <AccountRowActions account={a} />} />;
 }
 
 export function FollowersColumn({ column, frame }) {

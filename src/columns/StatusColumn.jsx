@@ -9,6 +9,7 @@ import { putStatus, putAccount, statuses, useStatus } from '../store/entities.js
 import { loadRelationships } from '../store/actions.js';
 import { usePagedList } from './usePagedList.js';
 import { AccountList, StatusList } from './Lists.jsx';
+import { AccountRowActions } from '../app/AccountRowActions.jsx';
 import { BookmarkButton, StatusMenu } from '../components/ActionBar.jsx';
 import { useStore } from '../lib/store.js';
 import { appearanceStore } from '../store/appearance.js';
@@ -139,7 +140,7 @@ export function StatusAccountsColumn({ column, frame }) {
   const icon = kind === 'reblogs' ? 'boost' : 'star';
   return (
     <Column {...frame} icon={icon} title={t(`column.${kind}Of`)}>
-      <AccountList list={list} empty={t(`status.${kind}.empty`)} />
+      <AccountList list={list} empty={t(`status.${kind}.empty`)} actionsFor={(a) => <AccountRowActions account={a} />} />
     </Column>
   );
 }
