@@ -93,7 +93,6 @@ export const messages = {
   'appearance.preset.m5': 'Mastodon 5',
   'appearance.presetsHint': 'A preset fills in the options below (except emoji size and language) and the side panel contents at once. Each one can still be changed on its own afterwards.',
   'appearance.language': 'Language',
-  'appearance.language.auto': 'Same as the browser',
   'appearance.language.zh-TW': '繁體中文',
   'appearance.language.en': 'English',
   'appearance.language.ja': '日本語',

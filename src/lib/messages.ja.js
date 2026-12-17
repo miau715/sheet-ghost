@@ -92,7 +92,6 @@ export const messages = {
   'appearance.preset.m5': 'Mastodon 5',
   'appearance.presetsHint': 'プリセットは下の項目（絵文字の大きさと言語を除く）とサイドパネルの内容をまとめて設定します。その後も各項目を個別に変更できます。',
   'appearance.language': '表示言語（Language）',
-  'appearance.language.auto': 'ブラウザーに合わせる',
   'appearance.language.zh-TW': '繁體中文',
   'appearance.language.en': 'English',
   'appearance.language.ja': '日本語',

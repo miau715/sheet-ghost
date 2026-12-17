@@ -3,7 +3,7 @@ import { Button } from '../components/Button.jsx';
 import { Field, Select } from '../components/Form.jsx';
 import { ColorSwatchPicker } from '../components/ColorSwatchPicker.jsx';
 import { useStore } from '../lib/store.js';
-import { t } from '../lib/i18n.js';
+import { locale, t } from '../lib/i18n.js';
 import { appearanceStore, APPEARANCE_OPTIONS, applyPreset, matchingPreset, setAppearance } from '../store/appearance.js';
 import './AppearanceSettings.css';
 
@@ -21,12 +21,13 @@ const GROUPS = [
 /**
  * One appearance option as a labelled drop-down. hideLabel: no visible label (the label is
  * still given to screen readers), for places where the options speak for themselves.
- * omit: values not offered here; while the saved value is one of them, `shown` is selected
- * instead (for example the language actually in use in place of "same as the browser").
+ * The language is offered only as actual languages: "auto" (the browser's, used until the
+ * user picks one) is not a choice, and while it is saved the language in use is selected.
  */
-export function AppearanceSelect({ option, hideLabel = false, omit = [], shown }) {
+export function AppearanceSelect({ option, hideLabel = false }) {
   const saved = useStore(appearanceStore, (a) => a[option]);
-  const value = omit.includes(saved) ? shown : saved;
+  const omit = option === 'language' ? ['auto'] : [];
+  const value = omit.includes(saved) ? locale : saved;
   const select = (
     <Select
       id={`appearance-${option}`}

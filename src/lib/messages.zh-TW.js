@@ -92,7 +92,6 @@ export const messages = {
   'appearance.preset.m5': 'Mastodon 5',
   'appearance.presetsHint': '預設值會一次填好下面的選項（表情大小和介面語言除外）和側欄的內容，之後每一項都可以再單獨調整。',
   'appearance.language': '介面語言（Language）',
-  'appearance.language.auto': '跟瀏覽器設定一致',
   'appearance.language.zh-TW': '繁體中文',
   'appearance.language.en': 'English',
   'appearance.language.ja': '日本語',
