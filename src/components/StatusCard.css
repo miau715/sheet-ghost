@@ -90,6 +90,8 @@
 
 .status__avatar { display: inline-flex; border-radius: var(--radius-avatar); }
 .status__byline { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+/* Only the name and the address are links: not stretched across the row. */
+.status__byline > * { align-self: flex-start; max-width: 100%; }
 .status__name-line { display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; }
 .status--indented .status__time { gap: var(--space-2); }
 .status--indented .status__time::before { content: '•'; color: var(--color-text-muted); }
