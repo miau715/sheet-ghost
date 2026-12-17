@@ -25,6 +25,35 @@ function removeSystemFilesPlugin() {
   };
 }
 
+// Text recognition (src/lib/ocr.js) runs from this site's own files: tesseract.js's worker
+// script and its LSTM-only engines (one per kind of WebAssembly support), served under ocr/
+// in development and copied there in the build. The language data is in public/ocr/.
+const OCR_FILES = {
+  'worker.min.js': 'node_modules/tesseract.js/dist/worker.min.js',
+  'tesseract-core-lstm.wasm.js': 'node_modules/tesseract.js-core/tesseract-core-lstm.wasm.js',
+  'tesseract-core-simd-lstm.wasm.js': 'node_modules/tesseract.js-core/tesseract-core-simd-lstm.wasm.js',
+  'tesseract-core-relaxedsimd-lstm.wasm.js': 'node_modules/tesseract.js-core/tesseract-core-relaxedsimd-lstm.wasm.js',
+};
+
+function ocrFilesPlugin() {
+  return {
+    name: 'ocr-files',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const name = req.url?.match(/\/ocr\/([^/?]+)/)?.[1];
+        if (!name || !OCR_FILES[name]) return next();
+        res.setHeader('Content-Type', 'text/javascript');
+        res.end(readFileSync(resolve(server.config.root, OCR_FILES[name])));
+      });
+    },
+    generateBundle() {
+      for (const [name, path] of Object.entries(OCR_FILES)) {
+        this.emitFile({ type: 'asset', fileName: `ocr/${name}`, source: readFileSync(path) });
+      }
+    },
+  };
+}
+
 // Content Security Policy for the built site, as a <meta> tag (a static host such as GitHub
 // Pages cannot send it as a header). The sign-in token is kept in the browser, so the page
 // only runs its own scripts, plus Cloudflare Turnstile's for the feedback form. Posts, media
@@ -63,6 +92,7 @@ export default defineConfig({
     preact(),
     removeSystemFilesPlugin(),
     contentSecurityPolicyPlugin(),
+    ocrFilesPlugin(),
   ],
   // Shown in feedback reports: the package version and, when built by GitHub Actions, the commit.
   define: {

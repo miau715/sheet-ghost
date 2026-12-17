@@ -18,7 +18,8 @@
     "@phosphor-icons/core": "^2.1.1",
     "dompurify": "^3.5.1",
     "emojibase-data": "^18.0.0",
-    "preact": "^11.3.0"
+    "preact": "^11.3.0",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",

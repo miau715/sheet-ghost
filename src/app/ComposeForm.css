@@ -133,7 +133,7 @@
 .alt-editor__media { display: block; max-width: 100%; max-height: calc(var(--size-media-height) * 1.2); border-radius: var(--radius-surface); }
 .alt-editor__audio { width: 100%; }
 .alt-editor__footer { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
-.alt-editor__count { color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+.alt-editor__count { flex: 1; color: var(--color-text-secondary); font-size: var(--font-size-sm); }
 .alt-help { display: flex; flex-direction: column; gap: var(--space-3); width: min(var(--size-popover-width), calc(100vw - var(--space-4) * 4)); padding: var(--space-4); font-size: var(--font-size-sm); }
 .alt-help p { margin: 0; }
 .alt-help__title { font-weight: var(--font-weight-bold); }

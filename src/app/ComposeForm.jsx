@@ -154,8 +154,9 @@ function AltTextHelp() {
  * or audio file can get its own preview picture, sent with Done (only before posting: the
  * server does not change an attachment that is already in a post).
  */
-function MediaDescriptionDialog({ media, editing, onSave, onClose }) {
+function MediaDescriptionDialog({ media, editing, language, onSave, onClose }) {
   const [text, setText] = useState(media.description || '');
+  const [reading, setReading] = useState('idle'); // idle | busy | failed | empty: text recognition
   const [focus, setFocus] = useState(() => focusOf(media));
   const [thumbnail, setThumbnail] = useState(null); // { file, url } chosen with "change thumbnail"
   const thumbRef = useRef(null);
@@ -165,6 +166,22 @@ function MediaDescriptionDialog({ media, editing, onSave, onClose }) {
   const limit = descriptionLimit();
   const poster = thumbnail?.url || (isAudio ? undefined : media.preview_url);
   const pickThumbnail = (file) => file && setThumbnail({ file, url: URL.createObjectURL(file) });
+  const mounted = useRef(true);
+  useEffect(() => () => { mounted.current = false; }, []);
+  // Text read from the picture goes after anything already written, on a line of its own.
+  const readText = async () => {
+    setReading('busy');
+    try {
+      const { recognizeText } = await import('../lib/ocr.js');
+      const found = await recognizeText(media.url || media.preview_url, language);
+      if (!mounted.current) return;
+      if (!found) { setReading('empty'); return; }
+      setText((cur) => [cur.trim(), found].filter(Boolean).join('\n').slice(0, limit));
+      setReading('idle');
+    } catch {
+      if (mounted.current) setReading('failed');
+    }
+  };
   return (
     <Dialog
       title={t('compose.editAlt')}
@@ -202,8 +219,18 @@ function MediaDescriptionDialog({ media, editing, onSave, onClose }) {
         />
         <div class="alt-editor__footer">
           <span class="alt-editor__count">{t('compose.altCount', { n: [...text].length, max: limit })}</span>
+          {isImage && (
+            <Button variant="link" size="sm" disabled={reading === 'busy'} onClick={readText}>
+              {t(reading === 'busy' ? 'compose.ocrBusy' : 'compose.ocr')}
+            </Button>
+          )}
           <AltTextHelp />
         </div>
+        {(reading === 'failed' || reading === 'empty') && (
+          <div class="field__hint field__hint--error" role="alert">
+            {t(reading === 'failed' ? 'compose.ocrFailed' : 'compose.ocrEmpty')}
+          </div>
+        )}
       </div>
     </Dialog>
   );
@@ -430,6 +457,7 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
     <MediaDescriptionDialog
       media={media}
       editing={!!s.editId}
+      language={s.language}
       onClose={close}
       onSave={async (description, focus, thumbnail) => {
         const withFocus = (m) => (focus ? { ...m, meta: { ...m.meta, focus } } : m);
