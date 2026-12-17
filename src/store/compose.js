@@ -30,6 +30,12 @@ function defaults() {
 
 export const composeStore = createStore(defaults());
 
+/** Whether leaving the page now would lose something written: text or attachments. */
+export function hasUnsavedDraft() {
+  const s = composeStore.get();
+  return !!(s.text.trim() || (s.spoilerOn && s.spoiler.trim()) || s.media.length);
+}
+
 /** How many compose forms are currently on screen (dialog, side panel, drawer or page). */
 export const composeVisible = createStore(0);
 

@@ -21,7 +21,7 @@ import { completeLoginIfCallback, loadSession } from '../api/auth.js';
 import { COLUMN_TYPES, ROUTES } from './columns.js';
 import { SidePanel, opensLayoutDialog } from './SidePanel.jsx';
 import { openComposeDialog } from './ComposeDialog.jsx';
-import { setComposeDialogOpener, openComposer } from '../store/compose.js';
+import { setComposeDialogOpener, openComposer, hasUnsavedDraft } from '../store/compose.js';
 import { Login } from './Login.jsx';
 import { visitorTarget } from '../store/originalPost.js';
 import { GuestLayout } from './GuestLayout.jsx';
@@ -331,6 +331,18 @@ export function App() {
   const [, setIconsLoaded] = useState(null);
   setLanguage(language);
   setWording(wording);
+
+  // Reloading or closing the tab with a post half written: the browser asks first, as in
+  // Mastodon (the draft lives only in this page).
+  useEffect(() => {
+    const onLeave = (e) => {
+      if (!hasUnsavedDraft()) return;
+      e.preventDefault();
+      e.returnValue = ''; // older browsers ask only when this is set
+    };
+    window.addEventListener('beforeunload', onLeave);
+    return () => window.removeEventListener('beforeunload', onLeave);
+  }, []);
 
   useEffect(() => {
     document.addEventListener('click', onSamePageLink);
