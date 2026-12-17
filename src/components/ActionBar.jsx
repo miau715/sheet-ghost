@@ -6,6 +6,7 @@ import { t } from '../lib/i18n.js';
 import { navigate, statusPath } from '../lib/router.js';
 import { useStore } from '../lib/store.js';
 import { sessionStore, isSignInRequired, requireSignIn, supportsQuotes } from '../store/session.js';
+import { appearanceStore } from '../store/appearance.js';
 import { quoteAbility } from '../lib/quote.js';
 import { toggleStatus, deleteStatus, accountAction } from '../store/actions.js';
 import { startReply, startMention, startFromSource, startQuote } from '../store/compose.js';
@@ -168,21 +169,22 @@ function BoostButton({ status, size, label, canBoost, counter }) {
 
 /**
  * Reply / boost / favourite / bookmark / more buttons under a post.
- * variant: timeline | detail (larger)
- * arrangement: spread (buttons spaced across the bar)
- *            | grouped (reply / boost / favourite with counts on the left; share, bookmark and
- *              more on the right)
+ * variant: timeline | detail (a post's own page)
+ * The appearance options decide the arrangement (actionBar: grouped = reply / boost / favourite
+ * with share, bookmark and more pushed right; spread = spaced across the bar) and the numbers
+ * (counts: all, 0 included | nonzero | none). Replies show as 1 / 1+ when only non-zero counts
+ * are shown, as Mastodon 4 did.
  */
-export function ActionBar({ status, variant = 'timeline', arrangement = 'spread' }) {
+export function ActionBar({ status, variant = 'timeline' }) {
   const me = useStore(sessionStore, (s) => s.me);
+  const arrangement = useStore(appearanceStore, (a) => a.actionBar);
+  const counts = useStore(appearanceStore, (a) => a.counts);
   const isOwn = me && status.account.id === me.id;
   const canBoost = status.visibility === 'public' || status.visibility === 'unlisted' || (isOwn && status.visibility === 'private');
   const grouped = arrangement === 'grouped';
-  // Grouped bars keep the timeline size on a post's own page, like Mastodon 5.
-  const size = variant === 'detail' && !grouped ? 'lg' : 'md';
-  const showCounts = grouped || variant !== 'detail';
-  // Grouped bars show every count, zero included; spread bars hide empty boost/favourite counts.
-  const count = (n) => (grouped ? shortNumber(n || 0) : n ? shortNumber(n) : undefined);
+  const size = 'md'; // the same size on a post's own page, as in Mastodon 5
+  const count = (n) => (counts === 'all' ? shortNumber(n || 0) : counts === 'nonzero' && n ? shortNumber(n) : undefined);
+  const replyCount = counts === 'nonzero' ? obfuscatedCount(status.replies_count) || undefined : count(status.replies_count);
 
   const boostLabel = !canBoost
     ? (status.visibility === 'direct' ? t('status.cannotBoostDirect') : t('status.cannotBoostPrivate'))
@@ -194,7 +196,7 @@ export function ActionBar({ status, variant = 'timeline', arrangement = 'spread'
         icon={status.in_reply_to_id ? 'reply_all' : 'reply'}
         label={t('status.reply')}
         size={size}
-        counter={showCounts ? (grouped ? count(status.replies_count) : obfuscatedCount(status.replies_count)) : undefined}
+        counter={replyCount}
         onClick={() => startReply(status)}
         data-hotkey="reply"
       />
@@ -203,7 +205,7 @@ export function ActionBar({ status, variant = 'timeline', arrangement = 'spread'
         size={size}
         label={boostLabel}
         canBoost={canBoost}
-        counter={showCounts ? count(status.reblogs_count) : undefined}
+        counter={count(status.reblogs_count)}
       />
       <IconButton
         icon="star"
@@ -212,7 +214,7 @@ export function ActionBar({ status, variant = 'timeline', arrangement = 'spread'
         size={size}
         active={status.favourited}
         aria-pressed={!!status.favourited}
-        counter={showCounts ? count(status.favourites_count) : undefined}
+        counter={count(status.favourites_count)}
         onClick={() => requireSignIn() && run(toggleStatus(status.id, 'favourite'))}
         data-hotkey="favourite"
       />

@@ -1,3 +1,7 @@
 .appearance-settings__presets { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
 .appearance-settings__presets-label { color: var(--color-text-secondary); font-size: var(--font-size-md); }
 .appearance-settings__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--size-menu-min-width), 1fr)); gap: var(--space-6) var(--space-8); }
+/* One group of options: a small heading, then its drop-downs. */
+.appearance-settings__group { display: flex; flex-direction: column; gap: var(--space-5); }
+.appearance-settings__group + .appearance-settings__group { padding-top: var(--space-6); border-top: 1px solid var(--color-border); }
+.appearance-settings__group-title { margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-md); font-weight: var(--font-weight-bold); }

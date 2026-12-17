@@ -7,9 +7,16 @@ import { t } from '../lib/i18n.js';
 import { appearanceStore, APPEARANCE_OPTIONS, applyPreset, matchingPreset, setAppearance } from '../store/appearance.js';
 import './AppearanceSettings.css';
 
-// Options shown as drop-downs, in this order. (accent has its own colour picker; deck, which
-// only the multi-column layout uses, is shown with the layout mode.)
-const SELECTS = ['language', 'scheme', 'palette', 'contrast', 'font', 'icons', 'shape', 'avatar', 'navStyle', 'card', 'profile', 'columnHeader', 'compose', 'wording', 'postText', 'autoplay', 'emojiSize'];
+// Options shown as drop-downs, in groups, in this order. The accent colour has its own colour
+// picker at the head of its group; deck, which only the multi-column layout uses, is shown with
+// the layout mode.
+const GROUPS = [
+  { key: 'language', options: ['language', 'wording'] },
+  { key: 'colors', accent: true, options: ['scheme', 'palette', 'contrast', 'font'] },
+  { key: 'shapes', options: ['icons', 'shape', 'avatar'] },
+  { key: 'layout', options: ['navStyle', 'columnHeader', 'compose', 'profile'] },
+  { key: 'posts', options: ['card', 'actionBar', 'counts', 'postText', 'autoplay', 'emojiSize'] },
+];
 
 /**
  * One appearance option as a labelled drop-down. hideLabel: no visible label (the label is
@@ -49,19 +56,25 @@ export function AppearanceSettings() {
       </div>
       <p class="dialog-form__hint">{t('appearance.presetsHint')}</p>
 
-      <Field label={t('appearance.accent')}>
-        <ColorSwatchPicker
-          name="appearance-accent"
-          label={t('appearance.accent')}
-          value={a.accent}
-          onChange={(v) => setAppearance('accent', v)}
-          options={APPEARANCE_OPTIONS.accent.map((v) => ({ value: v, label: t(`appearance.accent.${v}`), color: `var(--swatch-${v})` }))}
-        />
-      </Field>
-
-      <div class="appearance-settings__grid">
-        {SELECTS.map((key) => <AppearanceSelect key={key} option={key} />)}
-      </div>
+      {GROUPS.map((group) => (
+        <section key={group.key} class="appearance-settings__group" aria-labelledby={`appearance-group-${group.key}`}>
+          <h3 id={`appearance-group-${group.key}`} class="appearance-settings__group-title">{t(`appearance.group.${group.key}`)}</h3>
+          {group.accent && (
+            <Field label={t('appearance.accent')}>
+              <ColorSwatchPicker
+                name="appearance-accent"
+                label={t('appearance.accent')}
+                value={a.accent}
+                onChange={(v) => setAppearance('accent', v)}
+                options={APPEARANCE_OPTIONS.accent.map((v) => ({ value: v, label: t(`appearance.accent.${v}`), color: `var(--swatch-${v})` }))}
+              />
+            </Field>
+          )}
+          <div class="appearance-settings__grid">
+            {group.options.map((key) => <AppearanceSelect key={key} option={key} />)}
+          </div>
+        </section>
+      ))}
     </fieldset>
   );
 }

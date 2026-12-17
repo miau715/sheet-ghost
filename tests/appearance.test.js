@@ -3,17 +3,24 @@ import { applyToDocument, matchingPreset, PRESETS, sanitizeAppearance, DEFAULT_A
 
 describe('appearance options', () => {
   it('starts with the Mastodon 5 look and falls back to it for missing or unknown values', () => {
-    expect(sanitizeAppearance(null)).toEqual({ ...DEFAULT_APPEARANCE, v: 6 });
+    expect(sanitizeAppearance(null)).toEqual({ ...DEFAULT_APPEARANCE, v: 7 });
     expect(matchingPreset(sanitizeAppearance(null))).toBe('m5');
-    const a = sanitizeAppearance({ v: 6, accent: 'pink', font: 'comic-sans' });
+    const a = sanitizeAppearance({ v: 7, accent: 'pink', font: 'comic-sans' });
     expect(a.accent).toBe('pink');
     expect(a.font).toBe(DEFAULT_APPEARANCE.font);
   });
 
   it('moves settings saved before version 2 to the Mastodon 4.7 palette and font', () => {
     const a = sanitizeAppearance({ palette: 'bluegray', font: 'system', accent: 'pink' });
-    expect(a).toMatchObject({ palette: 'tinted', font: 'roboto', accent: 'pink', v: 6 });
+    expect(a).toMatchObject({ palette: 'tinted', font: 'roboto', accent: 'pink', v: 7 });
     expect(sanitizeAppearance({ v: 2, palette: 'neutral', font: 'system' })).toMatchObject({ palette: 'neutral', font: 'system' });
+  });
+
+  it('keeps the button bar that the post layout used to choose, for settings from before version 7', () => {
+    expect(sanitizeAppearance({ v: 6, card: 'classic' })).toMatchObject({ card: 'classic', actionBar: 'spread', counts: 'nonzero' });
+    expect(sanitizeAppearance({ v: 6, card: 'indented' })).toMatchObject({ card: 'indented', actionBar: 'grouped', counts: 'all' });
+    expect(sanitizeAppearance({ v: 7, card: 'classic', actionBar: 'grouped', counts: 'none' })).toMatchObject({ actionBar: 'grouped', counts: 'none' });
+    expect(matchingPreset(sanitizeAppearance({ ...PRESETS.m4, v: 6, actionBar: undefined, counts: undefined }))).toBe('m4');
   });
 
   it('turns the old left sidebar navigation into compact links and flush columns', () => {

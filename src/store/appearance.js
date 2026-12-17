@@ -25,7 +25,9 @@ export const APPEARANCE_OPTIONS = {
   avatar: ['rounded', 'circle', 'square'], // avatar shape
   navStyle: ['large', 'compact'], // side panel links: large (Mastodon 4) | compact (Mastodon 5)
   deck: ['spaced', 'flush'], // multi-column frame: gaps all round | wider columns down to the bottom edge
-  card: ['classic', 'indented'], // post layout
+  card: ['classic', 'indented'], // post layout: text under the avatar | indented beside it
+  actionBar: ['grouped', 'spread'], // buttons under posts: reply / boost / favourite together on the left | spread across
+  counts: ['all', 'nonzero', 'none'], // numbers on those buttons: every one, 0 too | only when not 0 | none
   profile: ['classic', 'summary'], // profile header: buttons by the avatar, counts at the bottom | buttons by the name, counts above the bio
   columnHeader: ['start', 'center'],
   compose: ['toolbar', 'header'], // compose box: every button under the text | visibility and language above it
@@ -42,18 +44,18 @@ const NOT_IN_PRESETS = ['emojiSize', 'postText', 'autoplay', 'language'];
 export const PRESETS = {
   m4: {
     scheme: 'dark', palette: 'tinted', contrast: 'normal', accent: 'mastodon', font: 'roboto',
-    icons: 'material', shape: 'compact', avatar: 'rounded', navStyle: 'large', deck: 'spaced', card: 'classic', profile: 'classic', columnHeader: 'start', compose: 'toolbar', wording: 'm4',
+    icons: 'material', shape: 'compact', avatar: 'rounded', navStyle: 'large', deck: 'spaced', card: 'classic', actionBar: 'spread', counts: 'nonzero', profile: 'classic', columnHeader: 'start', compose: 'toolbar', wording: 'm4',
   },
   m5: {
     scheme: 'dark', palette: 'neutral', contrast: 'normal', accent: 'indigo', font: 'inter',
-    icons: 'phosphor', shape: 'rounded', avatar: 'circle', navStyle: 'compact', deck: 'flush', card: 'indented', profile: 'summary', columnHeader: 'center', compose: 'header', wording: 'm5',
+    icons: 'phosphor', shape: 'rounded', avatar: 'circle', navStyle: 'compact', deck: 'flush', card: 'indented', actionBar: 'grouped', counts: 'all', profile: 'summary', columnHeader: 'center', compose: 'header', wording: 'm5',
   },
 };
 
 /** First use: the Mastodon 5 look. */
 export const DEFAULT_APPEARANCE = { ...PRESETS.m5, emojiSize: 'small', postText: 'medium', autoplay: 'auto', language: 'auto' };
 
-const VERSION = 6;
+const VERSION = 7;
 function upgrade(raw) {
   if (!raw || typeof raw !== 'object' || raw.v >= VERSION) return raw;
   const next = { ...raw };
@@ -73,6 +75,10 @@ function upgrade(raw) {
   // already had settings, instead of switching to the browser's language.
   if (next.language === undefined) next.language = 'zh-TW';
   if (!(next.v >= 4) && next.avatar === undefined) next.avatar = next.shape === 'rounded' ? 'circle' : 'rounded';
+  // Before version 7 the post layout also decided the button bar: keep what it showed.
+  if (!(next.v >= 7) && next.actionBar === undefined && next.card) {
+    Object.assign(next, next.card === 'classic' ? { actionBar: 'spread', counts: 'nonzero' } : { actionBar: 'grouped', counts: 'all' });
+  }
   return next;
 }
 

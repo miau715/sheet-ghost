@@ -278,7 +278,7 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
       ) : body}
 
 
-      {!isEmbedded && <ActionBar status={status} variant={isDetail ? 'detail' : 'timeline'} arrangement="grouped" />}
+      {!isEmbedded && <ActionBar status={status} variant={isDetail ? 'detail' : 'timeline'} />}
 
       {/* As in Mastodon 5 (either layout): date, app and visibility, then every count, under the buttons. */}
       {isDetail && (
