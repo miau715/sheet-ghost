@@ -7,7 +7,7 @@ import { CountBadge } from '../components/CountBadge.jsx';
 import { installHotkeys } from './hotkeys.jsx';
 import { Icon, loadIconSet, iconSetReady } from '../components/Icon.jsx';
 import { Loading } from '../components/LoadMore.jsx';
-import { useStore } from '../lib/store.js';
+import { useStore, createStore } from '../lib/store.js';
 import { useRoute, matchRoute, navigate, pathServerHost, currentPath, postOfPath } from '../lib/router.js';
 import { viewportKind } from '../lib/viewport.js';
 import { t, setWording, setLanguage } from '../lib/i18n.js';
@@ -166,6 +166,18 @@ function ComposeFab() {
   );
 }
 
+/**
+ * Asks the layout to scroll the current page's column back to the top: a link to the page that
+ * is already open was clicked (Home while on Home, as in Mastodon).
+ */
+const scrollToTopRequests = createStore(0);
+function onSamePageLink(e) {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const link = e.target.closest?.('a[href^="#"]');
+  // Compared as paths: an address with no hash at all is Home too.
+  if (link && link.getAttribute('href').slice(1) === currentPath()) scrollToTopRequests.set((n) => n + 1);
+}
+
 function SingleLayout({ path, viewport }) {
   const panels = useStore(layoutStore, (l) => l.panels);
   const width = useStore(layoutStore, (l) => l.singleWidth);
@@ -176,6 +188,7 @@ function SingleLayout({ path, viewport }) {
   const key = `${column.type}:${JSON.stringify(column.params)}`;
   // The page scrolls (like Mastodon 4), so a new page starts at the top.
   useLayoutEffect(() => { window.scrollTo(0, 0); }, [key]);
+  useEffect(() => scrollToTopRequests.subscribe(() => window.scrollTo({ top: 0, behavior: 'smooth' })), []);
   const { left, right } = placePanels(panels, viewport);
   const composeShown = panelHasCompose([...(left || []), ...(right || [])]);
   const cls = ['layout-single', `layout-single--${viewport}`, `layout-single--nav-${navStyle}`];
@@ -239,6 +252,13 @@ function AdvancedLayout({ path }) {
     const target = pinnedMatch ? el.querySelector(`[data-column-id="${pinnedMatch.id}"]`) : el.querySelector('[data-column-id="routed"]');
     target?.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
   }, [path]);
+  // A link to the open page: that column back to the top.
+  const routedColumn = useRef(null);
+  routedColumn.current = pinnedMatch ? pinnedMatch.id : 'routed';
+  useEffect(() => scrollToTopRequests.subscribe(() => {
+    const body = containerRef.current?.querySelector(`[data-column-id="${routedColumn.current}"] .column__body`);
+    body?.scrollTo({ top: 0, behavior: 'smooth' });
+  }), []);
 
   const def = COLUMN_TYPES[routed.type];
   return (
@@ -311,6 +331,11 @@ export function App() {
   const [, setIconsLoaded] = useState(null);
   setLanguage(language);
   setWording(wording);
+
+  useEffect(() => {
+    document.addEventListener('click', onSamePageLink);
+    return () => document.removeEventListener('click', onSamePageLink);
+  }, []);
 
   useEffect(() => {
     let live = true;
