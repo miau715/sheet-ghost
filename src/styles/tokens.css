@@ -132,6 +132,7 @@
   --size-thread-line: 2px; /* the line joining a reply to the post above it in a thread */
   --size-poll-bar-height: 6px;
   --size-card-thumb: 120px;
+  --size-list-thumb: 48px; /* a picture in a reorderable list row (attachments) */
   --size-emoji-picker-item: 32px;
   --size-emoji-picker-height: 280px;
   --size-code-preview-max: 200px; /* scrolling preview of data, e.g. the feedback debug info */

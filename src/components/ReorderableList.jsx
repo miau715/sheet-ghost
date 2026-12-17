@@ -1,14 +1,15 @@
 // A list the user puts in order by dragging. Each row has a drag handle, an icon, a label,
 // optional buttons of its own and a remove button. The handle also works from the keyboard:
 // focus it and press the up / down arrow keys.
-//   items:   [{ id, icon?, label, muted?, divider? }]
+//   items:   [{ id, icon?, thumb?, label, muted?, divider? }]
+//            thumb   = a picture (JSX) shown in place of the icon, e.g. an attachment preview
 //            muted   = drawn quieter (e.g. a separator)
 //            divider = a fixed row that splits the list into parts (no handle, cannot be
 //                      removed); items move across it by being dragged past it
 //            emptyText (on a divider) = shown in a faint row while the part after it is empty,
 //                      so there is room to drop something there
 //   onMove(id, to)   put the item at index `to` (counted with the item taken out of the list)
-//   onRemove(id), removeLabel
+//   onRemove(id), removeLabel   (no remove buttons without onRemove)
 //   actions: (item) => JSX   extra buttons, placed before "remove"
 //   empty:   text shown when there are no items
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -143,10 +144,12 @@ export function ReorderableList({ items, onMove, onRemove, removeLabel, actions,
             >
               <Icon name="drag" />
             </button>
-            <span class="reorderable-list__icon">{item.icon && <Icon name={item.icon} />}</span>
+            {item.thumb
+              ? <span class="reorderable-list__thumb">{item.thumb}</span>
+              : <span class="reorderable-list__icon">{item.icon && <Icon name={item.icon} />}</span>}
             <span class="reorderable-list__label">{item.label}</span>
             {actions?.(item)}
-            <IconButton icon="close" label={removeLabel} onClick={() => onRemove(item.id)} />
+            {onRemove && <IconButton icon="close" label={removeLabel} onClick={() => onRemove(item.id)} />}
           </li>
         );
       })}

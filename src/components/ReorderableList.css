@@ -19,6 +19,21 @@
   color: var(--color-text-secondary);
 }
 .reorderable-list > :last-child { border-bottom: 0; }
+/* A picture in place of the icon (attachments): a small square crop. */
+.reorderable-list__thumb {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-list-thumb);
+  height: var(--size-list-thumb);
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  background: var(--color-bg-raised);
+  color: var(--color-text-secondary);
+}
+.reorderable-list__thumb > img,
+.reorderable-list__thumb > video { width: 100%; height: 100%; object-fit: cover; }
 .reorderable-list__item.is-dragged { background: var(--color-bg-hover); box-shadow: inset 0 0 0 1px var(--color-border-focus); }
 .reorderable-list.is-dragging { cursor: grabbing; user-select: none; }
 

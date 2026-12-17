@@ -16,6 +16,7 @@ import { htmlToText } from '../lib/html.js';
 import { countChars, tokenAtCaret, insertSuggestion, insertAtCaret, POLL_DURATIONS, urlsIn, splitBySize, megabytes } from '../lib/compose-utils.js';
 import { withoutTracking } from '../lib/tracking.js';
 import { EmojiPicker } from '../components/EmojiPicker.jsx';
+import { ReorderableList } from '../components/ReorderableList.jsx';
 import { composeStore, resetCompose } from '../store/compose.js';
 import { appearanceStore } from '../store/appearance.js';
 import { api, sessionStore, instanceLimits, supportsQuotes } from '../store/session.js';
@@ -91,6 +92,30 @@ function AttachmentPreview({ media }) {
   }
   if (src && media.type !== 'audio') return <img src={src} alt={media.description || ''} />;
   return <Icon name={media.type === 'audio' ? 'audio' : 'play'} className="icon--lg" />;
+}
+
+/** Puts the attachments in order by dragging (or the arrow keys); saved with the button. */
+function RearrangeDialog({ media, onSave, onClose }) {
+  const [order, setOrder] = useState(media);
+  const move = (id, to) => setOrder((list) => {
+    const item = list.find((m) => m.id === id);
+    const rest = list.filter((m) => m.id !== id);
+    return [...rest.slice(0, to), item, ...rest.slice(to)];
+  });
+  const items = order.map((m) => ({
+    id: m.id,
+    thumb: <AttachmentPreview media={m} />,
+    label: m.description || t('compose.attachmentN', { n: media.indexOf(m) + 1 }),
+  }));
+  return (
+    <Dialog
+      title={t('compose.rearrange')}
+      onClose={onClose}
+      footer={<Button onClick={() => { onSave(order); onClose(); }}>{t('common.save')}</Button>}
+    >
+      <ReorderableList items={items} onMove={move} />
+    </Dialog>
+  );
 }
 
 function MediaDescriptionDialog({ media, onSave, onClose }) {
@@ -525,12 +550,28 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
                   aria-pressed={s.sensitive}
                   onClick={() => update((st) => ({ sensitive: !st.sensitive }))}
                 />
+                {s.media.length > 1 && (
+                  <IconButton
+                    overlay
+                    className="compose-form__on-hover"
+                    icon="rearrange"
+                    label={t('compose.rearrange')}
+                    onClick={() => openModal((close) => <RearrangeDialog media={s.media} onClose={close} onSave={(media) => update({ media })} />)}
+                  />
+                )}
                 <IconButton overlay icon="delete" label={t('compose.removeMedia')} onClick={() => update((st) => ({ media: st.media.filter((x) => x.id !== m.id) }))} />
               </span>
             </div>
           </div>
         ))}
       </MediaGrid>
+      {s.sensitive && (
+        <div class="compose-form__notice compose-form__notice--warning" role="status">
+          <Icon name="visibility_off" />
+          <span class="compose-form__notice-text">{t('compose.blurNotice')}</span>
+          <Button variant="link" size="sm" onClick={() => update({ sensitive: false })}>{t('compose.blurUndo')}</Button>
+        </div>
+      )}
       {missingAlt && (
         <p class="compose-form__notice compose-form__notice--warning">
           <Icon name="warning" />
