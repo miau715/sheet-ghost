@@ -13,7 +13,7 @@ import { toast } from '../components/Toast.jsx';
 import { useStore } from '../lib/store.js';
 import { t } from '../lib/i18n.js';
 import { htmlToText } from '../lib/html.js';
-import { countChars, tokenAtCaret, insertSuggestion, insertAtCaret, POLL_DURATIONS, urlsIn, splitBySize, megabytes } from '../lib/compose-utils.js';
+import { countChars, tokenAtCaret, insertSuggestion, insertAtCaret, POLL_DURATIONS, urlsIn, splitBySize, megabytes, reorderById } from '../lib/compose-utils.js';
 import { withoutTracking } from '../lib/tracking.js';
 import { EmojiPicker } from '../components/EmojiPicker.jsx';
 import { ReorderableList } from '../components/ReorderableList.jsx';
@@ -94,7 +94,10 @@ function AttachmentPreview({ media }) {
   return <Icon name={media.type === 'audio' ? 'audio' : 'play'} className="icon--lg" />;
 }
 
-/** Puts the attachments in order by dragging (or the arrow keys); saved with the button. */
+/**
+ * Puts the attachments in order by dragging (or the arrow keys); saved with the button. Only the
+ * order is saved, so anything that changed meanwhile is kept.
+ */
 function RearrangeDialog({ media, onSave, onClose }) {
   const [order, setOrder] = useState(media);
   const move = (id, to) => setOrder((list) => {
@@ -113,7 +116,7 @@ function RearrangeDialog({ media, onSave, onClose }) {
     <Dialog
       title={t('compose.rearrange')}
       onClose={onClose}
-      footer={<Button onClick={() => { onSave(order); onClose(); }}>{t('common.save')}</Button>}
+      footer={<Button onClick={() => { onSave(order.map((m) => m.id)); onClose(); }}>{t('common.save')}</Button>}
     >
       <ReorderableList items={items} onMove={move} />
     </Dialog>
@@ -549,7 +552,9 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
           overlay
           icon="rearrange"
           label={t('compose.rearrange')}
-          onClick={() => openModal((close) => <RearrangeDialog media={s.media} onClose={close} onSave={(media) => update({ media })} />)}
+          // Not while a file is still uploading: its place would be lost when it arrives.
+          disabled={uploading}
+          onClick={() => openModal((close) => <RearrangeDialog media={s.media} onClose={close} onSave={(ids) => update((st) => ({ media: reorderById(st.media, ids) }))} />)}
         />
       )}
     </>

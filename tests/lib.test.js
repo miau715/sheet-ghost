@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { parseLinkHeader, buildQuery, createClient } from '../src/api/client.js';
 import { normalizeServer, pkceChallenge } from '../src/api/auth.js';
 import { streamKey } from '../src/api/streaming.js';
-import { countChars, tokenAtCaret, insertSuggestion, uploadLimitOf, splitBySize, megabytes } from '../src/lib/compose-utils.js';
+import { countChars, tokenAtCaret, insertSuggestion, uploadLimitOf, splitBySize, megabytes, reorderById } from '../src/lib/compose-utils.js';
 import { renderContent, emojifyText, htmlToText, httpUrl } from '../src/lib/html.js';
 import { matchRoute } from '../src/lib/router.js';
 import { sanitizeLayout, sameColumn, DEFAULT_LAYOUT } from '../src/store/layout.js';
@@ -260,5 +260,17 @@ describe('upload size limits', () => {
     expect(megabytes(16777216)).toBe('16 MB');
     expect(megabytes(103809024)).toBe('99 MB');
     expect(megabytes(10485760 * 1.25)).toBe('12.5 MB');
+  });
+});
+
+describe('rearranging attachments', () => {
+  it('takes each attachment from the current list, not the one the dialog started with', () => {
+    // b finished uploading while the dialog was open: its new state must not be lost.
+    const now = [{ id: 'a' }, { id: 'b', url: 'done' }];
+    expect(reorderById(now, ['b', 'a'])).toEqual([{ id: 'b', url: 'done' }, { id: 'a' }]);
+  });
+  it('drops removed attachments and keeps new ones at the end', () => {
+    const now = [{ id: 'b' }, { id: 'c' }];
+    expect(reorderById(now, ['b', 'a'])).toEqual([{ id: 'b' }, { id: 'c' }]);
   });
 });

@@ -82,3 +82,14 @@ export function splitBySize(files, limits) {
 
 /** Bytes as megabytes for people (Mastodon's 16777216 is "16 MB"), at most one decimal. */
 export const megabytes = (bytes) => `${Math.round((bytes / 1048576) * 10) / 10} MB`;
+
+/**
+ * The attachments in the order of `ids` (from the rearrange dialog), always taken from the
+ * current list: one that changed meanwhile keeps its new state, one that is gone stays gone, and
+ * one the order does not know yet goes at the end.
+ */
+export function reorderById(list, ids) {
+  const byId = new Map(list.map((m) => [m.id, m]));
+  const ordered = ids.map((id) => byId.get(id)).filter(Boolean);
+  return [...ordered, ...list.filter((m) => !ids.includes(m.id))];
+}
