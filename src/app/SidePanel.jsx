@@ -68,7 +68,7 @@ export const PANEL_BLOCK_INFO = {
 /** True when the blocks give a way to the appearance & layout dialog. */
 export const opensLayoutDialog = (blocks) => blocks.some((b) => b.type === 'layout' || b.type === 'iconBar');
 
-function shown(type, nav, compact) {
+function shown(type, nav) {
   switch (type) {
     case 'account':
     case 'profile':
@@ -76,7 +76,7 @@ function shown(type, nav, compact) {
     case 'followRequests': return nav.requests > 0;
     case 'moderation': return canModerate(nav.me);
     case 'administration': return canAdminister(nav.me);
-    case 'followedTags': return !compact || nav.tags?.length > 0;
+    case 'followedTags': return nav.tags?.length > 0; // only once there are some, as in Mastodon 5
     default: return true;
   }
 }
@@ -150,7 +150,7 @@ function Block({ type, nav, path, compact, composeMode }) {
         : <Button block icon="compose" onClick={openComposer}>{t('compose.newPost')}</Button>;
     case 'home': return <NavLink href="#/home" icon="home" label={t('column.home')} active={is('/home')} />;
     case 'notifications': return <NavLink href="#/notifications" icon="notifications" label={t('column.notifications')} active={is('/notifications')} badge={unread} />;
-    case 'explore': return <NavLink href="#/explore" icon="explore" label={t('column.explore')} active={is('/explore') || (!compact && is('/search'))} />;
+    case 'explore': return <NavLink href="#/explore" icon="explore" label={t('column.explore')} active={is('/explore')} />;
     case 'trending': return <NavLink href="#/trending" icon="trending" label={t('column.trending')} active={is('/trending')} />;
     case 'local': return <NavLink href="#/public/local" icon="local" label={t('column.local')} active={is('/public/local')} />;
     case 'federated': return <NavLink href="#/public" icon="federated" label={t('column.federated')} active={path === '/public'} />;
@@ -169,6 +169,7 @@ function Block({ type, nav, path, compact, composeMode }) {
         </NavSection>
       ) : (
         <NavSection id="lists" href="#/lists" icon="list" label={t('column.lists')} active={path === '/lists'} count={lists.length}>
+          <NavLink href="#/lists" icon="add" label={t('lists.create')} active={false} />
           {lists.map((l) => <NavLink key={l.id} href={`#/lists/${l.id}`} icon="list" label={l.title} active={is(`/lists/${l.id}`)} />)}
         </NavSection>
       );
@@ -200,7 +201,7 @@ function Block({ type, nav, path, compact, composeMode }) {
     case 'preferences': return <NavLink href={`${origin}/settings/preferences`} icon="settings" label={t('nav.preferences')} external />;
     case 'logout': return <NavLink icon="logout" label={t('nav.logout')} onClick={logout} />;
     case 'separator': return <hr class="nav-panel__separator" />;
-    case 'footer': return <LinkFooter layout={compact ? 'stacked' : 'inline'} />;
+    case 'footer': return <LinkFooter layout="stacked" />;
     default: return null;
   }
 }
@@ -216,7 +217,7 @@ export function SidePanel({ blocks, path }) {
   /** Blocks of one area; links, sections and separators next to each other share one list. */
   const area = (list) => {
     const groups = [];
-    for (const b of tidySeparators(list.filter((x) => shown(x.type, nav, compact)))) {
+    for (const b of tidySeparators(list.filter((x) => shown(x.type, nav)))) {
       const inNav = NAV_ITEMS.has(b.type);
       const last = groups[groups.length - 1];
       if (inNav && last?.nav) last.blocks.push(b);
