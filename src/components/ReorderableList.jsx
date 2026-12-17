@@ -3,6 +3,7 @@
 // focus it and press the up / down arrow keys.
 //   items:   [{ id, icon?, thumb?, label, muted?, divider? }]
 //            thumb   = a picture (JSX) shown in place of the icon, e.g. an attachment preview
+//            hideLabel = the picture says it all: the label only names the drag handle
 //            muted   = drawn quieter (e.g. a separator)
 //            divider = a fixed row that splits the list into parts (no handle, cannot be
 //                      removed); items move across it by being dragged past it
@@ -147,7 +148,7 @@ export function ReorderableList({ items, onMove, onRemove, removeLabel, actions,
             {item.thumb
               ? <span class="reorderable-list__thumb">{item.thumb}</span>
               : <span class="reorderable-list__icon">{item.icon && <Icon name={item.icon} />}</span>}
-            <span class="reorderable-list__label">{item.label}</span>
+            {!item.hideLabel && <span class="reorderable-list__label">{item.label}</span>}
             {actions?.(item)}
             {onRemove && <IconButton icon="close" label={removeLabel} onClick={() => onRemove(item.id)} />}
           </li>

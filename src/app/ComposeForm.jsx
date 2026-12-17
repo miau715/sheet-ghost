@@ -105,7 +105,9 @@ function RearrangeDialog({ media, onSave, onClose }) {
   const items = order.map((m) => ({
     id: m.id,
     thumb: <AttachmentPreview media={m} />,
+    // Only the pictures are shown, as in Mastodon; the label names the drag handle.
     label: m.description || t('compose.attachmentN', { n: media.indexOf(m) + 1 }),
+    hideLabel: true,
   }));
   return (
     <Dialog
