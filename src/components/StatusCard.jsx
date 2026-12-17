@@ -18,7 +18,6 @@ import { appearanceStore, playsAnimations } from '../store/appearance.js';
 import { translateStatus } from '../store/actions.js';
 import './StatusCard.css';
 
-const VIS_ICON = { public: 'public', unlisted: 'unlisted', private: 'lock', direct: 'mail' };
 
 /**
  * "Replied to Name" above a reply to someone else, as in Mastodon. The name comes from the
@@ -155,11 +154,17 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
 
   const time = (
     <a class="status__time" href={`#${statusPath(status)}`} title={fullDate(status.created_at)}>
-      {/* Classic layout shows the visibility icon on every post, like Mastodon 4; the indented one names it in words instead. */}
-      {!indented && !isQuote && <Icon name={VIS_ICON[status.visibility]} className="icon--sm" label={t(`visibility.${status.visibility}`)} />}
       <time datetime={status.created_at}>{relativeTime(status.created_at)}</time>
       {status.edited_at && <span class="status__edited">*</span>}
     </a>
+  );
+
+  // Who can see a post that is not public, in words, as Mastodon 5 shows it (both layouts).
+  const audience = status.visibility !== 'public' && !isQuote && (
+    <span class="status__audience">
+      {t(`status.audience.${status.visibility}`)}
+      {status.mentions?.length > 0 && ` ${t('status.audienceOthers', { count: status.mentions.length })}`}
+    </span>
   );
 
   const body = (
@@ -242,12 +247,7 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
               <a class="status__account" href={`#${accountPath(status.account)}`}>
                 <DisplayName account={status.account} part="name" />
               </a>
-              {status.visibility !== 'public' && (
-                <span class="status__audience">
-                  {t(`status.audience.${status.visibility}`)}
-                  {status.mentions?.length > 0 && ` ${t('status.audienceOthers', { count: status.mentions.length })}`}
-                </span>
-              )}
+              {audience}
               {time}
             </div>
             <a class="status__account" href={`#${accountPath(status.account)}`} tabIndex={-1}>
@@ -265,36 +265,23 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
             />
             <DisplayName account={status.account} layout={isEmbedded ? 'inline' : 'stacked'} />
           </a>
-          {!isDetail && (!isEmbedded || isQuote) && time}
+          {!isDetail && (!isEmbedded || isQuote) && (
+            <span class="status__header-end">{audience}{time}</span>
+          )}
         </header>
       )}
 
       {status.spoiler_text ? (
-        <ContentWarning spoilerHtml={spoilerHtml} expanded={expanded} onToggle={() => setExpanded((v) => !v)} variant={indented ? 'prominent' : 'classic'}>
+        <ContentWarning spoilerHtml={spoilerHtml} expanded={expanded} onToggle={() => setExpanded((v) => !v)} variant="prominent">
           {body}
         </ContentWarning>
       ) : body}
 
 
-      {isDetail && !indented && (
-        <div class="status__detail-meta">
-          <a href={httpUrl(status.url)} target="_blank" rel="noopener noreferrer">
-            <time datetime={status.created_at}>{fullDate(status.created_at)}</time>
-          </a>
-          {status.edited_at && <span>· {t('status.editedAt', { date: fullDate(status.edited_at) })}</span>}
-          <span>· <Icon name={VIS_ICON[status.visibility]} className="icon--sm" label={t(`visibility.${status.visibility}`)} /></span>
-          {status.application?.name && <span>· {status.application.name}</span>}
-          <span class="status__detail-counts">
-            <span><strong>{shortNumber(status.reblogs_count)}</strong> {t('status.boostsCount', { count: status.reblogs_count })}</span>
-            <span><strong>{shortNumber(status.favourites_count)}</strong> {t('status.favouritesCount', { count: status.favourites_count })}</span>
-          </span>
-        </div>
-      )}
+      {!isEmbedded && <ActionBar status={status} variant={isDetail ? 'detail' : 'timeline'} arrangement="grouped" />}
 
-      {!isEmbedded && <ActionBar status={status} variant={isDetail ? 'detail' : 'timeline'} arrangement={indented ? 'grouped' : 'spread'} />}
-
-      {/* Indented layout, like Mastodon 5: date, app and visibility, then every count, under the buttons. */}
-      {isDetail && indented && (
+      {/* As in Mastodon 5 (either layout): date, app and visibility, then every count, under the buttons. */}
+      {isDetail && (
         <div class="status__detail-info">
           <div class="status__detail-line">
             <a href={httpUrl(status.url)} target="_blank" rel="noopener noreferrer">

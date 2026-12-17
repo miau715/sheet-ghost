@@ -62,6 +62,9 @@
   font-size: var(--font-size-md);
 }
 .status__edited { color: var(--color-text-muted); }
+/* Classic layout: who can see the post, then the time, at the end of the header. */
+.status__header-end { display: inline-flex; flex: none; align-items: center; gap: var(--space-2); }
+.status__header-end .status__audience + .status__time::before { content: '•'; color: var(--color-text-muted); }
 
 .status__content {
   color: var(--color-text);
@@ -72,18 +75,6 @@
 .status__translate { display: flex; flex-wrap: wrap; gap: var(--space-4); color: var(--color-text-muted); font-size: var(--font-size-sm); }
 .status__inline-button { padding: 0; border: 0; background: none; color: var(--color-link); font-size: var(--font-size-sm); cursor: pointer; }
 .status__inline-button:hover { text-decoration: underline; }
-
-.status__detail-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-md);
-}
-.status__detail-meta a { color: inherit; }
-.status__detail-counts { display: flex; gap: var(--space-7); width: 100%; margin-top: var(--space-4); color: var(--color-text-secondary); }
-.status__detail-counts strong { color: var(--color-text); }
 
 /* ---- Indented layout: avatar in its own column, everything else beside it ---- */
 .status--indented {
