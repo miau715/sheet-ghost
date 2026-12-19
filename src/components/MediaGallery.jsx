@@ -146,6 +146,19 @@ function AltBadge({ description }) {
   );
 }
 
+/**
+ * The size of a zoomed-in picture, as in Mastodon: it fills the screen across its narrower side
+ * (the width of a tall picture, the height of a wide one), at most at its actual size, so it
+ * scrolls one way only.
+ */
+export function zoomedSize(original, stage) {
+  const ratio = original.width / original.height;
+  const width = ratio < stage.width / stage.height
+    ? Math.min(stage.width, original.width)
+    : Math.min(stage.height, original.height) * ratio;
+  return { width: Math.round(width), height: Math.round(width / ratio) };
+}
+
 const SWIPE_CHANGE = 400; // px, or a quarter of the window if that is less (as Mastodon)
 const SWIPE_CLOSE = 150;
 const DRAG_START = 8; // px before a press becomes a drag
@@ -153,7 +166,7 @@ const DOUBLE_CLICK = 250; // ms
 
 /**
  * Full-screen media viewer, as in Mastodon: previous / next (arrows, keys, swipe), page dots,
- * "zoom to actual size" for pictures larger than the screen (also a double click; drag to look
+ * "zoom to actual size" (see zoomedSize) for pictures larger than the screen (also a double click; drag to look
  * around), a click on the picture hides or shows the controls, a click beside it or a swipe up or
  * down closes it. The background takes the picture's average colour. With statusId, the post's
  * reply / boost / favourite buttons and a link to the post are underneath.
@@ -201,6 +214,7 @@ export function MediaViewer({ media, index: start = 0, statusId, onClose }) {
   const original = m.meta?.original || {};
   const zoomable = m.type === 'image' && stage.width > 0
     && (original.width > stage.width || original.height > stage.height);
+  const zoomSize = zoomable ? zoomedSize(original, stage) : null;
 
   // Zooming in: scroll so the chosen point (or the middle) is in the centre.
   useLayoutEffect(() => {
@@ -307,8 +321,8 @@ export function MediaViewer({ media, index: start = 0, statusId, onClose }) {
                 class="media-viewer__media"
                 src={m.url}
                 alt={alt}
-                width={zoomed ? original.width : undefined}
-                height={zoomed ? original.height : undefined}
+                width={zoomed ? zoomSize?.width : undefined}
+                height={zoomed ? zoomSize?.height : undefined}
                 draggable={false}
                 style={offset}
                 onClick={onMediaClick}
