@@ -16,3 +16,5 @@
 .action-bar--grouped { justify-content: flex-start; gap: var(--space-4); max-width: none; }
 .action-bar--grouped.action-bar--detail { justify-content: flex-start; padding: 0; border: 0; }
 .action-bar__spacer { flex: 1; }
+/* The media viewer's bar: the buttons spread under the picture. */
+.action-bar--media { justify-content: space-around; width: min(var(--size-dialog-width-wide), 100%); }

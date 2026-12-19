@@ -1,11 +1,15 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Icon } from './Icon.jsx';
 import { IconButton } from './Button.jsx';
+import { DropdownMenu } from './DropdownMenu.jsx';
+import { ActionBar } from './ActionBar.jsx';
 import { Dialog, openModal } from './Dialog.jsx';
 import { t } from '../lib/i18n.js';
 import { httpUrl } from '../lib/html.js';
 import { useStore } from '../lib/store.js';
 import { appearanceStore, playsAnimations } from '../store/appearance.js';
+import { useStatus } from '../store/entities.js';
+import { blurhashAverage } from '../lib/blurhash.js';
 import './MediaGallery.css';
 
 function focusPosition(m) {
@@ -39,15 +43,15 @@ export function MediaGrid({ items, children }) {
 
 /**
  * Grid of a post's media attachments with the sensitive-media cover.
- * Clicking an image opens the full-screen viewer.
+ * Clicking an image opens the full-screen viewer (with the post's buttons when statusId is given).
  */
-export function MediaGallery({ media, sensitive, defaultVisible = !sensitive }) {
+export function MediaGallery({ media, sensitive, defaultVisible = !sensitive, statusId }) {
   const [visible, setVisible] = useState(defaultVisible);
   useEffect(() => setVisible(defaultVisible), [defaultVisible]);
   if (!media?.length) return null;
 
   const items = media.slice(0, 4);
-  const open = (index) => openModal((close) => <MediaViewer media={media} index={index} onClose={close} />);
+  const open = (index) => openModal((close) => <MediaViewer media={media} index={index} statusId={statusId} onClose={close} />);
 
   if (items.length === 1 && items[0].type === 'audio') {
     return (
@@ -62,6 +66,7 @@ export function MediaGallery({ media, sensitive, defaultVisible = !sensitive }) 
       {items.map((m, i) => (
         <div key={m.id} class="media-gallery__item">
           <MediaThumb media={m} hidden={!visible} onOpen={() => open(i)} />
+          {visible && m.type === 'image' && m.description && <AltBadge description={m.description} />}
         </div>
       ))}
       {!visible && (
@@ -107,7 +112,6 @@ function MediaThumb({ media: m, hidden, onOpen }) {
     return (
       <button type="button" class="media-gallery__button" onClick={onOpen} data-hotkey="media-open">
         <img class="media-gallery__media" src={m.preview_url || m.url} alt={alt} title={alt} loading="lazy" style={pos ? { objectPosition: pos } : undefined} />
-        {alt && <span class="media-gallery__badge">ALT</span>}
       </button>
     );
   }
@@ -118,34 +122,243 @@ function MediaThumb({ media: m, hidden, onOpen }) {
   );
 }
 
-/** Full-screen media viewer with previous / next. */
-export function MediaViewer({ media, index: start = 0, onClose }) {
+/** The ALT badge on a picture: shows its description in a small panel, as in Mastodon. */
+function AltBadge({ description }) {
+  return (
+    <span class="media-gallery__badge-slot">
+      <DropdownMenu
+        align="start"
+        label={t('media.description')}
+        trigger={({ toggle, open }) => (
+          <button type="button" class="media-gallery__badge media-gallery__badge--button" aria-expanded={open} aria-label={t('media.description')} onClick={toggle}>ALT</button>
+        )}
+        content={({ close }) => (
+          <div class="info-panel">
+            <div class="info-panel__header">
+              <p class="info-panel__title">{t('media.description')}</p>
+              <IconButton icon="close" label={t('dialog.close')} onClick={close} />
+            </div>
+            <p class="info-panel__text">{description}</p>
+          </div>
+        )}
+      />
+    </span>
+  );
+}
+
+const SWIPE_CHANGE = 400; // px, or a quarter of the window if that is less (as Mastodon)
+const SWIPE_CLOSE = 150;
+const DRAG_START = 8; // px before a press becomes a drag
+const DOUBLE_CLICK = 250; // ms
+
+/**
+ * Full-screen media viewer, as in Mastodon: previous / next (arrows, keys, swipe), page dots,
+ * "zoom to actual size" for pictures larger than the screen (also a double click; drag to look
+ * around), a click on the picture hides or shows the controls, a click beside it or a swipe up or
+ * down closes it. The background takes the picture's average colour. With statusId, the post's
+ * reply / boost / favourite buttons and a link to the post are underneath.
+ */
+export function MediaViewer({ media, index: start = 0, statusId, onClose }) {
   const [index, setIndex] = useState(start);
+  const [zoomed, setZoomed] = useState(false);
+  const [chromeHidden, setChromeHidden] = useState(false);
+  const [stage, setStage] = useState({ width: 0, height: 0 });
+  const [drag, setDrag] = useState(null); // { x, y } offset while swiping
+  const stageRef = useRef(null);
+  const press = useRef(null); // the pointer press in progress
+  const zoomPoint = useRef(null); // where to centre a zoom, as fractions of the picture
+  const clickTimer = useRef(null);
+  const wrapper = useStatus(statusId);
+  const status = wrapper?.reblog || wrapper;
   const m = media[index];
-  const go = (d) => setIndex((i) => (i + d + media.length) % media.length);
+
+  const goTo = (i) => {
+    setIndex(((i % media.length) + media.length) % media.length);
+    setZoomed(false);
+  };
+  const go = (d) => goTo(index + d);
+
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key === 'ArrowLeft') go(-1);
-      if (e.key === 'ArrowRight') go(1);
+      if (e.key === 'ArrowLeft') { go(-1); e.preventDefault(); }
+      if (e.key === 'ArrowRight') { go(1); e.preventDefault(); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [media.length]);
+  }, [index, media.length]);
+
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return undefined;
+    const measure = () => setStage({ width: el.clientWidth, height: el.clientHeight });
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => () => clearTimeout(clickTimer.current), []);
+
+  const original = m.meta?.original || {};
+  const zoomable = m.type === 'image' && stage.width > 0
+    && (original.width > stage.width || original.height > stage.height);
+
+  // Zooming in: scroll so the chosen point (or the middle) is in the centre.
+  useLayoutEffect(() => {
+    const el = stageRef.current;
+    if (!zoomed || !el) return;
+    const p = zoomPoint.current || { x: 0.5, y: 0.5 };
+    el.scrollLeft = p.x * el.scrollWidth - el.clientWidth / 2;
+    el.scrollTop = p.y * el.scrollHeight - el.clientHeight / 2;
+    zoomPoint.current = null;
+  }, [zoomed]);
+
+  const toggleZoom = (e) => {
+    if (!zoomable) return;
+    if (!zoomed && e?.currentTarget?.getBoundingClientRect) {
+      const r = e.currentTarget.getBoundingClientRect();
+      zoomPoint.current = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+    }
+    setZoomed((z) => !z);
+  };
+
+  const onPointerDown = (e) => {
+    if (e.button !== 0 || e.target.closest('button, a, video[controls], audio')) return;
+    const el = stageRef.current;
+    press.current = { id: e.pointerId, x: e.clientX, y: e.clientY, left: el.scrollLeft, top: el.scrollTop, axis: null, moved: false };
+  };
+  const onPointerMove = (e) => {
+    const p = press.current;
+    if (!p || p.id !== e.pointerId) return;
+    const dx = e.clientX - p.x;
+    const dy = e.clientY - p.y;
+    if (!p.moved && Math.hypot(dx, dy) < DRAG_START) return;
+    if (!p.moved) {
+      p.moved = true;
+      p.axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    }
+    if (zoomed) {
+      // Touch scrolls the picture natively; a mouse drags it.
+      if (e.pointerType === 'mouse') {
+        stageRef.current.scrollLeft = p.left - dx;
+        stageRef.current.scrollTop = p.top - dy;
+      }
+      return;
+    }
+    setDrag(p.axis === 'x' ? { x: dx, y: 0 } : { x: 0, y: dy });
+  };
+  const onPointerUp = (e) => {
+    const p = press.current;
+    if (!p || p.id !== e.pointerId) return;
+    press.current = p.moved ? { ...p, id: null, justDragged: true } : null;
+    setDrag(null);
+    if (!p.moved || zoomed) return;
+    const dx = e.clientX - p.x;
+    const dy = e.clientY - p.y;
+    if (p.axis === 'x' && media.length > 1 && Math.abs(dx) > Math.min(window.innerWidth / 4, SWIPE_CHANGE)) go(dx > 0 ? -1 : 1);
+    if (p.axis === 'y' && Math.abs(dy) > SWIPE_CLOSE) onClose();
+  };
+  // A drag ends with a click on whatever is under the pointer: ignore that one.
+  const afterDrag = () => {
+    if (press.current?.justDragged) { press.current = null; return true; }
+    return false;
+  };
+
+  const onStageClick = (e) => {
+    if (afterDrag()) return;
+    if (e.target === e.currentTarget || e.target.classList.contains('media-viewer__frame')) onClose();
+  };
+  // One click shows or hides the controls; two zoom (so the first waits a moment).
+  const onMediaClick = (e) => {
+    e.stopPropagation();
+    if (afterDrag()) return;
+    if (clickTimer.current) {
+      clearTimeout(clickTimer.current);
+      clickTimer.current = null;
+      toggleZoom(e);
+      return;
+    }
+    clickTimer.current = setTimeout(() => {
+      clickTimer.current = null;
+      setChromeHidden((h) => !h);
+    }, DOUBLE_CLICK);
+  };
+
+  const tint = blurhashAverage(m.blurhash);
+  const offset = drag ? { transform: `translate(${drag.x}px, ${drag.y}px)` } : undefined;
+  const alt = m.description || '';
+
   return (
     <Dialog size="media" onClose={onClose} title="">
-      <div class="media-viewer" onClick={(e) => e.target === e.currentTarget && onClose()}>
-        <IconButton overlay icon="close" size="lg" label={t('dialog.close')} className="media-viewer__close" onClick={onClose} />
-        {m.type === 'image' && <img class="media-viewer__media" src={m.url} alt={m.description || ''} />}
-        {(m.type === 'video' || m.type === 'gifv') && (
-          <video class="media-viewer__media" src={m.url} controls={m.type === 'video'} autoplay loop={m.type === 'gifv'} muted={m.type === 'gifv'} playsinline />
-        )}
+      <div class={`media-viewer${chromeHidden ? ' media-viewer--bare' : ''}`} style={tint ? { '--media-tint': tint } : undefined}>
+        <div
+          ref={stageRef}
+          class={`media-viewer__stage${zoomed ? ' media-viewer__stage--zoomed' : ''}`}
+          onClick={onStageClick}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+        >
+          <div class="media-viewer__frame">
+            {m.type === 'image' && (
+              <img
+                key={m.id}
+                class="media-viewer__media"
+                src={m.url}
+                alt={alt}
+                width={zoomed ? original.width : undefined}
+                height={zoomed ? original.height : undefined}
+                draggable={false}
+                style={offset}
+                onClick={onMediaClick}
+              />
+            )}
+            {m.type === 'gifv' && (
+              <video key={m.id} class="media-viewer__media" src={m.url} autoplay loop muted playsinline aria-label={alt} style={offset} onClick={onMediaClick} />
+            )}
+            {m.type === 'video' && (
+              <video key={m.id} class="media-viewer__media" src={m.url} poster={m.preview_url} controls autoplay playsinline aria-label={alt} style={offset} />
+            )}
+          </div>
+        </div>
+
+        <div class="media-viewer__controls">
+          {zoomable && (
+            <IconButton
+              onMedia
+              icon={zoomed ? 'zoomFit' : 'zoomActual'}
+              size="lg"
+              label={t(zoomed ? 'media.zoomOut' : 'media.zoomIn')}
+              className="media-viewer__zoom"
+              onClick={() => setZoomed((z) => !z)}
+            />
+          )}
+          <IconButton onMedia icon="close" size="lg" label={t('dialog.close')} className="media-viewer__close" onClick={onClose} />
+        </div>
         {media.length > 1 && (
           <>
-            <IconButton overlay icon="left" size="lg" label={t('media.previous')} className="media-viewer__nav media-viewer__nav--prev" onClick={() => go(-1)} />
-            <IconButton overlay icon="right" size="lg" label={t('media.next')} className="media-viewer__nav media-viewer__nav--next" onClick={() => go(1)} />
+            <IconButton onMedia icon="left" size="lg" label={t('media.previous')} className="media-viewer__nav media-viewer__nav--prev" onClick={() => go(-1)} />
+            <IconButton onMedia icon="right" size="lg" label={t('media.next')} className="media-viewer__nav media-viewer__nav--next" onClick={() => go(1)} />
           </>
         )}
-        {m.description && <p class="media-viewer__caption">{m.description}</p>}
+        <div class="media-viewer__overlay">
+          {media.length > 1 && (
+            <div class="media-viewer__dots">
+              {media.map((item, i) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  class={`media-viewer__dot${i === index ? ' is-active' : ''}`}
+                  aria-label={t('media.page', { n: i + 1, total: media.length })}
+                  aria-current={i === index ? 'true' : undefined}
+                  onClick={() => goTo(i)}
+                />
+              ))}
+            </div>
+          )}
+          {status && <ActionBar status={status} variant="media" onLeave={onClose} />}
+        </div>
       </div>
     </Dialog>
   );

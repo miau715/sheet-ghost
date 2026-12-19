@@ -59,6 +59,8 @@ import i_code from "@phosphor-icons/core/assets/regular/code.svg?raw";
 import i_filter from "@phosphor-icons/core/assets/regular/funnel.svg?raw";
 import i_quote from "@phosphor-icons/core/assets/regular/quotes.svg?raw";
 import i_rearrange from "@phosphor-icons/core/assets/regular/arrows-left-right.svg?raw";
+import i_zoomActual from "@phosphor-icons/core/assets/regular/magnifying-glass-plus.svg?raw";
+import i_zoomFit from "@phosphor-icons/core/assets/regular/frame-corners.svg?raw";
 import i_announcement from "@phosphor-icons/core/assets/regular/megaphone.svg?raw";
 import i_refresh from "@phosphor-icons/core/assets/regular/arrow-clockwise.svg?raw";
 import i_check from "@phosphor-icons/core/assets/regular/check.svg?raw";
@@ -153,6 +155,8 @@ const icons = {
   filter: i_filter,
   quote: i_quote,
   rearrange: i_rearrange,
+  zoomActual: i_zoomActual,
+  zoomFit: i_zoomFit,
   announcement: i_announcement,
   refresh: i_refresh,
   check: i_check,

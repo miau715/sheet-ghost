@@ -50,6 +50,13 @@
 .dropdown-menu__separator { height: 1px; margin: var(--space-2) 0; background: var(--color-text-on-menu-muted); opacity: 0.3; }
 
 /* Panel variant: dark popover holding free content (emoji picker). */
+/* Information in a panel (ALT text, help): a title, an optional close button, then text. */
+.info-panel { display: flex; flex-direction: column; gap: var(--space-3); width: min(var(--size-popover-width), calc(100vw - var(--space-4) * 4)); font-size: var(--font-size-sm); }
+.info-panel p { margin: 0; }
+.info-panel__header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.info-panel__title { font-weight: var(--font-weight-bold); }
+.info-panel__text { white-space: pre-wrap; overflow-wrap: anywhere; }
+
 .dropdown-menu--panel {
   max-width: calc(100vw - var(--space-4) * 2);
   padding: var(--space-4);

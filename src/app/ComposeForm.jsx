@@ -136,8 +136,8 @@ function AltTextHelp() {
         <IconButton tonal size="lg" icon="help" label={t('compose.altHelp')} active={open} filledWhenActive={false} aria-expanded={open} onClick={toggle} />
       )}
       content={() => (
-        <div class="alt-help">
-          <p class="alt-help__title">{t('compose.altHelp')}</p>
+        <div class="info-panel">
+          <p class="info-panel__title">{t('compose.altHelp')}</p>
           <p>{t('compose.altHelpBody')}</p>
           <ul class="alt-help__tips">
             {[1, 2, 3, 4, 5].map((n) => <li key={n}>{t(`compose.altHelpTip${n}`)}</li>)}

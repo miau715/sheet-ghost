@@ -521,6 +521,11 @@ export const messages = {
   'media.unknown': 'プレビューできません。元のファイルを開く',
   'media.previous': '前へ',
   'media.next': '次へ',
+  'media.zoomIn': '実際のサイズにする',
+  'media.zoomOut': '表示範囲に合わせる',
+  'media.page': '{total} 枚中 {n} 枚目',
+  'media.openPost': 'この投稿を開く',
+  'media.description': '画像の説明',
 
   // poll
   'poll.vote': '投票',

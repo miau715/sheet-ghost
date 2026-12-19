@@ -521,6 +521,11 @@ export const messages = {
   'media.unknown': '無法預覽，開啟原始檔案',
   'media.previous': '上一個',
   'media.next': '下一個',
+  'media.zoomIn': '縮放至實際大小',
+  'media.zoomOut': '縮放至合適大小',
+  'media.page': '第 {n} 張，共 {total} 張',
+  'media.openPost': '開啟這則嘟文',
+  'media.description': '圖片描述',
 
   // poll
   'poll.vote': '投票',

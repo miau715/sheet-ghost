@@ -27,6 +27,10 @@
   --color-bg-menu-hover: var(--color-accent);
   --color-bg-overlay: rgba(0, 0, 0, 0.75);
   --color-bg-media-overlay: rgba(0, 0, 0, 0.5);
+  /* The media viewer: black, tinted with the picture's average colour (--media-tint). */
+  --color-bg-media-viewer: #000000;
+  --mix-media-viewer-tint: 25%;
+  --color-media-dot: rgba(255, 255, 255, 0.4); /* page dots in the media viewer; the current one is white */
   --color-bg-bar-track: #333345;
   --color-bg-bar-fill: #9aa1f8;
   --color-bg-bar-fill-muted: #60606e;
@@ -114,6 +118,8 @@
   --size-button-height-sm: 28px;
   --size-input-height: 40px;
   --size-icon-button: 28px;
+  --size-media-viewer-bar: 64px; /* room kept above and below the picture for the viewer's buttons */
+  --size-media-dot: 8px;
   --size-header-height: 54px;
   --size-tab-bar-height: 56px;
   --size-column-width: 350px;

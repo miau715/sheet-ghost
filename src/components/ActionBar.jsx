@@ -131,10 +131,10 @@ const QUOTE_REASON = { followers: 'status.quoteFollowersOnly', denied: 'status.c
  * like Mastodon's; Shift+click (and the b key) still boosts at once. Quote is greyed out, with
  * the reason under it, when the post's author does not let this person quote it.
  */
-function BoostButton({ status, size, label, canBoost, counter }) {
+function BoostButton({ status, size, label, canBoost, counter, onMedia = false, onLeave }) {
   const boost = () => requireSignIn() && run(toggleStatus(status.id, 'reblog', !status.reblogged ? { visibility: 'public' } : undefined));
   const common = {
-    icon: 'boost', tone: 'boost', size, active: status.reblogged, filledWhenActive: false, counter, 'data-hotkey': 'boost',
+    icon: 'boost', tone: 'boost', size, onMedia, active: status.reblogged, filledWhenActive: false, counter, 'data-hotkey': 'boost',
   };
   if (!canBoost || !supportsQuotes() || !sessionStore.get().me) {
     return <IconButton {...common} label={label} disabled={!canBoost} aria-pressed={!!status.reblogged} onClick={boost} />;
@@ -147,7 +147,7 @@ function BoostButton({ status, size, label, canBoost, counter }) {
       icon: 'quote',
       description: quote.manual ? t('status.quoteManualReview') : quote.can ? undefined : t(QUOTE_REASON[quote.reason]),
       disabled: !quote.can,
-      onClick: () => startQuote(status),
+      onClick: () => { onLeave?.(); startQuote(status); },
     },
   ];
   return (
@@ -174,14 +174,18 @@ function BoostButton({ status, size, label, canBoost, counter }) {
  * with share, bookmark and more pushed right; spread = spaced across the bar) and the numbers
  * (counts: all, 0 included | nonzero | none). Replies show as 1 / 1+ when only non-zero counts
  * are shown, as Mastodon 4 did.
+ * variant media: the media viewer's bar, as in Mastodon: reply / boost / favourite and a button
+ * that opens the post, light on the dark viewer. onLeave closes the viewer before replying,
+ * quoting or opening the post.
  */
-export function ActionBar({ status, variant = 'timeline' }) {
+export function ActionBar({ status, variant = 'timeline', onLeave }) {
   const me = useStore(sessionStore, (s) => s.me);
   const arrangement = useStore(appearanceStore, (a) => a.actionBar);
   const counts = useStore(appearanceStore, (a) => a.counts);
   const isOwn = me && status.account.id === me.id;
   const canBoost = status.visibility === 'public' || status.visibility === 'unlisted' || (isOwn && status.visibility === 'private');
-  const grouped = arrangement === 'grouped';
+  const onMedia = variant === 'media';
+  const grouped = arrangement === 'grouped' && !onMedia;
   const size = 'md'; // the same size on a post's own page, as in Mastodon 5
   const count = (n) => (counts === 'all' ? shortNumber(n || 0) : counts === 'nonzero' && n ? shortNumber(n) : undefined);
   const replyCount = counts === 'nonzero' ? obfuscatedCount(status.replies_count) || undefined : count(status.replies_count);
@@ -197,7 +201,8 @@ export function ActionBar({ status, variant = 'timeline' }) {
         label={t('status.reply')}
         size={size}
         counter={replyCount}
-        onClick={() => startReply(status)}
+        onMedia={onMedia}
+        onClick={() => { onLeave?.(); startReply(status); }}
         data-hotkey="reply"
       />
       <BoostButton
@@ -206,6 +211,8 @@ export function ActionBar({ status, variant = 'timeline' }) {
         label={boostLabel}
         canBoost={canBoost}
         counter={count(status.reblogs_count)}
+        onMedia={onMedia}
+        onLeave={onLeave}
       />
       <IconButton
         icon="star"
@@ -215,13 +222,20 @@ export function ActionBar({ status, variant = 'timeline' }) {
         active={status.favourited}
         aria-pressed={!!status.favourited}
         counter={count(status.favourites_count)}
+        onMedia={onMedia}
         onClick={() => requireSignIn() && run(toggleStatus(status.id, 'favourite'))}
         data-hotkey="favourite"
       />
-      {grouped && <span class="action-bar__spacer" />}
-      {grouped && <IconButton icon="share" label={t('status.share')} size={size} onClick={() => shareStatus(status)} />}
-      <BookmarkButton status={status} size={size} />
-      <StatusMenu status={status} variant={variant} size={size} />
+      {onMedia ? (
+        <IconButton icon="external" label={t('media.openPost')} size={size} onMedia onClick={() => { onLeave?.(); navigate(statusPath(status)); }} />
+      ) : (
+        <>
+          {grouped && <span class="action-bar__spacer" />}
+          {grouped && <IconButton icon="share" label={t('status.share')} size={size} onClick={() => shareStatus(status)} />}
+          <BookmarkButton status={status} size={size} />
+          <StatusMenu status={status} variant={variant} size={size} />
+        </>
+      )}
     </div>
   );
 }

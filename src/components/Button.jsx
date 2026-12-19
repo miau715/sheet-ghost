@@ -24,11 +24,11 @@ export function Button({ variant = 'primary', size = 'md', block = false, icon, 
  * overlay: light icon on a dark translucent chip, for use on top of images.
  * tonal: a round button with a filled background, like the tonal Button (compose tools).
  */
-export function IconButton({ icon, label, active = false, tone = 'accent', counter, size = 'md', overlay = false, tonal = false, filledWhenActive = true, className = '', ...rest }) {
+export function IconButton({ icon, label, active = false, tone = 'accent', counter, size = 'md', overlay = false, onMedia = false, tonal = false, filledWhenActive = true, className = '', ...rest }) {
   return (
     <button
       type="button"
-      class={`icon-button icon-button--${size} icon-button--${tone}${overlay ? ' icon-button--overlay' : ''}${tonal ? ' icon-button--tonal' : ''}${active ? ' is-active' : ''} ${className}`}
+      class={`icon-button icon-button--${size} icon-button--${tone}${overlay ? ' icon-button--overlay' : ''}${onMedia ? ' icon-button--on-media' : ''}${tonal ? ' icon-button--tonal' : ''}${active ? ' is-active' : ''} ${className}`}
       aria-label={label}
       title={label}
       aria-pressed={rest['aria-pressed']}

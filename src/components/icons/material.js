@@ -59,6 +59,8 @@ import i_code from "@material-symbols/svg-400/outlined/code.svg?raw";
 import i_filter from "@material-symbols/svg-400/outlined/filter_list.svg?raw";
 import i_quote from "@material-symbols/svg-400/outlined/format_quote.svg?raw";
 import i_rearrange from "@material-symbols/svg-400/outlined/swap_horiz.svg?raw";
+import i_zoomActual from "@material-symbols/svg-400/outlined/zoom_in.svg?raw";
+import i_zoomFit from "@material-symbols/svg-400/outlined/fit_screen.svg?raw";
 import i_announcement from "@material-symbols/svg-400/outlined/campaign.svg?raw";
 import i_refresh from "@material-symbols/svg-400/outlined/refresh.svg?raw";
 import i_check from "@material-symbols/svg-400/outlined/check.svg?raw";
@@ -153,6 +155,8 @@ const icons = {
   filter: i_filter,
   quote: i_quote,
   rearrange: i_rearrange,
+  zoomActual: i_zoomActual,
+  zoomFit: i_zoomFit,
   announcement: i_announcement,
   refresh: i_refresh,
   check: i_check,

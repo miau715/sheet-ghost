@@ -535,6 +535,11 @@ export const messages = {
   'media.unknown': 'No preview. Open the original file',
   'media.previous': 'Previous',
   'media.next': 'Next',
+  'media.zoomIn': 'Zoom to actual size',
+  'media.zoomOut': 'Zoom to fit',
+  'media.page': '{n} of {total}',
+  'media.openPost': 'Open this post',
+  'media.description': 'Image description',
 
   // poll
   'poll.vote': 'Vote',

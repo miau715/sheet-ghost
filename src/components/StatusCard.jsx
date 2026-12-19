@@ -191,7 +191,7 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
       )}
       {variant !== 'embedded' && status.media_attachments?.length > 0 && (
         // Opening a content warning also reveals its media, like Mastodon.
-        <MediaGallery media={status.media_attachments} sensitive={status.sensitive} defaultVisible={mediaVisible} />
+        <MediaGallery media={status.media_attachments} sensitive={status.sensitive} defaultVisible={mediaVisible} statusId={status.id} />
       )}
       {!isEmbedded && !status.media_attachments?.length && !status.poll && !status.quote && status.card && <PreviewCard card={status.card} large={isDetail} />}
       {/* A quote inside a quote is only mentioned, as in Mastodon. */}
