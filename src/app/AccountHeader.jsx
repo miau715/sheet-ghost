@@ -3,6 +3,7 @@ import { Avatar } from '../components/Avatar.jsx';
 import { DisplayName } from '../components/DisplayName.jsx';
 import { Button, IconButton } from '../components/Button.jsx';
 import { DropdownMenu } from '../components/DropdownMenu.jsx';
+import { InfoPanel } from '../components/InfoPanel.jsx';
 import { Icon } from '../components/Icon.jsx';
 import { AccountFields } from '../components/AccountFields.jsx';
 import { confirmDialog, openModal } from '../components/Dialog.jsx';
@@ -40,15 +41,17 @@ function HandleInfo({ username, server }) {
         </button>
       )}
       content={({ close }) => (
-        <div class="handle-info">
-          <p class="handle-info__title">{t('account.handleInfo.title')}</p>
+        <InfoPanel
+          size="md"
+          title={t('account.handleInfo.title')}
+          actions={<Button variant="secondary" icon="copy" onClick={() => copy(close)}>{t('account.handleInfo.copy')}</Button>}
+        >
           <ul class="handle-info__parts">
             <li><Icon name="at" /><span><strong>{username}</strong> {t('account.handleInfo.username')}</span></li>
             <li><Icon name="public" /><span><strong>{server}</strong> {t('account.handleInfo.server')}</span></li>
           </ul>
-          <p class="handle-info__body">{t('account.handleInfo.body')}</p>
-          <Button variant="secondary" icon="copy" onClick={() => copy(close)}>{t('account.handleInfo.copy')}</Button>
-        </div>
+          <p class="info-panel__text--secondary">{t('account.handleInfo.body')}</p>
+        </InfoPanel>
       )}
     />
   );

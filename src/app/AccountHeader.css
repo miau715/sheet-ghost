@@ -73,13 +73,9 @@ a.account-header__stat:hover strong { text-decoration: underline; }
 
 
 /* What a handle is: opened from the handle in the summary header. */
-.handle-info { display: flex; flex-direction: column; gap: var(--space-5); width: min(var(--size-popover-width), calc(100vw - var(--space-4) * 4)); padding: var(--space-2); }
-.handle-info__title { margin: 0; font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); }
 .handle-info__parts { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; padding: 0; list-style: none; font-size: var(--font-size-md); }
 .handle-info__parts li { display: flex; align-items: flex-start; gap: var(--space-4); }
 .handle-info__parts .icon { flex: none; color: var(--color-text-secondary); }
-.handle-info__body { margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-md); }
-.handle-info .button { align-self: flex-start; }
 
 /* The private note about this account (only the signed-in user sees it); click to edit. */
 .account-header__private-note {

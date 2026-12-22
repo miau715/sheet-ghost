@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Icon } from './Icon.jsx';
 import { IconButton } from './Button.jsx';
 import { DropdownMenu } from './DropdownMenu.jsx';
+import { InfoPanel } from './InfoPanel.jsx';
 import { ActionBar } from './ActionBar.jsx';
 import { Dialog, openModal } from './Dialog.jsx';
 import { t } from '../lib/i18n.js';
@@ -133,13 +134,9 @@ function AltBadge({ description }) {
           <button type="button" class="media-gallery__badge media-gallery__badge--button" aria-expanded={open} aria-label={t('media.description')} onClick={toggle}>ALT</button>
         )}
         content={({ close }) => (
-          <div class="info-panel">
-            <div class="info-panel__header">
-              <p class="info-panel__title">{t('media.description')}</p>
-              <IconButton icon="close" label={t('dialog.close')} onClick={close} />
-            </div>
+          <InfoPanel title={t('media.description')} onClose={close}>
             <p class="info-panel__text">{description}</p>
-          </div>
+          </InfoPanel>
         )}
       />
     </span>

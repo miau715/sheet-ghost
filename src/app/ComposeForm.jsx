@@ -4,7 +4,8 @@ import { Avatar } from '../components/Avatar.jsx';
 import { DisplayName } from '../components/DisplayName.jsx';
 import { AccountRow } from '../components/AccountRow.jsx';
 import { Button, IconButton } from '../components/Button.jsx';
-import { DropdownMenu } from '../components/DropdownMenu.jsx'; // also provides the suggestion list styles
+import { DropdownMenu } from '../components/DropdownMenu.jsx';
+import { InfoPanel } from '../components/InfoPanel.jsx'; // also provides the suggestion list styles
 import { Dialog, openModal } from '../components/Dialog.jsx';
 import { Select, Textarea, TextInput, Toggle } from '../components/Form.jsx';
 import { MediaGrid } from '../components/MediaGallery.jsx';
@@ -136,13 +137,12 @@ function AltTextHelp() {
         <IconButton tonal size="lg" icon="help" label={t('compose.altHelp')} active={open} filledWhenActive={false} aria-expanded={open} onClick={toggle} />
       )}
       content={() => (
-        <div class="info-panel">
-          <p class="info-panel__title">{t('compose.altHelp')}</p>
+        <InfoPanel title={t('compose.altHelp')}>
           <p>{t('compose.altHelpBody')}</p>
           <ul class="alt-help__tips">
             {[1, 2, 3, 4, 5].map((n) => <li key={n}>{t(`compose.altHelpTip${n}`)}</li>)}
           </ul>
-        </div>
+        </InfoPanel>
       )}
     />
   );
