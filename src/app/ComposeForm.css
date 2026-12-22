@@ -175,5 +175,27 @@
 .focal-picker__hint { margin: 0; color: var(--color-text-muted); font-size: var(--font-size-sm); }
 
 /* The quoted post under the text, with the button that drops it beside it. */
-.compose-form__quote { display: flex; align-items: flex-start; gap: var(--space-2); }
-.compose-form__quote-post { flex: 1; min-width: 0; }
+.compose-form__quote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-surface);
+}
+/* Inside the box (toolbar arrangement) it keeps clear of the box's edges. */
+.compose-form__box .compose-form__quote { margin: 0 var(--space-5) var(--space-5); }
+.compose-form__quote-head { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.compose-form__quote-time { flex: none; color: var(--color-text-muted); font-size: var(--font-size-sm); }
+.compose-form__quote-time::before { content: '• '; }
+.compose-form__quote-remove { margin-left: auto; }
+.compose-form__quote-text {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

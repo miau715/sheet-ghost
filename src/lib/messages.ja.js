@@ -556,6 +556,7 @@ export const messages = {
   'compose.replyingTo': '返信先',
   'compose.cancelReply': '返信をやめる',
   'compose.removeQuote': '引用を削除',
+  'compose.quoteSpoiler': '閲覧注意: {text}',
   'compose.editing': '投稿を編集中',
   'compose.cancelEdit': '編集をやめる',
   'compose.addMedia': '画像・動画・音声を追加',

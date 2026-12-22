@@ -556,6 +556,7 @@ export const messages = {
   'compose.replyingTo': '回覆給',
   'compose.cancelReply': '取消回覆',
   'compose.removeQuote': '移除引用',
+  'compose.quoteSpoiler': '內容：{text}',
   'compose.editing': '正在編輯嘟文',
   'compose.cancelEdit': '取消編輯',
   'compose.addMedia': '加入圖片、影片或音訊',

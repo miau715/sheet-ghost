@@ -13,6 +13,7 @@ import { toast } from '../components/Toast.jsx';
 import { useStore } from '../lib/store.js';
 import { t } from '../lib/i18n.js';
 import { htmlToText } from '../lib/html.js';
+import { relativeTime } from '../lib/format.js';
 import { countChars, tokenAtCaret, insertSuggestion, insertAtCaret, POLL_DURATIONS, urlsIn, splitBySize, megabytes, reorderById, attachmentRules } from '../lib/compose-utils.js';
 import { withoutTracking } from '../lib/tracking.js';
 import { EmojiPicker } from '../components/EmojiPicker.jsx';
@@ -23,7 +24,6 @@ import { api, sessionStore, instanceLimits, supportsQuotes } from '../store/sess
 import { putStatus, putAccount } from '../store/entities.js';
 import { randomString } from '../api/auth.js';
 import { appPostUrlsIn, replaceAppPostUrls } from '../store/originalPost.js';
-import { StatusCard } from '../components/StatusCard.jsx';
 import { quoteVisibilities } from '../lib/quote.js';
 import './ComposeForm.css';
 
@@ -233,6 +233,27 @@ function MediaDescriptionDialog({ media, editing, language, onSave, onClose }) {
         )}
       </div>
     </Dialog>
+  );
+}
+
+/**
+ * The post being quoted, in the compose form: its author, when, and the start of its text (two
+ * lines at most; "Content:" and the warning instead for a post behind one), with a remove button.
+ */
+function QuotePreview({ status, onRemove }) {
+  const text = status.spoiler_text
+    ? t('compose.quoteSpoiler', { text: status.spoiler_text })
+    : htmlToText(status.content).trim();
+  return (
+    <div class="compose-form__quote">
+      <div class="compose-form__quote-head">
+        <Avatar account={status.account} size="xs" />
+        <DisplayName account={status.account} part="name" />
+        <span class="compose-form__quote-time">{relativeTime(status.created_at)}</span>
+        {onRemove && <IconButton icon="delete" tone="danger" label={t('compose.removeQuote')} className="compose-form__quote-remove" onClick={onRemove} />}
+      </div>
+      {text && <p class="compose-form__quote-text">{text}</p>}
+    </div>
   );
 }
 
@@ -674,6 +695,10 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
       )}
     </>
   );
+  // The quoted post, short, as in Mastodon 5; only a new post can drop it (an edit cannot).
+  const quoteBlock = s.quote && (
+    <QuotePreview status={s.quote} onRemove={s.editId ? undefined : () => update({ quote: null })} />
+  );
   const mediaNotices = s.media.length > 0 && (
     <>
       {s.sensitive && (
@@ -792,15 +817,7 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
           <Autocomplete token={token} onPick={pick} />
         </div>
 
-        {/* The quoted post, as it will show; only a new post can drop it (an edit cannot). */}
-        {s.quote && (
-          <div class="compose-form__quote">
-            <div class="compose-form__quote-post" inert>
-              <StatusCard id={s.quote.id} variant="quote" />
-            </div>
-            {!s.editId && <IconButton icon="close" label={t('compose.removeQuote')} onClick={() => update({ quote: null })} />}
-          </div>
-        )}
+        {!header && quoteBlock}
 
         {!header && mediaBlock}
 
@@ -840,6 +857,7 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
         {!header && toolbar}
       </div>
 
+      {header && quoteBlock}
       {header && mediaBlock}
       </div>
 

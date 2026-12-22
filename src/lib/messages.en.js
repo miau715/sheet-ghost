@@ -574,6 +574,7 @@ export const messages = {
   'compose.replyingTo': 'Replying to',
   'compose.cancelReply': 'Cancel reply',
   'compose.removeQuote': 'Remove quote',
+  'compose.quoteSpoiler': 'Content: {text}',
   'compose.editing': 'Editing a post',
   'compose.cancelEdit': 'Cancel editing',
   'compose.addMedia': 'Add images, a video or an audio file',

@@ -20,7 +20,7 @@ export function Button({ variant = 'primary', size = 'md', block = false, icon, 
 
 /**
  * Icon-only button (action bars, column headers).
- * active + tone ('boost' | 'favourite' | 'bookmark' | 'accent') colour the active state.
+ * active + tone ('boost' | 'favourite' | 'bookmark' | 'accent') colour the active state; tone 'danger' is always red.
  * overlay: light icon on a dark translucent chip, for use on top of images.
  * tonal: a round button with a filled background, like the tonal Button (compose tools).
  */
