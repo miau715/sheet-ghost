@@ -245,7 +245,7 @@ function QuotePreview({ status, onRemove }) {
     ? t('compose.quoteSpoiler', { text: status.spoiler_text })
     : htmlToText(status.content).trim();
   return (
-    <div class="compose-form__quote">
+    <div class="compose-form__quote post-card">
       <div class="compose-form__quote-head">
         <Avatar account={status.account} size="xs" />
         <DisplayName account={status.account} part="name" />

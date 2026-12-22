@@ -56,3 +56,13 @@ img { max-width: 100%; }
   line-clamp: 2;
 }
 .line-clamp--4 { -webkit-line-clamp: 4; line-clamp: 4; }
+
+/* A post shown inside something else (a reply's context, a quote, the compose form's quote):
+   a bordered box. --strong: the stronger border (quotes); --link: lights up under the pointer. */
+.post-card {
+  padding: var(--space-5) var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-surface);
+}
+.post-card--strong { border-color: var(--color-border-strong); }
+.post-card--link:hover { background: var(--color-bg-hover); }

@@ -203,7 +203,7 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
 
   return (
     <article
-      class={`status status--${variant}${indented ? ' status--indented' : ''}${unread ? ' is-unread' : ''}${thread?.prev ? ' status--thread-prev' : ''}${thread?.next ? ' status--thread-next' : ''}`}
+      class={`status status--${variant}${isEmbedded ? ` post-card post-card--link${isQuote ? ' post-card--strong' : ''}` : ''}${indented ? ' status--indented' : ''}${unread ? ' is-unread' : ''}${thread?.prev ? ' status--thread-prev' : ''}${thread?.next ? ' status--thread-next' : ''}`}
       onClick={onClick}
       tabIndex={isDetail || isQuote ? -1 : 0}
       data-status-id={status.id}

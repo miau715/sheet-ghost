@@ -158,14 +158,7 @@
 .focal-picker__hint { margin: 0; color: var(--color-text-muted); font-size: var(--font-size-sm); }
 
 /* The quoted post under the text, with the button that drops it beside it. */
-.compose-form__quote {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-5) var(--space-6);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-surface);
-}
+.compose-form__quote { display: flex; flex-direction: column; gap: var(--space-3); } /* the box: .post-card */
 /* Inside the box (toolbar arrangement) it keeps clear of the box's edges. */
 .compose-form__box .compose-form__quote { margin: 0 var(--space-5) var(--space-5); }
 .compose-form__quote-head { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
