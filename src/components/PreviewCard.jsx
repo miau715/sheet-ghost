@@ -17,7 +17,7 @@ export function PreviewCard({ card, large = false }) {
       <span class="preview-card__text">
         <span class="preview-card__host">{card.provider_name || host}</span>
         <strong class="preview-card__title" title={card.title}>{card.title || card.url}</strong>
-        {card.description && <span class="preview-card__description">{card.description}</span>}
+        {card.description && <span class="preview-card__description line-clamp">{card.description}</span>}
       </span>
     </a>
   );

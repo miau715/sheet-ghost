@@ -57,7 +57,7 @@ function Card({ acct }) {
           <span class="hover-card__handle">@{handle}</span>
         </span>
       </a>
-      {account.note && <div class="hover-card__note rich-text rich-text--compact" dangerouslySetInnerHTML={{ __html: renderContent(account.note, { emojis: account.emojis }) }} />}
+      {account.note && <div class="hover-card__note rich-text rich-text--compact line-clamp line-clamp--4" dangerouslySetInnerHTML={{ __html: renderContent(account.note, { emojis: account.emojis }) }} />}
       <AccountFields account={account} variant="compact" />
       <div class="hover-card__counts">
         <span>{followedBy[0]}<strong>{shortNumber(n)}</strong>{followedBy.slice(1).join(String(n))}</span>

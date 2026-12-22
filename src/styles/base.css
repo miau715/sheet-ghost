@@ -46,3 +46,13 @@ img { max-width: 100%; }
 
 /* Thin scrollbars that match the dark surfaces */
 * { scrollbar-color: var(--color-border-strong) transparent; scrollbar-width: thin; }
+
+/* Text cut to a few lines, ending with "…": .line-clamp (2 lines) or .line-clamp--4. */
+.line-clamp {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.line-clamp--4 { -webkit-line-clamp: 4; line-clamp: 4; }

@@ -189,13 +189,4 @@
 .compose-form__quote-time { flex: none; color: var(--color-text-muted); font-size: var(--font-size-sm); }
 .compose-form__quote-time::before { content: '• '; }
 .compose-form__quote-remove { margin-left: auto; }
-.compose-form__quote-text {
-  display: -webkit-box;
-  margin: 0;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-}
+.compose-form__quote-text { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }

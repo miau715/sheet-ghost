@@ -252,7 +252,7 @@ function QuotePreview({ status, onRemove }) {
         <span class="compose-form__quote-time">{relativeTime(status.created_at)}</span>
         {onRemove && <IconButton icon="delete" tone="danger" label={t('compose.removeQuote')} className="compose-form__quote-remove" onClick={onRemove} />}
       </div>
-      {text && <p class="compose-form__quote-text">{text}</p>}
+      {text && <p class="compose-form__quote-text line-clamp">{text}</p>}
     </div>
   );
 }

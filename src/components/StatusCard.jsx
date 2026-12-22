@@ -170,7 +170,7 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
   const body = (
     <>
       <div
-        class="status__content rich-text"
+        class={`status__content rich-text${isEmbedded ? ' line-clamp line-clamp--4' : ''}`}
         lang={status.language || undefined}
         onClick={onContentClick}
         dangerouslySetInnerHTML={{ __html: translation ? renderContent(translation.content, status) : contentHtml }}
