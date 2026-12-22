@@ -730,7 +730,7 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
             <AttachmentPreview media={m} />
             <div class="compose-form__thumb-actions">
               {!m.uploading && (
-                <button type="button" class="compose-form__alt" aria-label={t('compose.describe')} title={t('compose.describe')} onClick={() => describe(m)}>
+                <button type="button" class="media-badge media-badge--button" aria-label={t('compose.describe')} title={t('compose.describe')} onClick={() => describe(m)}>
                   <Icon name={m.description ? 'check' : 'add'} className="icon--sm" />ALT
                 </button>
               )}

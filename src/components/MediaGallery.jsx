@@ -99,7 +99,7 @@ function MediaThumb({ media: m, hidden, onOpen }) {
     return (
       <button type="button" class="media-gallery__button" onClick={onOpen} data-hotkey="media-open" aria-label={alt || t('media.gifv')} {...hover}>
         <video class="media-gallery__media" src={m.url} poster={m.preview_url} muted loop autoplay={autoplay} preload={autoplay ? 'auto' : 'metadata'} playsinline aria-label={alt} />
-        <span class="media-gallery__badge">GIF</span>
+        <span class="media-badge media-gallery__badge-slot">GIF</span>
       </button>
     );
   }
@@ -131,7 +131,7 @@ function AltBadge({ description }) {
         align="start"
         label={t('media.description')}
         trigger={({ toggle, open }) => (
-          <button type="button" class="media-gallery__badge media-gallery__badge--button" aria-expanded={open} aria-label={t('media.description')} onClick={toggle}>ALT</button>
+          <button type="button" class="media-badge media-badge--button" aria-expanded={open} aria-label={t('media.description')} onClick={toggle}>ALT</button>
         )}
         content={({ close }) => (
           <InfoPanel title={t('media.description')} onClose={close}>
