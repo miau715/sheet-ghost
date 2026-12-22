@@ -125,7 +125,7 @@
   border-radius: var(--radius-surface);
   background: var(--color-bg-page);
 }
-.alt-editor__media { display: block; max-width: 100%; max-height: calc(var(--size-media-height) * 1.2); border-radius: var(--radius-surface); }
+.alt-editor__media { display: block; max-width: 100%; max-height: var(--size-alt-editor-media); border-radius: var(--radius-surface); }
 .alt-editor__audio { width: 100%; }
 .alt-editor__footer { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
 .alt-editor__count { flex: 1; color: var(--color-text-secondary); font-size: var(--font-size-sm); }
@@ -143,7 +143,7 @@
 /* Choosing an image's focal point in the description dialog. */
 .focal-picker { display: flex; flex-direction: column; gap: var(--space-4); align-items: center; }
 .focal-picker__image { position: relative; display: inline-flex; padding: 0; border: 0; border-radius: var(--radius-surface); background: none; cursor: crosshair; overflow: hidden; }
-.focal-picker__image img { display: block; max-width: 100%; max-height: calc(var(--size-media-height) * 1.2); object-fit: contain; }
+.focal-picker__image img { display: block; max-width: 100%; max-height: var(--size-alt-editor-media); object-fit: contain; }
 .focal-picker__image:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
 .focal-picker__marker {
   position: absolute;

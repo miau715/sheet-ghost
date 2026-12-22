@@ -129,6 +129,7 @@
   --size-dialog-width: 480px;
   --size-dialog-width-wide: 600px;
   --size-media-height: 280px;
+  --size-alt-editor-media: calc(var(--size-media-height) * 1.2); /* tallest picture or video in the description editor */
   --size-compose-media: 400px; /* largest side of the attachment previews in the compose form */
   --size-header-image-height: 160px;
   --size-menu-min-width: 180px;
