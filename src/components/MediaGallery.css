@@ -13,6 +13,7 @@
 .media-gallery--count-3 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
 .media-gallery--count-3 .media-gallery__item:first-child { grid-row: span 2; }
 .media-gallery--count-4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.media-gallery--compact.media-gallery--count-1 { width: min(100%, var(--size-compose-media), calc(var(--size-compose-media) * var(--media-aspect))); }
 .media-gallery--audio { display: block; padding: var(--space-4); }
 
 .media-gallery__item { position: relative; min-width: 0; min-height: 0; overflow: hidden; }

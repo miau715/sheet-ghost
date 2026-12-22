@@ -724,7 +724,7 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
   );
   const mediaBlock = s.media.length > 0 && (
     <div class="compose-form__media">
-      <MediaGrid items={s.media}>
+      <MediaGrid items={s.media} compact>
         {s.media.slice(0, 4).map((m, i) => (
           <div key={m.id} class={`media-gallery__item compose-form__thumb${m.uploading ? ' is-uploading' : ''}${s.sensitive ? ' is-sensitive' : ''}`}>
             <AttachmentPreview media={m} />

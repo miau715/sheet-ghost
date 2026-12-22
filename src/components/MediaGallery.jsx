@@ -30,13 +30,15 @@ export function aspectOf(m) {
  * shape (within limits, with no height cap, like Mastodon), two side by side, three as one large and two small, four in a 2×2
  * grid. Used by the post gallery and by the compose form's attachment previews.
  * children: one .media-gallery__item per item, then anything laid over the grid (cover, buttons).
+ * compact: a single item stays small (at most --size-compose-media wide or tall), as the compose
+ * form's previews in Mastodon 5; two or more still use the whole width.
  */
-export function MediaGrid({ items, children }) {
+export function MediaGrid({ items, compact = false, children }) {
   const count = Math.min(items.length, 4);
   const aspect = count === 1 ? aspectOf(items[0]) : 16 / 9;
   return (
-    // --media-aspect lets a container size the grid by its shape (the compose previews cap it).
-    <div class={`media-gallery media-gallery--count-${count}`} style={{ aspectRatio: String(aspect), '--media-aspect': String(aspect) }}>
+    // --media-aspect sizes a compact single item by its shape.
+    <div class={`media-gallery media-gallery--count-${count}${compact ? ' media-gallery--compact' : ''}`} style={{ aspectRatio: String(aspect), '--media-aspect': String(aspect) }}>
       {children}
     </div>
   );
