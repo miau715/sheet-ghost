@@ -7,10 +7,12 @@ import './Dialog.css';
 /**
  * Modal dialog built on the native <dialog> element (focus trap and Esc for free).
  * size: md | wide | media (full-screen dark backdrop for the media viewer).
+ * contained: the body does not scroll; its content fills it and scrolls a part of itself
+ *   (the compose dialog keeps its buttons in view while the text scrolls).
  * confirm: { label, onClick, disabled } puts Cancel and this button in the title bar, in place of
  *          the close button (an editor whose changes apply only when confirmed, as Mastodon's).
  */
-export function Dialog({ title, onClose, size = 'md', divider = true, confirm, footer, children }) {
+export function Dialog({ title, onClose, size = 'md', divider = true, contained = false, confirm, footer, children }) {
   const ref = useRef(null);
   // Layout effect: open before children's effects run, so a child can move focus inside
   // (showModal() would otherwise steal focus to the first button afterwards).
@@ -32,7 +34,7 @@ export function Dialog({ title, onClose, size = 'md', divider = true, confirm, f
     downOnBackdrop.current = false;
   };
   return (
-    <dialog ref={ref} class={`dialog dialog--${size}${divider ? '' : ' dialog--no-divider'}${confirm ? ' dialog--confirm' : ''}`} onCancel={onCancel} onPointerDown={onPointerDown} onClick={onClick} aria-label={title}>
+    <dialog ref={ref} class={`dialog dialog--${size}${divider ? '' : ' dialog--no-divider'}${confirm ? ' dialog--confirm' : ''}${contained ? ' dialog--contained' : ''}`} onCancel={onCancel} onPointerDown={onPointerDown} onClick={onClick} aria-label={title}>
       <div class="dialog__panel">
         {(title || size !== 'media') && (
           <header class="dialog__header">

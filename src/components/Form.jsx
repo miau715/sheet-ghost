@@ -1,4 +1,5 @@
 // Form controls. Each control owns its own look; callers only place them.
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import { Icon } from './Icon.jsx';
 import './Form.css';
 
@@ -26,11 +27,33 @@ export function TextInput({ value, onInput, variant = 'default', icon, className
 }
 
 /** Multi-line input. variant: default | bare. */
-export function Textarea({ value, onInput, variant = 'default', textareaRef, className = '', ...rest }) {
+export function Textarea({ value, onInput, variant = 'default', autoGrow = false, textareaRef, className = '', ...rest }) {
+  const own = useRef(null);
+  const setRef = (el) => {
+    own.current = el;
+    if (typeof textareaRef === 'function') textareaRef(el);
+    else if (textareaRef) textareaRef.current = el;
+  };
+  // autoGrow: as tall as its text (never less than its rows), so the text never scrolls inside.
+  useLayoutEffect(() => {
+    const el = own.current;
+    if (!autoGrow || !el) return undefined;
+    const fit = () => {
+      el.style.height = 'auto';
+      el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
+    };
+    fit();
+    let width = el.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (el.clientWidth !== width) { width = el.clientWidth; fit(); }
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [autoGrow, value]);
   return (
     <textarea
-      ref={textareaRef}
-      class={`textarea textarea--${variant} ${className}`}
+      ref={setRef}
+      class={`textarea textarea--${variant}${autoGrow ? ' textarea--auto-grow' : ''} ${className}`}
       value={value}
       onInput={(e) => onInput?.(e.currentTarget.value, e)}
       {...rest}

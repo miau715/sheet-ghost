@@ -18,7 +18,7 @@ function ComposeDialog({ onClose }) {
   }, [onClose]);
   // Closing keeps the draft; it is still there the next time the dialog opens.
   return (
-    <Dialog title={t('compose.title')} size="wide" divider={false} onClose={onClose}>
+    <Dialog title={t('compose.title')} size="wide" divider={false} contained onClose={onClose}>
       <div class="compose-dialog">
         {/* No "posting as" row: Mastodon 5's dialog does not show one. */}
         <ComposeForm autoFocus showAccount={false} onPosted={onClose} />

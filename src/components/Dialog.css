@@ -41,6 +41,8 @@
 .dialog--confirm .dialog__title { flex: 1; min-width: 0; text-align: center; }
 .dialog__body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-9); }
 .dialog--media .dialog__body { padding: 0; overflow: hidden; }
+.dialog--contained .dialog__body { display: flex; flex-direction: column; overflow: hidden; }
+.dialog--contained .dialog__body > * { flex: 1 1 auto; min-height: 0; }
 .dialog__footer {
   display: flex;
   flex: none;

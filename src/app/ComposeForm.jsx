@@ -674,6 +674,29 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
       )}
     </>
   );
+  const mediaNotices = s.media.length > 0 && (
+    <>
+      {s.sensitive && (
+        <div class="compose-form__notice compose-form__notice--warning" role="status">
+          <Icon name="visibility_off" />
+          <span class="compose-form__notice-text">{t('compose.blurNotice')}</span>
+          <Button variant="link" size="sm" onClick={() => update({ sensitive: false })}>{t('compose.blurUndo')}</Button>
+        </div>
+      )}
+      {rules.invalid && (
+        <p class="compose-form__notice compose-form__notice--warning" role="alert">
+          <Icon name="warning" />
+          <span class="compose-form__notice-text">{t('compose.videoAlone')}</span>
+        </p>
+      )}
+      {missingAlt && (
+        <p class="compose-form__notice compose-form__notice--warning">
+          <Icon name="warning" />
+          <span class="compose-form__notice-text">{t(s.media.length > 1 ? 'compose.altMissingMany' : 'compose.altMissing')}</span>
+        </p>
+      )}
+    </>
+  );
   const mediaBlock = s.media.length > 0 && (
     <div class="compose-form__media">
       <MediaGrid items={s.media}>
@@ -694,25 +717,7 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
           </div>
         ))}
       </MediaGrid>
-      {s.sensitive && (
-        <div class="compose-form__notice compose-form__notice--warning" role="status">
-          <Icon name="visibility_off" />
-          <span class="compose-form__notice-text">{t('compose.blurNotice')}</span>
-          <Button variant="link" size="sm" onClick={() => update({ sensitive: false })}>{t('compose.blurUndo')}</Button>
-        </div>
-      )}
-      {rules.invalid && (
-        <p class="compose-form__notice compose-form__notice--warning" role="alert">
-          <Icon name="warning" />
-          <span class="compose-form__notice-text">{t('compose.videoAlone')}</span>
-        </p>
-      )}
-      {missingAlt && (
-        <p class="compose-form__notice compose-form__notice--warning">
-          <Icon name="warning" />
-          <span class="compose-form__notice-text">{t(s.media.length > 1 ? 'compose.altMissingMany' : 'compose.altMissing')}</span>
-        </p>
-      )}
+      {!header && mediaNotices}
     </div>
   );
 
@@ -721,6 +726,21 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
       {showAccount && me && !s.inReplyTo && (
         <AccountRow account={me} size="sm" flush />
       )}
+
+      {/* Mastodon 5: visibility and language stay at the top, the notices and buttons at the
+          bottom; the post itself (what it replies to, the warning, the text, the attachments)
+          scrolls between them when the form has a limited height (the compose dialog). */}
+      {header && (
+        <div class="compose-form__header">
+          {visibilityMenu}
+          <span class="compose-form__header-end">
+            {languageMenu}
+            {quotePolicyMenu}
+          </span>
+        </div>
+      )}
+
+      <div class="compose-form__scroll">
 
       {s.inReplyTo && (
         <div class="compose-form__context">
@@ -744,15 +764,6 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
         </div>
       )}
 
-      {header && (
-        <div class="compose-form__header">
-          {visibilityMenu}
-          <span class="compose-form__header-end">
-            {languageMenu}
-            {quotePolicyMenu}
-          </span>
-        </div>
-      )}
       {header && !s.spoilerOn && (
         <Button variant="link" size="sm" icon="add" className="compose-form__add-cw" onClick={openSpoiler}>{t('compose.addContentWarning')}</Button>
       )}
@@ -776,6 +787,7 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
             placeholder={s.visibility === 'direct' ? t('compose.placeholderDirect') : t('compose.placeholder')}
             aria-label={t('compose.placeholder')}
             rows={5}
+            autoGrow
           />
           <Autocomplete token={token} onPick={pick} />
         </div>
@@ -829,7 +841,10 @@ export function ComposeForm({ onPosted, autoFocus = false, showAccount = true })
       </div>
 
       {header && mediaBlock}
+      </div>
+
       {noticeList}
+      {header && mediaNotices && <div class="compose-form__notices">{mediaNotices}</div>}
       {header ? toolbar : (
         <div class="compose-form__submit">
           <Button type="submit" block disabled={!canPost}>{submitLabel}</Button>
