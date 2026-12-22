@@ -64,7 +64,7 @@
 }
 .compose-form__thumb img,
 .compose-form__thumb video { width: 100%; height: 100%; object-fit: cover; }
-.compose-form__thumb.is-uploading { opacity: 0.5; }
+.compose-form__thumb.is-uploading { opacity: var(--opacity-busy); }
 /* Marked as sensitive: blurred, as readers will first see it. */
 .compose-form__thumb.is-sensitive img,
 .compose-form__thumb.is-sensitive video { filter: blur(var(--blur-sensitive)); }

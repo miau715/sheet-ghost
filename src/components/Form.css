@@ -78,7 +78,7 @@
   font-size: var(--font-size-md);
   cursor: pointer;
 }
-.check.is-disabled { opacity: 0.6; cursor: default; }
+.check.is-disabled { opacity: var(--opacity-disabled); cursor: default; }
 .check__control { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .check__box {
   display: inline-flex;
@@ -125,4 +125,4 @@
 .toggle__control:checked + .toggle__track { background: var(--color-accent); }
 .toggle__control:checked + .toggle__track .toggle__thumb { transform: translateX(var(--size-icon-md)); }
 .toggle__control:focus-visible + .toggle__track { box-shadow: var(--shadow-focus); }
-.toggle.is-disabled { opacity: 0.5; cursor: default; }
+.toggle.is-disabled { opacity: var(--opacity-disabled); cursor: default; }

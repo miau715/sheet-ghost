@@ -168,6 +168,8 @@
   --shadow-fab: 0 2px 8px rgba(0, 0, 0, 0.5);
   --shadow-focus: 0 0 0 2px var(--color-border-focus);
   --opacity-disabled: 0.5; /* controls that cannot be used right now */
+  --opacity-busy: 0.5; /* something still in progress, e.g. an attachment uploading */
+  --opacity-separator: 0.3; /* menu separator lines, over their colour */
   --blur-sensitive: 16px; /* attachment previews marked as sensitive in the compose form */
 
   /* ---- Motion / layering ---- */

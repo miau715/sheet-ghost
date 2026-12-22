@@ -47,7 +47,7 @@
 .dropdown-menu__description { color: var(--color-text-on-menu-muted); font-size: var(--font-size-sm); }
 .dropdown-menu__item:hover .dropdown-menu__description,
 .dropdown-menu__item:focus-visible .dropdown-menu__description { color: inherit; }
-.dropdown-menu__separator { height: 1px; margin: var(--space-2) 0; background: var(--color-text-on-menu-muted); opacity: 0.3; }
+.dropdown-menu__separator { height: 1px; margin: var(--space-2) 0; background: var(--color-text-on-menu-muted); opacity: var(--opacity-separator); }
 
 /* Panel variant: dark popover holding free content (emoji picker). */
 .dropdown-menu--panel {
