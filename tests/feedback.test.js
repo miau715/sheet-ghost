@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { allowedOrigins, parseReport, rawEmail, reportText, MESSAGE_MAX, SUBJECT_MAX } from '../worker/src/feedback.js';
+import { parseReport, projectFor, rawEmail, reportText, turnstilePassed, MESSAGE_MAX, SUBJECT_MAX } from '../worker/src/feedback.js';
 
 vi.mock('../src/store/session.js', () => ({ api: () => ({ get: vi.fn() }), streaming: () => ({ subscribe: () => () => {} }) }));
 const { debugInfo, isEmail } = await import('../src/store/feedback.js');
@@ -35,17 +35,34 @@ describe('feedback worker', () => {
     expect(isEmail('me@localhost')).toBe(false);
   });
 
-  it('reads the allowed origins', () => {
-    expect(allowedOrigins(' https://a.example , https://b.example,')).toEqual(['https://a.example', 'https://b.example']);
-    expect(allowedOrigins(undefined)).toEqual([]);
+  it('finds the project by origin', () => {
+    const projects = { 'https://a.example': { name: ' A ' }, 'https://b.example': { name: 'B', to: 'b@x.y' }, 'https://c.example': {} };
+    expect(projectFor(projects, 'https://a.example')).toEqual({ name: 'A', to: null });
+    expect(projectFor(projects, 'https://b.example')).toEqual({ name: 'B', to: 'b@x.y' });
+    expect(projectFor(JSON.stringify(projects), 'https://b.example')).toEqual({ name: 'B', to: 'b@x.y' });
+    expect(projectFor(projects, 'https://c.example')).toBe(null);
+    expect(projectFor(projects, 'https://a.example/')).toBe(null);
+    expect(projectFor(projects, 'toString')).toBe(null);
+    expect(projectFor(projects, null)).toBe(null);
+    expect(projectFor(undefined, 'https://a.example')).toBe(null);
+    expect(projectFor('not json', 'https://a.example')).toBe(null);
+  });
+
+  it('accepts a Turnstile answer only for the host that sent the report', () => {
+    expect(turnstilePassed({ success: true, hostname: 'a.example' }, 'https://a.example')).toBe(true);
+    expect(turnstilePassed({ success: true, hostname: 'localhost' }, 'http://localhost:5173')).toBe(true);
+    expect(turnstilePassed({ success: true, hostname: 'b.example' }, 'https://a.example')).toBe(false);
+    expect(turnstilePassed({ success: false, hostname: 'a.example' }, 'https://a.example')).toBe(false);
+    expect(turnstilePassed({}, 'https://a.example')).toBe(false);
   });
 
   it('builds a UTF-8 email that decodes back to the report', () => {
-    const { subject, body } = reportText(parseReport(ok));
+    const { subject, body } = reportText(parseReport(ok), 'Sheet Ghost');
     expect(subject).toBe('[Sheet Ghost 問題回報] 按鈕 壞了');
-    const raw = rawEmail({ from: 'feedback@sksp.diy', to: 'hello@sksp.diy', subject, body, replyTo: 'me@example.com', date: new Date(Date.UTC(2026, 11, 15, 1, 2, 3)), id: 'abc' });
+    const raw = rawEmail({ from: 'feedback@sksp.diy', fromName: 'Sheet Ghost', to: 'hello@sksp.diy', subject, body, replyTo: 'me@example.com', date: new Date(Date.UTC(2026, 11, 15, 1, 2, 3)), id: 'abc' });
     const [head, content] = raw.split('\r\n\r\n');
     expect(head).toContain('Reply-To: <me@example.com>');
+    expect(head).toContain(`From: =?UTF-8?B?${btoa('Sheet Ghost')}?= <feedback@sksp.diy>`);
     expect(head).toContain('Message-ID: <abc@sksp.diy>');
     expect(head).toContain('Date: Tue, 15 Dec 2026 01:02:03 +0000');
     const decode = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)));
@@ -56,7 +73,7 @@ describe('feedback worker', () => {
 
   it('splits a long subject into encoded-words of at most 75 characters', () => {
     const subject = `[Sheet Ghost 許願] ${'希望可以加入更多的佈景主題'.repeat(5)}`;
-    const raw = rawEmail({ from: 'f@x.y', to: 't@x.y', subject, body: 'b' });
+    const raw = rawEmail({ from: 'f@x.y', fromName: 'X', to: 't@x.y', subject, body: 'b' });
     const head = raw.split('\r\n\r\n')[0];
     const lines = head.slice(head.indexOf('Subject:')).split('\r\n');
     const folded = [lines[0], ...lines.slice(1).filter((l) => l.startsWith(' '))];
@@ -68,7 +85,7 @@ describe('feedback worker', () => {
   });
 
   it('adds Reply-To only for an email address', () => {
-    const raw = rawEmail({ from: 'f@x.y', to: 't@x.y', subject: 's', body: 'b', replyTo: '@me@mastodon.social' });
+    const raw = rawEmail({ from: 'f@x.y', fromName: 'X', to: 't@x.y', subject: 's', body: 'b', replyTo: '@me@mastodon.social' });
     expect(raw).not.toContain('Reply-To');
   });
 });

@@ -1,4 +1,4 @@
-# Cloudflare Worker that emails Sheet Ghost feedback. Deploy steps: worker/README.md.
+# Cloudflare Worker that emails feedback from Sheet Ghost and other sites. Deploy steps: worker/README.md.
 name = "sheet-ghost-feedback"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
@@ -7,10 +7,15 @@ compatibility_date = "2026-12-01"
 routes = [{ pattern = "feedback.sksp.diy", custom_domain = true }]
 
 [vars]
-ALLOWED_ORIGINS = "https://sheet-ghost.sksp.diy"
 MAIL_FROM = "feedback@sksp.diy"
 MAIL_TO = "hello@sksp.diy"
 
+# One entry per site that may send feedback, keyed by its origin (scheme and host, no slash).
+# name: shown as the sender and at the start of the subject. to (optional): a recipient other
+# than MAIL_TO, which must also be in allowed_destination_addresses below.
+[vars.PROJECTS."https://sheet-ghost.sksp.diy"]
+name = "Sheet Ghost"
+
 [[send_email]]
 name = "MAIL"
-destination_address = "hello@sksp.diy"
+allowed_destination_addresses = ["hello@sksp.diy"]

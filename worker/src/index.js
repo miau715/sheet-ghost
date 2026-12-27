@@ -1,15 +1,18 @@
-// Sheet Ghost feedback Worker: receives a report from the app, checks the Turnstile token,
-// and emails it through Cloudflare Email Routing. It keeps nothing: no storage, no logs of
-// the content, and the sender's IP address is only passed to Turnstile for its check.
+// Feedback Worker shared by several sites (Sheet Ghost first): receives a report from a site,
+// checks the Turnstile token, and emails it through Cloudflare Email Routing. The site is
+// told apart by the browser's Origin, which must be listed in PROJECTS. It keeps nothing: no
+// storage, no logs of the content, and the sender's IP address is only passed to Turnstile
+// for its check.
 //
 // Settings (wrangler.toml / Cloudflare dashboard):
-//   ALLOWED_ORIGINS   comma-separated origins of the app, e.g. https://sheet-ghost.sksp.diy
+//   PROJECTS          origin → { name, to? } of each site, e.g.
+//                     { "https://sheet-ghost.sksp.diy": { "name": "Sheet Ghost" } }
 //   MAIL_FROM         sender address on the domain with Email Routing, e.g. feedback@sksp.diy
-//   MAIL_TO           a verified destination address of Email Routing
+//   MAIL_TO           the default recipient: a verified destination address of Email Routing
 //   TURNSTILE_SECRET  (secret) Turnstile secret key
 //   MAIL              send_email binding
 import { EmailMessage } from 'cloudflare:email';
-import { allowedOrigins, parseReport, rawEmail, reportText } from './feedback.js';
+import { parseReport, projectFor, rawEmail, reportText, turnstilePassed } from './feedback.js';
 
 const TURNSTILE_VERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
@@ -45,45 +48,46 @@ function respond(status, origin, body = null) {
   return new Response(body && JSON.stringify(body), { status, headers });
 }
 
-async function verifyTurnstile(token, ip, secret) {
+async function verifyTurnstile(token, ip, secret, origin) {
   const form = new FormData();
   form.append('secret', secret);
   form.append('response', token);
   if (ip) form.append('remoteip', ip);
   const res = await fetch(TURNSTILE_VERIFY, { method: 'POST', body: form });
   const data = await res.json().catch(() => ({}));
-  return data.success === true;
+  return turnstilePassed(data, origin);
 }
 
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin');
-    const allowed = origin && allowedOrigins(env.ALLOWED_ORIGINS).includes(origin) ? origin : null;
-    if (!allowed) return respond(403, null, { error: 'origin' });
-    if (request.method === 'OPTIONS') return respond(204, allowed);
-    if (request.method !== 'POST') return respond(405, allowed, { error: 'method' });
+    const project = projectFor(env.PROJECTS, origin);
+    if (!project) return respond(403, null, { error: 'origin' });
+    if (request.method === 'OPTIONS') return respond(204, origin);
+    if (request.method !== 'POST') return respond(405, origin, { error: 'method' });
 
-    if (Number(request.headers.get('Content-Length') || 0) > BODY_MAX) return respond(413, allowed, { error: 'size' });
+    if (Number(request.headers.get('Content-Length') || 0) > BODY_MAX) return respond(413, origin, { error: 'size' });
     const text = await readBody(request);
-    if (text === null) return respond(413, allowed, { error: 'size' });
+    if (text === null) return respond(413, origin, { error: 'size' });
     let json = null;
     try { json = JSON.parse(text); } catch { /* not JSON: invalid below */ }
     const report = parseReport(json);
-    if (!report) return respond(400, allowed, { error: 'invalid' });
+    if (!report) return respond(400, origin, { error: 'invalid' });
 
-    if (!(await verifyTurnstile(report.token, request.headers.get('CF-Connecting-IP'), env.TURNSTILE_SECRET))) {
-      return respond(403, allowed, { error: 'verify' });
+    if (!(await verifyTurnstile(report.token, request.headers.get('CF-Connecting-IP'), env.TURNSTILE_SECRET, origin))) {
+      return respond(403, origin, { error: 'verify' });
     }
 
-    const { subject, body } = reportText(report);
-    const raw = rawEmail({ from: env.MAIL_FROM, to: env.MAIL_TO, subject, body, replyTo: report.contact });
+    const to = project.to || env.MAIL_TO;
+    const { subject, body } = reportText(report, project.name);
+    const raw = rawEmail({ from: env.MAIL_FROM, fromName: project.name, to, subject, body, replyTo: report.contact });
     try {
-      await env.MAIL.send(new EmailMessage(env.MAIL_FROM, env.MAIL_TO, raw));
+      await env.MAIL.send(new EmailMessage(env.MAIL_FROM, to, raw));
     } catch (e) {
       // Only the reason, never the report itself (wrangler tail / Workers logs).
       console.error('mail failed:', e?.message);
-      return respond(502, allowed, { error: 'mail' });
+      return respond(502, origin, { error: 'mail' });
     }
-    return respond(200, allowed, { ok: true });
+    return respond(200, origin, { ok: true });
   },
 };

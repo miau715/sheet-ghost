@@ -1,5 +1,6 @@
 // Checks and email formatting for the feedback Worker, kept free of Cloudflare-only imports
-// so they can be tested with the rest of the project.
+// so they can be tested with the rest of the project. The Worker serves several sites: which
+// one sent a report comes from the browser's Origin, looked up in the PROJECTS setting.
 
 export const TYPES = ['bug', 'wish'];
 export const SUBJECT_MAX = 80;
@@ -27,8 +28,29 @@ export function parseReport(body) {
   return { type, subject: subject.replace(/\s+/g, ' ').trim(), message: message.trim(), contact: contact.trim(), debugText, token };
 }
 
-/** Allowed browser origins from the comma-separated setting. */
-export const allowedOrigins = (setting = '') => setting.split(',').map((s) => s.trim()).filter(Boolean);
+/**
+ * The project the app at `origin` belongs to, from the PROJECTS setting: an object (or its
+ * JSON text) of origin → { name, to? }. Null when the origin is not listed or its entry has
+ * no name; `to` is null when the project uses the default recipient.
+ */
+export function projectFor(projects, origin) {
+  if (typeof projects === 'string') {
+    try { projects = JSON.parse(projects); } catch { return null; }
+  }
+  if (!origin || !projects || typeof projects !== 'object' || !Object.hasOwn(projects, origin)) return null;
+  const { name, to } = projects[origin] ?? {};
+  if (typeof name !== 'string' || !name.trim()) return null;
+  return { name: name.trim(), to: typeof to === 'string' && to.trim() ? to.trim() : null };
+}
+
+/**
+ * Whether Turnstile's siteverify answer passes for a report from `origin`: solved, and on the
+ * same host, so a token solved on one listed site is not accepted for another.
+ */
+export function turnstilePassed(answer, origin) {
+  if (answer?.success !== true) return false;
+  try { return answer.hostname === new URL(origin).hostname; } catch { return false; }
+}
 
 const EMAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
 
@@ -56,19 +78,19 @@ function encodeHeader(text) {
   return words.map((w) => `=?UTF-8?B?${base64(w)}?=`).join('\r\n ');
 }
 
-/** Subject and body of the email. */
-export function reportText({ type, subject, message, contact, debugText }) {
+/** Subject and body of the email; the subject starts with the project's name. */
+export function reportText({ type, subject, message, contact, debugText }, projectName) {
   const label = type === 'bug' ? '問題回報' : '許願';
   const parts = [message, '', '—', `聯絡 email：${contact || '（未填）'}`];
   if (debugText) parts.push('', '除錯資訊：', debugText);
-  return { subject: `[Sheet Ghost ${label}] ${subject}`, body: parts.join('\n') };
+  return { subject: `[${projectName} ${label}] ${subject}`, body: parts.join('\n') };
 }
 
 /** A complete plain-text email (RFC 5322 / MIME) for Cloudflare's send_email binding. */
-export function rawEmail({ from, to, subject, body, replyTo, date = new Date(), id = crypto.randomUUID() }) {
+export function rawEmail({ from, fromName, to, subject, body, replyTo, date = new Date(), id = crypto.randomUUID() }) {
   const domain = from.split('@')[1];
   const headers = [
-    `From: ${encodeHeader('Sheet Ghost')} <${from}>`,
+    `From: ${encodeHeader(fromName)} <${from}>`,
     `To: <${to}>`,
     ...(replyTo && EMAIL.test(replyTo) ? [`Reply-To: <${replyTo}>`] : []),
     `Subject: ${encodeHeader(subject)}`,
