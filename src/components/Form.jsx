@@ -40,7 +40,12 @@ export function Textarea({ value, onInput, variant = 'default', autoGrow = false
     if (!autoGrow || !el) return undefined;
     const fit = () => {
       el.style.height = 'auto';
-      el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
+      const edges = el.offsetHeight - el.clientHeight;
+      el.style.height = `${el.scrollHeight + edges}px`;
+      // Shrunk to measure, the textarea can stop a scrolling ancestor from overflowing: its
+      // scrollbar goes, the textarea widens and the text wraps onto fewer lines. Back at full
+      // height the scrollbar returns, so measure again at that width and grow if needed.
+      if (el.scrollHeight > el.clientHeight) el.style.height = `${el.scrollHeight + edges}px`;
     };
     fit();
     let width = el.clientWidth;
