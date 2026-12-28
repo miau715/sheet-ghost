@@ -4,6 +4,10 @@
 // only that the app was opened, not which server, account or post is on screen.
 
 const BEACON = 'https://static.cloudflareinsights.com/beacon.min.js';
+const TOKEN = import.meta.env.VITE_CF_ANALYTICS_TOKEN || '';
+
+/** Whether this build counts visits (the sign-in page then says so). */
+export const analyticsEnabled = () => Boolean(TOKEN);
 
 /**
  * Whether this page load should be counted. Not the return from signing in: its address
@@ -16,7 +20,7 @@ export function shouldCount(token, search) {
   return !query.has('code') && !query.has('error');
 }
 
-export function startAnalytics(token = import.meta.env.VITE_CF_ANALYTICS_TOKEN || '') {
+export function startAnalytics(token = TOKEN) {
   if (!shouldCount(token, location.search)) return;
   const script = document.createElement('script');
   script.defer = true;

@@ -41,8 +41,9 @@ Settings are under **Appearance and layout** in the navigation.
 
 ## Privacy
 
-- The page talks only to your Mastodon server. Images and other media load from wherever
-  your server keeps them.
+- Your account, posts and media travel only between this page and your Mastodon server (and
+  wherever it keeps media). Beyond that, the page connects only to the Cloudflare services
+  listed below.
 - Your sign-in token and settings are stored in this browser's local storage. Signing out
   revokes the token on your server and removes it from the browser.
 - Desktop notifications are shown by your browser and need its permission.

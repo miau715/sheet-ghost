@@ -15,7 +15,8 @@ export const messages = {
   'dialog.done': 'Done',
 
   // login
-  'login.tagline': 'This is an interface built on Mastodon’s public API, with a look you can adjust freely. We have no server of our own and collect or keep none of your data: your account and posts travel only between your browser and your Mastodon server, and your settings stay in your own browser. What you fill in is emailed to us only when you choose to send feedback.',
+  'login.tagline': 'This is an interface built on Mastodon’s public API, with a look you can adjust freely. Your account and posts travel only between your browser and your Mastodon server, and your settings stay in your own browser; we collect or keep none of this. What you fill in is emailed to us only when you choose to send feedback.',
+  'login.analytics': 'We count how often the page is opened with Cloudflare Web Analytics, without cookies and without recording which server, account or post you are looking at.',
   'login.feature.layout': 'Single or multi-column layout; choose what the side panels hold and in what order',
   'login.feature.appearance': 'Theme colour, font, icons, corners and more, or the look of Mastodon 4 or 5 in one click',
   'login.feature.backup': 'Settings are kept in your browser and can be exported to use in another browser',

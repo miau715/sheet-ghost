@@ -5,6 +5,7 @@ import { Field, TextInput } from '../components/Form.jsx';
 import { beginLogin } from '../api/auth.js';
 import { t } from '../lib/i18n.js';
 import { SOURCE_URL } from '../lib/project.js';
+import { analyticsEnabled } from '../lib/analytics.js';
 import { AppearanceSelect } from './AppearanceSettings.jsx';
 import './Login.css';
 
@@ -42,6 +43,7 @@ export function Login({ error }) {
         </div>
         <div class="login__about">
           <p class="login__tagline">{t('login.tagline')}</p>
+          {analyticsEnabled() && <p class="login__tagline">{t('login.analytics')}</p>}
           <ul class="login__features">
             {FEATURES.map((f) => <li key={f}>{t(`login.feature.${f}`)}</li>)}
           </ul>
