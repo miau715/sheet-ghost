@@ -56,12 +56,15 @@ function ocrFilesPlugin() {
 
 // Content Security Policy for the built site, as a <meta> tag (a static host such as GitHub
 // Pages cannot send it as a header). The sign-in token is kept in the browser, so the page
-// only runs its own scripts, plus Cloudflare Turnstile's for the feedback form. Posts, media
-// and API calls can come from any server over HTTPS, since the user picks the server.
+// only runs its own scripts, plus Cloudflare Turnstile's for the feedback form and, when the
+// build sets an analytics token, Cloudflare Web Analytics' beacon (src/lib/analytics.js).
+// Posts, media and API calls can come from any server over HTTPS, since the user picks the
+// server (the beacon's reports go out the same way).
 // Not added in development, where Vite needs inline scripts and its own WebSocket.
-const CONTENT_SECURITY_POLICY = [
+const ANALYTICS_SCRIPT = 'https://static.cloudflareinsights.com';
+const contentSecurityPolicy = ({ analytics }) => [
   "default-src 'none'",
-  "script-src 'self' https://challenges.cloudflare.com",
+  `script-src 'self' https://challenges.cloudflare.com${analytics ? ` ${ANALYTICS_SCRIPT}` : ''}`,
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self'",
   "img-src 'self' https: data: blob:",
@@ -74,12 +77,16 @@ const CONTENT_SECURITY_POLICY = [
 ].join('; ');
 
 function contentSecurityPolicyPlugin() {
+  let analytics = false;
   return {
     name: 'content-security-policy',
     apply: 'build',
+    configResolved(config) {
+      analytics = Boolean(config.env.VITE_CF_ANALYTICS_TOKEN);
+    },
     transformIndexHtml: () => [{
       tag: 'meta',
-      attrs: { 'http-equiv': 'Content-Security-Policy', content: CONTENT_SECURITY_POLICY },
+      attrs: { 'http-equiv': 'Content-Security-Policy', content: contentSecurityPolicy({ analytics }) },
       injectTo: 'head-prepend',
     }],
   };
