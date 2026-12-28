@@ -28,6 +28,7 @@ Variables) passed to the build by `.github/workflows/deploy.yml`, or a `VITE_…
 |---|---|---|
 | `FEEDBACK_URL`, `TURNSTILE_SITE_KEY` | `VITE_FEEDBACK_URL`, `VITE_TURNSTILE_SITE_KEY` | The feedback form ([worker/README.md](../worker/README.md)) |
 | `CF_ANALYTICS_TOKEN` | `VITE_CF_ANALYTICS_TOKEN` | Visit counting with Cloudflare Web Analytics (`src/lib/analytics.js`) |
+| `SITE_URL` | `VITE_SITE_URL` | Link-preview address and share image (`og:url`, `og:image`; `siteMetaPlugin` in `vite.config.js`). The image is `public/og-image.png`, a 1200×630 screenshot of `docs/og-image/og-image.html` |
 
 For the token: Cloudflare dashboard → Web Analytics → Add a site → the site's hostname →
 the JavaScript snippet (the site is not proxied by Cloudflare, so automatic setup does not

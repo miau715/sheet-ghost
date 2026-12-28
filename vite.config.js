@@ -92,6 +92,30 @@ function contentSecurityPolicyPlugin() {
   };
 }
 
+// Link-preview tags that need the site's full address (og:url, og:image), from the build
+// setting VITE_SITE_URL, e.g. https://sheet-ghost.sksp.diy/. Left empty (a copy hosted
+// elsewhere), they are left out rather than pointing at this project's site. The share image
+// is public/og-image.png, made from docs/og-image/og-image.html.
+function siteMetaPlugin() {
+  let site = '';
+  return {
+    name: 'site-meta',
+    apply: 'build',
+    configResolved(config) {
+      const url = config.env.VITE_SITE_URL;
+      site = url ? new URL(url).href : '';
+    },
+    transformIndexHtml: () => (site ? [
+      { tag: 'meta', attrs: { property: 'og:url', content: site }, injectTo: 'head' },
+      { tag: 'meta', attrs: { property: 'og:image', content: new URL('og-image.png', site).href }, injectTo: 'head' },
+      { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' }, injectTo: 'head' },
+      { tag: 'meta', attrs: { property: 'og:image:height', content: '630' }, injectTo: 'head' },
+      { tag: 'meta', attrs: { property: 'og:image:alt', content: 'Sheet Ghost：能自訂排版的 Mastodon 網頁介面' }, injectTo: 'head' },
+      { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' }, injectTo: 'head' },
+    ] : []),
+  };
+}
+
 export default defineConfig({
   // Relative base so the built site works from any sub-path on a static host.
   base: './',
@@ -99,6 +123,7 @@ export default defineConfig({
     preact(),
     removeSystemFilesPlugin(),
     contentSecurityPolicyPlugin(),
+    siteMetaPlugin(),
     ocrFilesPlugin(),
   ],
   // Shown in feedback reports: the package version and, when built by GitHub Actions, the commit.

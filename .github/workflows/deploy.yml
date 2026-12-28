@@ -35,6 +35,8 @@ jobs:
           VITE_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
           # Visit counting with Cloudflare Web Analytics (see docs/development.md); left empty, nothing is counted.
           VITE_CF_ANALYTICS_TOKEN: ${{ vars.CF_ANALYTICS_TOKEN }}
+          # The site's full address, for link previews (og:url, og:image); left empty, those tags are left out.
+          VITE_SITE_URL: ${{ vars.SITE_URL }}
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
