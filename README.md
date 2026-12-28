@@ -49,6 +49,10 @@ Settings are under **Appearance and layout** in the navigation.
 - Only feedback you choose to send through the feedback form reaches the developer: it is
   emailed by a small Cloudflare Worker ([worker/](worker/README.md)) that stores nothing.
   The spam check (Cloudflare Turnstile) loads only when you open the form.
+- The official site (sheet-ghost.sksp.diy) counts visits with Cloudflare Web Analytics: no
+  cookies and nothing stored in the browser, only that the page was opened, with rough details
+  such as browser and country. The part of the address after "#" (which server, account or
+  post you are looking at) is not sent. Copies you host yourself count nothing by default.
 
 ## Hosting your own copy
 

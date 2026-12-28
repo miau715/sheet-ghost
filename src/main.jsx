@@ -11,8 +11,10 @@ import './styles/rich-text.css';
 import './styles/rows.css';
 import { App } from './app/App.jsx';
 import { startAppearance } from './store/appearance.js';
+import { startAnalytics } from './lib/analytics.js';
 
 startAppearance();
+startAnalytics();
 
 // Files dropped outside a drop target (the compose form) would make the browser open them in
 // place of the app, losing what was being written. Drop targets handle their drops first.

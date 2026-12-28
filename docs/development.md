@@ -18,6 +18,23 @@ the server's page. The app registers itself on that server the first time, using
 current page URL as the OAuth redirect URI. `dist/` can be served from any static host
 (paths are relative; routing uses the URL hash).
 
+### Build settings
+
+Optional; each is a repository variable (Settings → Secrets and variables → Actions →
+Variables) passed to the build by `.github/workflows/deploy.yml`, or a `VITE_…` line in
+`.env.local`. Left empty, the feature is off, so a fork sends nothing to this project.
+
+| Variable | Build setting | What it turns on |
+|---|---|---|
+| `FEEDBACK_URL`, `TURNSTILE_SITE_KEY` | `VITE_FEEDBACK_URL`, `VITE_TURNSTILE_SITE_KEY` | The feedback form ([worker/README.md](../worker/README.md)) |
+| `CF_ANALYTICS_TOKEN` | `VITE_CF_ANALYTICS_TOKEN` | Visit counting with Cloudflare Web Analytics (`src/lib/analytics.js`) |
+
+For the token: Cloudflare dashboard → Web Analytics → Add a site → the site's hostname →
+the JavaScript snippet (the site is not proxied by Cloudflare, so automatic setup does not
+apply); the token is the `"token"` value in the snippet. Only page loads are counted
+(`spa: false`): pages differ only after the `#`, which the beacon does not report. The
+return from signing in is not counted, since its address carries the sign-in code.
+
 ## Structure
 
 ```
