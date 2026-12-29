@@ -1,0 +1,8 @@
+/* Square tiles, three to a row; each tile is a .media-gallery__item, so the media, badges and
+   cover inside look as in a post. */
+.media-wall {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+.media-wall__tile { aspect-ratio: 1; }

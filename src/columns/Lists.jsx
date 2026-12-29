@@ -8,7 +8,8 @@ import { Button } from '../components/Button.jsx';
 import { t } from '../lib/i18n.js';
 import { isAfter } from '../store/notificationGroups.js';
 
-function ListFrame({ list, empty, children }) {
+/** A paged list's frame: new-items row, error, empty text and loading more at the end. */
+export function ListFrame({ list, empty, children }) {
   const { pending, flushPending, loadMore, hasMore, loading, error, loaded, items, reload } = list;
   return (
     <div class="paged-list" role="feed" aria-busy={loading}>

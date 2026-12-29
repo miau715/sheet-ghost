@@ -10,7 +10,8 @@ import { HashtagRow } from '../components/HashtagRow.jsx';
 import { StatusCard } from '../components/StatusCard.jsx';
 import { AccountHeader } from '../app/AccountHeader.jsx';
 import { AccountRowActions } from '../app/AccountRowActions.jsx';
-import { StatusList, AccountList } from './Lists.jsx';
+import { StatusList, AccountList, ListFrame } from './Lists.jsx';
+import { MediaWall } from '../components/MediaWall.jsx';
 import { usePagedList } from './usePagedList.js';
 import { putAccount, putStatus, accountIdByAcct, useAccount } from '../store/entities.js';
 import { api, serverAtLeast } from '../store/session.js';
@@ -75,7 +76,11 @@ function PinnedStatuses({ accountId }) {
 
 function AccountMedia({ account }) {
   const list = usePagedList({ path: `/api/v1/accounts/${account.id}/statuses`, params: { only_media: true } });
-  return <StatusList list={list} context="account" empty={t('account.noPosts')} />;
+  return (
+    <ListFrame list={list} empty={t('account.noMedia')}>
+      <MediaWall ids={list.items} />
+    </ListFrame>
+  );
 }
 
 /**

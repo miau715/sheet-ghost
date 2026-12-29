@@ -4,7 +4,7 @@ import { DisplayName } from './DisplayName.jsx';
 import { Icon } from './Icon.jsx';
 import { ActionBar } from './ActionBar.jsx';
 import { ContentWarning } from './ContentWarning.jsx';
-import { MediaGallery } from './MediaGallery.jsx';
+import { MediaGallery, mediaVisibleAtFirst } from './MediaGallery.jsx';
 import { Poll } from './Poll.jsx';
 import { PreviewCard } from './PreviewCard.jsx';
 import { renderContent, emojifyText, httpUrl } from '../lib/html.js';
@@ -115,11 +115,9 @@ export function StatusCard({ id, variant = 'timeline', context, prepend, unread 
   const isQuote = variant === 'quote';
   const isEmbedded = variant === 'embedded' || isQuote;
   const indented = cardLayout === 'indented' && !isEmbedded;
-  // Media shown at first, by the account's setting. With the default one, sensitive media
-  // (always the case behind a content warning) stays covered after the warning is opened,
-  // and takes a second click, as in Mastodon.
-  const mediaPref = prefs['reading:expand:media'];
-  const mediaVisible = mediaPref === 'show_all' ? true : mediaPref === 'hide_all' ? false : !status.sensitive;
+  // Media shown at first, by the account's setting; behind a content warning, sensitive media
+  // stays covered after the warning is opened, as in Mastodon.
+  const mediaVisible = mediaVisibleAtFirst(status.sensitive, prefs['reading:expand:media']);
   const translation = showTranslation && status.translation;
   const instanceTranslation = sessionStore.get().instance?.configuration?.translation?.enabled;
   const canTranslate = instanceTranslation && status.language && !locale.startsWith(status.language) && (status.visibility === 'public' || status.visibility === 'unlisted') && status.content;

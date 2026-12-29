@@ -30,6 +30,22 @@
 .media-gallery__media { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--color-bg-page); }
 .media-gallery__audio { display: block; width: 100%; }
 .media-gallery__placeholder { display: block; width: 100%; height: 100%; background: var(--color-bg-raised); }
+/* The play mark over a video's still picture (the account's media grid). */
+.media-gallery__play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-icon-button);
+  height: var(--size-icon-button);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-media-overlay);
+  color: var(--color-text-on-media);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
 
 /* A small label over a picture (GIF, ALT); --button when it does something. Used by the post
    gallery and the compose form's previews; each places it itself. */

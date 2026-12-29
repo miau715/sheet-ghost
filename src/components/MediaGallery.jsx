@@ -45,6 +45,34 @@ export function MediaGrid({ items, compact = false, children }) {
 }
 
 /**
+ * Whether a post's media shows at first, by the account's setting (reading:expand:media).
+ * With the default one, sensitive media (always the case behind a content warning) stays
+ * covered, and takes a click, as in Mastodon.
+ */
+export function mediaVisibleAtFirst(sensitive, pref) {
+  if (pref === 'show_all') return true;
+  if (pref === 'hide_all') return false;
+  return !sensitive;
+}
+
+/** Opens the full-screen viewer at one of a post's media items. */
+export const openMediaViewer = (media, index, statusId) =>
+  openModal((close) => <MediaViewer media={media} index={index} statusId={statusId} onClose={close} />);
+
+/**
+ * The cover over hidden media; clicking it shows the media. compact: the title only, for a
+ * small tile (the account's media grid).
+ */
+export function MediaCover({ sensitive, onShow, compact = false }) {
+  return (
+    <button type="button" class="media-gallery__cover" onClick={onShow} data-hotkey="media-toggle">
+      <span class="media-gallery__cover-title">{sensitive ? t('media.sensitive') : t('media.hidden')}</span>
+      {!compact && <span class="media-gallery__cover-hint">{t('media.clickToShow')}</span>}
+    </button>
+  );
+}
+
+/**
  * Grid of a post's media attachments with the sensitive-media cover.
  * Clicking an image opens the full-screen viewer (with the post's buttons when statusId is given).
  */
@@ -54,7 +82,7 @@ export function MediaGallery({ media, sensitive, defaultVisible = !sensitive, st
   if (!media?.length) return null;
 
   const items = media.slice(0, 4);
-  const open = (index) => openModal((close) => <MediaViewer media={media} index={index} statusId={statusId} onClose={close} />);
+  const open = (index) => openMediaViewer(media, index, statusId);
 
   if (items.length === 1 && items[0].type === 'audio') {
     return (
@@ -72,12 +100,7 @@ export function MediaGallery({ media, sensitive, defaultVisible = !sensitive, st
           {visible && m.type === 'image' && m.description && <AltBadge description={m.description} />}
         </div>
       ))}
-      {!visible && (
-        <button type="button" class="media-gallery__cover" onClick={() => setVisible(true)} data-hotkey="media-toggle">
-          <span class="media-gallery__cover-title">{sensitive ? t('media.sensitive') : t('media.hidden')}</span>
-          <span class="media-gallery__cover-hint">{t('media.clickToShow')}</span>
-        </button>
-      )}
+      {!visible && <MediaCover sensitive={sensitive} onShow={() => setVisible(true)} />}
       {/* Any media can be hidden again, as in Mastodon; ALT badges sit at the other corner. */}
       {visible && (
         <IconButton overlay icon="visibility_off" label={t('media.hide')} className="media-gallery__hide" onClick={() => setVisible(false)} data-hotkey="media-toggle" />
@@ -86,7 +109,11 @@ export function MediaGallery({ media, sensitive, defaultVisible = !sensitive, st
   );
 }
 
-function MediaThumb({ media: m, hidden, onOpen }) {
+/**
+ * One media item, filling its box. tile: as a square in the account's media grid, where a
+ * video is its still picture with a play mark and opens the viewer, as in Mastodon.
+ */
+export function MediaThumb({ media: m, hidden, onOpen, tile = false }) {
   const autoplay = useStore(appearanceStore, playsAnimations);
   const alt = m.description || '';
   const pos = focusPosition(m);
@@ -102,6 +129,14 @@ function MediaThumb({ media: m, hidden, onOpen }) {
       <button type="button" class="media-gallery__button" onClick={onOpen} data-hotkey="media-open" aria-label={alt || t('media.gifv')} {...hover}>
         <video class="media-gallery__media" src={m.url} poster={m.preview_url} muted loop autoplay={autoplay} preload={autoplay ? 'auto' : 'metadata'} playsinline aria-label={alt} />
         <span class="media-badge media-gallery__badge-slot">GIF</span>
+      </button>
+    );
+  }
+  if (m.type === 'video' && tile) {
+    return (
+      <button type="button" class="media-gallery__button" onClick={onOpen} data-hotkey="media-open" aria-label={alt || t('media.video')}>
+        <img class="media-gallery__media" src={m.preview_url} alt="" loading="lazy" style={pos ? { objectPosition: pos } : undefined} />
+        <span class="media-gallery__play"><Icon name="play" /></span>
       </button>
     );
   }
@@ -126,7 +161,7 @@ function MediaThumb({ media: m, hidden, onOpen }) {
 }
 
 /** The ALT badge on a picture: shows its description in a small panel, as in Mastodon. */
-function AltBadge({ description }) {
+export function AltBadge({ description }) {
   return (
     <span class="media-gallery__badge-slot">
       <DropdownMenu
