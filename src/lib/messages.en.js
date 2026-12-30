@@ -12,6 +12,7 @@ export const messages = {
   'error.loadFailed': 'Could not load.',
   'dialog.close': 'Close',
   'dialog.cancel': 'Cancel',
+  'dialog.minimize': 'Minimise',
   'dialog.done': 'Done',
 
   // login
@@ -561,6 +562,18 @@ export const messages = {
 
   // compose
   'compose.title': 'Publish',
+  'compose.draft.discard': 'Delete draft',
+  'compose.draft.discardTitle': 'Delete the draft?',
+  'compose.draft.discardMessage': 'What you have written will be gone, and cannot be brought back.',
+  'compose.draft.keep': 'Keep draft',
+  'compose.draft.newPostTitle': 'You have an unsent draft',
+  'compose.draft.newPostMessage': 'Go on with the draft, or delete it and start again?',
+  'compose.draft.continue': 'Keep editing',
+  'compose.draft.replaceTitle': 'Replace the draft?',
+  'compose.draft.replaceMessage': 'You have an unsent draft. Going on replaces it.',
+  'compose.draft.replace': 'Replace draft',
+  'compose.draft.open': 'Keep editing the draft',
+  'compose.oneQuote': 'A post can quote only one post.',
   'footer.about': 'About',
   'footer.directory': 'Profiles directory',
   'footer.privacy': 'Privacy policy',

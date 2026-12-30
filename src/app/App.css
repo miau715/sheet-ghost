@@ -63,6 +63,16 @@
 .layout-fab:hover { background: var(--color-accent-hover); text-decoration: none; }
 .layout-single--mobile .layout-fab { bottom: calc(var(--size-tab-bar-height) + var(--space-7)); }
 
+/* The minimised compose dialog sits in the same corner, above the floating button when there is one. */
+.compose-dock {
+  position: fixed;
+  right: var(--space-9);
+  bottom: var(--space-9);
+  z-index: var(--z-tab-bar);
+  width: min(var(--size-compose-dock), calc(100vw - var(--space-9) * 2));
+}
+body:has(.layout-fab) .compose-dock { bottom: calc(var(--space-9) + var(--size-tab-bar-height) + var(--space-4)); }
+
 /* ---- Bottom tab bar (mobile) ---- */
 .tab-bar {
   position: fixed;

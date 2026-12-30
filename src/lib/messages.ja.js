@@ -11,6 +11,7 @@ export const messages = {
   'error.loadFailed': '読み込めませんでした。',
   'dialog.close': '閉じる',
   'dialog.cancel': 'キャンセル',
+  'dialog.minimize': '最小化',
   'dialog.done': '完了',
 
   // login
@@ -543,6 +544,18 @@ export const messages = {
 
   // compose
   'compose.title': '投稿',
+  'compose.draft.discard': '下書きを削除',
+  'compose.draft.discardTitle': '下書きを削除しますか？',
+  'compose.draft.discardMessage': '書いた内容は消え、元に戻せません。',
+  'compose.draft.keep': '下書きを残す',
+  'compose.draft.newPostTitle': '未送信の下書きがあります',
+  'compose.draft.newPostMessage': '下書きの編集を続けますか？それとも削除して新しく始めますか？',
+  'compose.draft.continue': '編集を続ける',
+  'compose.draft.replaceTitle': '下書きを置き換えますか？',
+  'compose.draft.replaceMessage': '未送信の下書きがあります。続けると置き換えられます。',
+  'compose.draft.replace': '下書きを置き換える',
+  'compose.draft.open': '下書きの編集を続ける',
+  'compose.oneQuote': '引用できる投稿は一度に一つだけです。',
   'footer.about': 'このサーバーについて',
   'footer.directory': 'ディレクトリ',
   'footer.privacy': 'プライバシーポリシー',

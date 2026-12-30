@@ -6,9 +6,21 @@ import { navigate } from '../lib/router.js';
 import { viewportKind } from '../lib/viewport.js';
 import { locale } from '../lib/i18n.js';
 
+/** What a draft is made of, to tell a draft from a form as it was opened. */
+function draftKey(s) {
+  return JSON.stringify({
+    text: s.text.trim(),
+    spoiler: s.spoilerOn ? s.spoiler.trim() : '',
+    media: s.media.map((m) => m.id),
+    poll: s.poll,
+    quote: s.quote?.id || null,
+  });
+}
+const withBaseline = (s) => ({ ...s, baseline: draftKey(s) });
+
 function defaults() {
   const prefs = sessionStore.get().preferences || {};
-  return {
+  return withBaseline({
     text: '',
     spoilerOn: false,
     spoiler: '',
@@ -25,7 +37,10 @@ function defaults() {
     editId: null,
     focusSeq: 0, // bump to ask the form to focus itself
     keepUrls: [], // this app's post addresses the writer chose to keep (undid the swap)
-  };
+    // draftKey of the form as it was opened (a reply's mentions, an edited post's text), so
+    // only what the writer changed or added counts as a draft.
+    baseline: '',
+  });
 }
 
 export const composeStore = createStore(defaults());
@@ -36,6 +51,17 @@ export function hasUnsavedDraft() {
   return !!(s.text.trim() || (s.spoilerOn && s.spoiler.trim()) || s.media.length);
 }
 
+/**
+ * Whether the form holds a draft worth keeping: anything written, attached or quoted since it
+ * was opened. Closing the dialog keeps it (minimised at the corner); starting another post
+ * asks first.
+ */
+export function hasDraft(s = composeStore.get()) {
+  const key = draftKey(s);
+  return key !== s.baseline && key !== EMPTY_DRAFT; // e.g. a quote removed again leaves nothing
+}
+const EMPTY_DRAFT = draftKey({ text: '', spoilerOn: false, spoiler: '', media: [], poll: null, quote: null });
+
 /** How many compose forms are currently on screen (dialog, side panel, drawer or page). */
 export const composeVisible = createStore(0);
 
@@ -43,6 +69,23 @@ export const composeVisible = createStore(0);
 let openDialog = null;
 export function setComposeDialogOpener(fn) {
   openDialog = fn;
+}
+
+// The app shell registers the questions to ask about a draft and the notice to show (the
+// store does not import components). Each confirm resolves true, false, or null when dismissed.
+let prompts = {
+  replaceDraft: async () => true, // before another post replaces the draft
+  newPostWithDraft: async () => 'keep', // "New post" with a draft: 'keep' | 'discard' | null
+  notice: () => {},
+};
+export function setComposePrompts(p) {
+  prompts = { ...prompts, ...p };
+}
+
+/** Whether the draft, if any, may be replaced: asks the writer when there is one. */
+export async function mayReplaceDraft() {
+  if (!hasDraft()) return true;
+  return (await prompts.replaceDraft()) === true;
 }
 
 /** Make sure a compose form is on screen: the dialog, or the compose page on phones. */
@@ -53,10 +96,25 @@ function showComposer() {
   else openDialog();
 }
 
-/** "New post" button: show the form and keep any draft. */
-export function openComposer() {
+/** Bring back the draft (the minimised dialog at the corner). */
+export function resumeDraft() {
   composeStore.set((s) => ({ ...s, focusSeq: s.focusSeq + 1 }));
   showComposer();
+}
+
+/**
+ * "New post" button. With the form on screen, it only moves focus there. Otherwise a new post
+ * starts, after asking whether to go on with a draft instead, as in Mastodon.
+ */
+export async function openComposer() {
+  if (composeVisible.get() > 0) { resumeDraft(); return; }
+  if (hasDraft()) {
+    const choice = await prompts.newPostWithDraft();
+    if (choice === 'keep') resumeDraft();
+    else if (choice === 'discard') openCompose({});
+    return;
+  }
+  openCompose({});
 }
 
 export function resetCompose() {
@@ -64,14 +122,15 @@ export function resetCompose() {
 }
 
 function openCompose(patch) {
-  composeStore.set((s) => ({ ...defaults(), ...patch, focusSeq: s.focusSeq + 1 }));
+  composeStore.set((s) => withBaseline({ ...defaults(), ...patch, focusSeq: s.focusSeq + 1 }));
   showComposer();
 }
 
 const VIS_ORDER = ['direct', 'private', 'unlisted', 'public'];
 const narrower = (a, b) => (VIS_ORDER.indexOf(a) < VIS_ORDER.indexOf(b) ? a : b);
 
-export function startReply(status) {
+export async function startReply(status) {
+  if (!(await mayReplaceDraft())) return;
   const me = sessionStore.get().me;
   const handles = [status.account, ...(status.mentions || [])]
     .filter((a) => a && a.id !== me?.id)
@@ -89,19 +148,27 @@ export function startReply(status) {
 }
 
 /**
- * Quote a post: a new post with it attached. Like a reply, this starts a fresh draft. A
- * followers-only post (only its author can quote it) is quoted followers-only.
+ * Quote a post. With a draft, the quote is added to it (a post quotes one post at most: with
+ * one already, a notice says so and nothing changes); an edit cannot take a quote, so its
+ * draft is replaced, after asking. Otherwise a new post starts with the quote. A followers-only
+ * post (only its author can quote it) is quoted followers-only.
  */
-export function startQuote(status) {
+export async function startQuote(status) {
+  const quotedVisibility = (visibility) => (status.visibility === 'private' || visibility === 'direct' ? 'private' : visibility);
+  const s = composeStore.get();
+  if (hasDraft(s) && !s.editId) {
+    if (s.quote) { prompts.notice('oneQuote'); return; }
+    composeStore.set({ ...s, quote: status, visibility: quotedVisibility(s.visibility), focusSeq: s.focusSeq + 1 });
+    showComposer();
+    return;
+  }
+  if (!(await mayReplaceDraft())) return;
   const base = defaults();
-  openCompose({
-    quote: status,
-    visibility: status.visibility === 'private' || base.visibility === 'direct' ? 'private' : base.visibility,
-    language: base.language,
-  });
+  openCompose({ quote: status, visibility: quotedVisibility(base.visibility), language: base.language });
 }
 
-export function startMention(account, direct = false) {
+export async function startMention(account, direct = false) {
+  if (!(await mayReplaceDraft())) return;
   openCompose({ text: `@${account.acct} `, ...(direct ? { visibility: 'direct' } : {}) });
 }
 
@@ -113,8 +180,12 @@ function quotePolicyOf(status) {
   return status.quote_approval ? 'nobody' : defaults().quotePolicy;
 }
 
-/** Fill the form from a deleted post (delete & redraft) or an existing one (edit). */
-export function startFromSource(status, source, { edit = false } = {}) {
+/**
+ * Fill the form from a deleted post (delete & redraft) or an existing one (edit). replace:
+ * the writer already agreed to replace a draft (asked before the post was deleted).
+ */
+export async function startFromSource(status, source, { edit = false, replace = false } = {}) {
+  if (!replace && !(await mayReplaceDraft())) return;
   const text = source?.text ?? htmlToText(status.content);
   openCompose({
     text,

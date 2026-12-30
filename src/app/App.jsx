@@ -25,6 +25,8 @@ import { setComposeDialogOpener, openComposer, hasUnsavedDraft } from '../store/
 import { Login } from './Login.jsx';
 import { visitorTarget } from '../store/originalPost.js';
 import { GuestLayout } from './GuestLayout.jsx';
+import { ComposeDock } from './ComposeDock.jsx';
+import { installComposePrompts } from './compose-prompts.js';
 import './App.css';
 
 function useViewport() {
@@ -319,6 +321,7 @@ function AdvancedLayout({ path }) {
 }
 
 setComposeDialogOpener(openComposeDialog);
+installComposePrompts();
 
 export function App() {
   const session = useStore(sessionStore);
@@ -419,6 +422,7 @@ export function App() {
       <Fragment key={`${icons}:${language}:${wording}`}>
         {mode === 'advanced' && viewport !== 'mobile' ? <AdvancedLayout path={path} /> : <SingleLayout path={path} viewport={viewport} />}
       </Fragment>
+      {viewport !== 'mobile' && <ComposeDock />}
       <ModalHost />
       <HoverCardHost />
       <ToastHost />

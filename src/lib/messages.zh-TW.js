@@ -11,6 +11,7 @@ export const messages = {
   'error.loadFailed': '無法載入。',
   'dialog.close': '關閉',
   'dialog.cancel': '取消',
+  'dialog.minimize': '縮小',
   'dialog.done': '完成',
 
   // login
@@ -543,6 +544,18 @@ export const messages = {
 
   // compose
   'compose.title': '發嘟',
+  'compose.draft.discard': '刪除草稿',
+  'compose.draft.discardTitle': '要刪除草稿嗎？',
+  'compose.draft.discardMessage': '草稿的內容會消失，而且無法復原。',
+  'compose.draft.keep': '保留草稿',
+  'compose.draft.newPostTitle': '還有沒送出的草稿',
+  'compose.draft.newPostMessage': '要繼續編輯這則草稿，還是刪除它重新開始？',
+  'compose.draft.continue': '繼續編輯草稿',
+  'compose.draft.replaceTitle': '要取代草稿嗎？',
+  'compose.draft.replaceMessage': '你有一則還沒送出的草稿，繼續的話它會被取代。',
+  'compose.draft.replace': '取代草稿',
+  'compose.draft.open': '繼續編輯草稿',
+  'compose.oneQuote': '一次只能引用一則嘟文。',
   'footer.about': '關於',
   'footer.directory': '個人檔案目錄',
   'footer.privacy': '隱私權政策',

@@ -84,6 +84,7 @@ import i_upload from "@material-symbols/svg-400/outlined/upload.svg?raw";
 import i_feedback from "@material-symbols/svg-400/outlined/feedback.svg?raw";
 import i_help from "@material-symbols/svg-400/outlined/help.svg?raw";
 import i_at from "@material-symbols/svg-400/outlined/alternate_email.svg?raw";
+import i_minimize from "@material-symbols/svg-400/outlined/remove.svg?raw";
 import i_emojiFrequent from "@material-symbols/svg-400/outlined/schedule.svg?raw";
 import i_emojiCustom from "@material-symbols/svg-400/outlined/asterisk.svg?raw";
 import i_emojiSmileys from "@material-symbols/svg-400/outlined/mood.svg?raw";
@@ -180,6 +181,7 @@ const icons = {
   feedback: i_feedback,
   help: i_help,
   at: i_at,
+  minimize: i_minimize,
   emojiFrequent: i_emojiFrequent,
   emojiCustom: i_emojiCustom,
   emojiSmileys: i_emojiSmileys,

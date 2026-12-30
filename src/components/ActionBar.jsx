@@ -9,7 +9,7 @@ import { sessionStore, isSignInRequired, requireSignIn, supportsQuotes } from '.
 import { appearanceStore } from '../store/appearance.js';
 import { quoteAbility } from '../lib/quote.js';
 import { toggleStatus, deleteStatus, accountAction } from '../store/actions.js';
-import { startReply, startMention, startFromSource, startQuote } from '../store/compose.js';
+import { startReply, startMention, startFromSource, startQuote, mayReplaceDraft } from '../store/compose.js';
 import { api } from '../store/session.js';
 import { toast } from './Toast.jsx';
 import { ReportDialog } from '../app/ReportDialog.jsx';
@@ -44,6 +44,8 @@ export function StatusMenu({ status, variant = 'timeline', size = 'md' }) {
   const guest = !me; // reading without signing in: only the items about the post's address
 
   const doDelete = async (redraft) => {
+    // Asked before deleting: the deleted post's text would be lost if the writer then kept the draft.
+    if (redraft && !(await mayReplaceDraft())) return;
     const ok = await confirmDialog({
       title: redraft ? t('status.redraftConfirmTitle') : t('status.deleteConfirmTitle'),
       message: redraft ? t('status.redraftConfirm') : t('status.deleteConfirm'),
@@ -51,7 +53,7 @@ export function StatusMenu({ status, variant = 'timeline', size = 'md' }) {
     });
     if (!ok) return;
     run(deleteStatus(status.id).then((source) => {
-      if (redraft) startFromSource({ ...status, media_attachments: source.media_attachments || status.media_attachments }, source);
+      if (redraft) startFromSource({ ...status, media_attachments: source.media_attachments || status.media_attachments }, source, { replace: true });
     }));
   };
 

@@ -84,6 +84,7 @@ import i_upload from "@phosphor-icons/core/assets/regular/upload-simple.svg?raw"
 import i_feedback from "@phosphor-icons/core/assets/regular/chat-centered-text.svg?raw";
 import i_help from "@phosphor-icons/core/assets/regular/question.svg?raw";
 import i_at from "@phosphor-icons/core/assets/regular/at.svg?raw";
+import i_minimize from "@phosphor-icons/core/assets/regular/minus.svg?raw";
 import i_emojiFrequent from "@phosphor-icons/core/assets/regular/clock.svg?raw";
 import i_emojiCustom from "@phosphor-icons/core/assets/regular/asterisk.svg?raw";
 import i_emojiSmileys from "@phosphor-icons/core/assets/regular/smiley.svg?raw";
@@ -180,6 +181,7 @@ const icons = {
   feedback: i_feedback,
   help: i_help,
   at: i_at,
+  minimize: i_minimize,
   emojiFrequent: i_emojiFrequent,
   emojiCustom: i_emojiCustom,
   emojiSmileys: i_emojiSmileys,

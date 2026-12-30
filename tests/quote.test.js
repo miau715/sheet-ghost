@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { quoteAbility, quoteVisibilities } from '../src/lib/quote.js';
 import { sessionStore, supportsQuotes } from '../src/store/session.js';
-import { composeStore, setComposeDialogOpener, startQuote, startFromSource, resetCompose } from '../src/store/compose.js';
+import { composeStore, setComposeDialogOpener, setComposePrompts, startQuote, startFromSource, resetCompose } from '../src/store/compose.js';
 
 const post = (over = {}) => ({ id: '1', visibility: 'public', quote_approval: { automatic: ['public'], manual: [], current_user: 'automatic' }, ...over });
 const initial = sessionStore.get();
@@ -33,22 +33,33 @@ describe('quoting from the compose form', () => {
     sessionStore.set({ ...initial, instance: { api_versions: { mastodon: 7 } } });
     expect(supportsQuotes()).toBe(true);
   });
-  it('starts a fresh draft with the post attached, followers-only for a followers-only post', () => {
+  it('starts a new post with the quote when there is no draft, followers-only for a followers-only post', async () => {
     setComposeDialogOpener(() => {});
     sessionStore.set({ ...initial, status: 'ready', me: { id: 'me' }, preferences: { 'posting:default:visibility': 'public' } });
-    composeStore.set({ ...composeStore.get(), text: 'old draft' });
-    startQuote(post());
+    await startQuote(post());
     expect(composeStore.get()).toMatchObject({ quote: { id: '1' }, text: '', visibility: 'public' });
-    startQuote(post({ visibility: 'private' }));
-    expect(composeStore.get().visibility).toBe('private');
+    await startQuote(post({ id: '2', visibility: 'private' })); // the untouched quote is no draft
+    expect(composeStore.get()).toMatchObject({ quote: { id: '2' }, visibility: 'private' });
   });
-  it('keeps the quoted post when editing or redrafting', () => {
+  it('adds the quote to a draft, and takes only one', async () => {
+    setComposeDialogOpener(() => {});
+    const notices = [];
+    setComposePrompts({ notice: (kind) => notices.push(kind) });
+    sessionStore.set({ ...initial, status: 'ready', me: { id: 'me' } });
+    composeStore.set({ ...composeStore.get(), text: 'my draft' });
+    await startQuote(post());
+    expect(composeStore.get()).toMatchObject({ quote: { id: '1' }, text: 'my draft' });
+    await startQuote(post({ id: '2' }));
+    expect(composeStore.get().quote.id).toBe('1');
+    expect(notices).toEqual(['oneQuote']);
+  });
+  it('keeps the quoted post when editing or redrafting', async () => {
     setComposeDialogOpener(() => {});
     sessionStore.set({ ...initial, status: 'ready', me: { id: 'me' } });
     const quoted = post({ id: 'q' });
-    startFromSource({ id: '9', visibility: 'public', content: '<p>hi</p>', quote: { state: 'accepted', quoted_status: quoted } }, { text: 'hi' }, { edit: true });
+    await startFromSource({ id: '9', visibility: 'public', content: '<p>hi</p>', quote: { state: 'accepted', quoted_status: quoted } }, { text: 'hi' }, { edit: true });
     expect(composeStore.get()).toMatchObject({ editId: '9', quote: { id: 'q' } });
-    startFromSource({ id: '9', visibility: 'public', content: '<p>hi</p>', quote: { state: 'revoked', quoted_status: null } }, { text: 'hi' });
+    await startFromSource({ id: '9', visibility: 'public', content: '<p>hi</p>', quote: { state: 'revoked', quoted_status: null } }, { text: 'hi' });
     expect(composeStore.get().quote).toBe(null);
   });
 });
