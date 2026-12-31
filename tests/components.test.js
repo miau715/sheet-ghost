@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { insertAtCaret } from '../src/lib/compose-utils.js';
 import { groupEmojis, frequentItems } from '../src/components/EmojiPicker.jsx';
 import { frequentCodes } from '../src/store/emojiUsage.js';
-import { prepareNative, searchNative, withTone } from '../src/lib/emoji-native.js';
+import { prepareNative, searchNative, searchWords, withTone } from '../src/lib/emoji-native.js';
 
 describe('emoji insertion', () => {
   it('pads with spaces so the shortcode is recognised', () => {
@@ -63,6 +63,13 @@ describe('Unicode emoji', () => {
   it('finds by name or keyword, and applies a skin tone where there is one', () => {
     const native = prepareNative(data);
     expect(searchNative(native, '再見').map((e) => e.emoji)).toEqual(['👋']);
+    // English names, keywords and shortcodes too, as Mastodon's picker searches in English.
+    const words = searchWords([{ hexcode: '1F44B', label: 'waving hand', tags: ['bye'] }], { '1F600': 'grinning', '1F44B': ['wave'] });
+    const both = prepareNative(data.map((e) => ({ ...e, hexcode: { '👋': '1F44B', '😀': '1F600' }[e.emoji] })), Infinity, words);
+    expect(searchNative(both, 'bye').map((e) => e.emoji)).toEqual(['👋']);
+    expect(searchNative(both, 'grinning').map((e) => e.emoji)).toEqual(['😀']);
+    expect(searchNative(both, 'wave').map((e) => e.emoji)).toEqual(['👋']);
+    expect(searchNative(both, '再見').map((e) => e.emoji)).toEqual(['👋']);
     const wave = native.byEmoji.get('👋');
     expect([withTone(wave, 0), withTone(wave, 5), withTone(wave, 3), withTone(native.byEmoji.get('😀'), 5)]).toEqual(['👋', '👋🏿', '👋', '😀']);
   });

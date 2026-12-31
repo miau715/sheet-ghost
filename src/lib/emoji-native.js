@@ -1,5 +1,7 @@
-// Unicode emoji for the emoji picker, from emojibase-data (MIT) with Traditional Chinese names
-// (Unicode CLDR). The data is only downloaded when the picker first opens.
+// Unicode emoji for the emoji picker, from emojibase-data (MIT) with names in the interface
+// language (Unicode CLDR). Search also takes the English names and keywords and the Slack-style
+// shortcodes (as Mastodon's picker, which searches in English). The data is only downloaded
+// when the picker first opens.
 
 /** Picker sections in order, with the emojibase group number each one shows. */
 export const NATIVE_GROUPS = [
@@ -55,8 +57,11 @@ function supportedVersion(data) {
   return 11;
 }
 
-/** Turn emojibase data into picker sections. */
-export function prepareNative(data, maxVersion = Infinity) {
+/**
+ * Turn emojibase data into picker sections. extra: more search words for each emoji, by its
+ * hexcode (English names and keywords, shortcodes).
+ */
+export function prepareNative(data, maxVersion = Infinity, extra = null) {
   const sections = NATIVE_GROUPS.map((g) => ({ ...g, list: [] }));
   const byGroup = new Map(sections.map((s) => [s.group, s]));
   const byEmoji = new Map();
@@ -70,7 +75,7 @@ export function prepareNative(data, maxVersion = Infinity) {
       const item = {
         emoji: e.emoji,
         label: e.label,
-        search: [e.label, ...(e.tags || [])].join(' ').toLowerCase(),
+        search: [e.label, ...(e.tags || []), ...(extra?.get(e.hexcode) || [])].join(' ').toLowerCase(),
         skins: skins && Object.keys(skins).length ? skins : null,
       };
       byGroup.get(e.group).list.push(item);
@@ -85,14 +90,31 @@ const DATA = {
   en: () => import('emojibase-data/en/data.json'),
   ja: () => import('emojibase-data/ja/data.json'),
 };
+const ENGLISH = () => import('emojibase-data/en/compact.json'); // names and keywords only
+const SHORTCODES = () => import('emojibase-data/en/shortcodes/iamcal.json'); // Slack-style, as Mastodon's
+
+/** Search words by hexcode: English names and keywords (other languages only), and shortcodes. */
+export function searchWords(english, shortcodes) {
+  const words = new Map();
+  const add = (hexcode, list) => words.set(hexcode, [...(words.get(hexcode) || []), ...list]);
+  for (const e of english || []) add(e.hexcode, [e.label, ...(e.tags || [])]);
+  for (const [hexcode, codes] of Object.entries(shortcodes || {})) {
+    add(hexcode, (Array.isArray(codes) ? codes : [codes]).flatMap((c) => [c, c.replace(/_/g, ' ')]));
+  }
+  return words;
+}
 const loading = new Map();
 /** { sections, byEmoji } in the given language, loaded once per language. */
 export function loadNativeEmojis(lang) {
   const key = DATA[lang] ? lang : 'en';
   if (!loading.has(key)) {
-    loading.set(key, DATA[key]().then((m) => {
+    loading.set(key, Promise.all([
+      DATA[key](),
+      key === 'en' ? null : ENGLISH(),
+      SHORTCODES(),
+    ]).then(([m, english, shortcodes]) => {
       const data = m.default;
-      return prepareNative(data, supportedVersion(data));
+      return prepareNative(data, supportedVersion(data), searchWords(english?.default, shortcodes.default));
     }).catch((e) => {
       loading.delete(key); // try again next time
       throw e;
